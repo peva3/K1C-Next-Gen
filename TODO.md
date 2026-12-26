@@ -326,6 +326,71 @@ integrated centrally:
   `LOAD_CELL_ZERO` present, existing per-printer tare preserved, Klipper
   ready. Slot 1 holds v1.7.0 as A/B fallback.
 
+## Phase 7 - Post-release setup checks and second printer (2026-12-26)
+
+- [x] Investigate the K1C initial-setup first homing failure that succeeded on
+      retry (read-only log analysis on the K1C). Root cause confirmed
+      (high confidence): it was the **stale reference-K1 load-cell tare**
+      (`reference_tare_counts = 422186, 422186, 422185, 422185`) still in
+      `printer.cfg` before the per-printer tare fix; at 19:57:03 UTC the
+      touchscreen self-check sent G28, X/Y sensorless homing finished, then
+      Z homing aborted with `Load Cell Probe Error: current absolute force of
+      19551.3g exceeds force_safety_limit (+/-2000.0g) before probing!`.
+      `LOAD_CELL_CALIBRATE TARE=true SAVE=true` + `SAVE_CONFIG` at 19:59-20:02
+      saved `169576, -417769, 15719, -361434`; a retry G28 succeeded. The
+      touchscreen Retry press at 20:03:55 therefore succeeded after the tare
+      fix, not because the failure was transient. The old `_K1OS_CHAMBER`
+      digit-name bug occurred once earlier at 19:19:23 (`Unknown command:"_K1"`)
+      and is fixed; no MCU/TMC/timeout/fault errors were found. At 20:06 the
+      OTA to v1.7.1 restarted the host during the running self-check, after
+      which the full self-check re-ran and completed successfully: G28,
+      25-point bed mesh, `SHAPER_CALIBRATE` (X 2hump_ei 51.8 Hz, Y mzv
+      55.6 Hz), extruder quick PID (Kp=24.368 Ki=2.354 Kd=63.050), SAVE_CONFIG.
+      Private homing investigation report kept off the public repo.
+- [ ] Follow-up from homing investigation: fresh-install tare seeding still
+      uses reference-K1 counts (causes the 19,500 g failure until
+      `LOAD_CELL_ZERO` is run); make initial setup safe (auto-tare or ship
+      no seeded counts + prompt) and consider deferring `k1os_update` while an
+      initial-setup G-code sequence is busy (it only checks print state, so it
+      interrupted `SHAPER_CALIBRATE` at 20:06). Also check minor `safety.log`
+      missing "Klipper is ready" line after a Moonraker reconnect.
+- [x] Probed the Creality K1 SE read-only and backed up stock p1..p8 (MD5
+      verified, off-printer) plus stock Klipper config. Result: board/S12,
+      X2000, RAM, stock DTB (byte-identical to K1/K1C), eMMC layout, Wi-Fi,
+      camera, ADXL/load cells and three MCUs are compatible; **display is
+      incompatible** (GC9503CV `lcm_id=1` vs only ST7701 `lcm_id=3` supported),
+      no USB Ethernet dongle, open frame (no chamber/fan1/fan2). Stock config
+      had Helper Script/KAMP/`virtual_pins` additions incompatible with
+      zklippy; clean official `K1_SE_CR4CU220812S12` config plus measured
+      `input_shaper` (ei 71.6 Hz X/Y) was staged before first boot.
+- [x] Installed published v1.7.1 into K1 SE slot 1 (stock ran slot 2), trial
+      booted, flashed all three MCUs to `mcu0_224_000`/`noz0_228_000`/
+      `bed0_223_000`, ran `LOAD_CELL_ZERO` (seed tare read 25,279.9 g fake
+      force; saved `-169480, -130497, -285001, -676823`, read-back -0.1 g,
+      6.3 g after reboot), controlled `G28` twice (trial + kept, success),
+      release checks 23/23 on trial and kept boots, kept and rebooted.
+      Final: slot 1 kept (`ota:kernel`), stock slot 2 byte-identical to
+      backup, systemd running 0 failed after working around fresh-install
+      `k1os-seed-webcam` DB bug, camera/Wi-Fi/Moonraker/Klipper/MCUs healthy,
+      0 invalid bytes, `/usr/data` 4.5G free. K1 SE is headless-only for now
+      (panel unsupported). See `docs/K1SE-PORT.md`.
+- [x] Updated docs/TODO for the K1 SE probe/install and homing investigation
+      (`docs/K1SE-PORT.md`, `LIMITATIONS.md`, README docs index).
+- [ ] Fix fresh-install v1.7.1 issues in the repo for a future release:
+      avoid seeding reference-K1 tare counts (or auto-zero safely before
+      homing/initial setup), and make `k1os-seed-webcam` handle a missing
+      `mainsail/general` key gracefully (fresh Moonraker DB currently logs a
+      404/timeout and leaves `k1os-seed-webcam.service` failed until the key
+      is created). K1 SE and K1C both required the tare workaround.
+- [ ] Optional K1 SE display support if wanted: add GC9503CV `lcm_id=1`
+      panel driver/device tree and touchscreen UI validation; currently only
+      the ST7701 `lcm_id=3` panel is supported (screen dark, headless works).
+- [ ] Follow-up: defer `k1os_update` while the initial-setup G-code sequence
+      is running (it only checks print state and interrupted SHAPER_CALIBRATE
+      during the K1C self-check); also tidy the minor `safety.log` missing
+      ready-line-after-reconnect and `Datel OS:` prefix leftovers in safety/fan
+      console responses.
+
 ## Phase 5 - Remaining work / follow-ups
 
 - [x] Publish K1C-NG v1.7.0 release:
