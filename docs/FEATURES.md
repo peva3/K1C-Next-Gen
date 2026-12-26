@@ -117,7 +117,10 @@ out-of-box sensors only:
 
 - chamber temperature (warn 60 C, critical 70 C; skipped when the sensor is
   absent, e.g. K1 SE), main MCU temperature (warn 75 C, critical 85 C);
-- heater overshoot (+15 C warn / +25 C critical sustained 3 s);
+- heater overshoot (+15 C warn / +25 C critical sustained 3 s); when the
+  heater is commanded off (`power <= 0.05`) and the temperature is not rising
+  by at least 1 C above its recent low, the rule is suppressed, so the normal
+  `START_PRINT` cooling step (225 C -> 140 C for probing) does not trigger it;
 - heater stuck/undershoot warning (target high, power >= 90 %, no rise);
 - bad/missing temperature sensor faults (3 s);
 - Klipper disconnect warning after 20 s;

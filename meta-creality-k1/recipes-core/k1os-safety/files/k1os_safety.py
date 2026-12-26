@@ -65,6 +65,12 @@ TUNABLES: Dict[str, Dict[str, Any]] = {
     "overshoot_crit": {"kind": "float", "default": 25.0, "min": 3.0, "max": 150.0},
     "overshoot_hyst": {"kind": "float", "default": 3.0, "min": 0.0, "max": 20.0},
     "overshoot_seconds": {"kind": "float", "default": 3.0, "min": 0.0, "max": 120.0},
+    # When the heater is commanded off (power <= min_power), a temperature
+    # above target is a normal cool-down unless it is still rising by at
+    # least min_rise C; e.g. START_PRINT drops the nozzle from 225 to 140 C
+    # for probing.
+    "overshoot_min_power": {"kind": "float", "default": 0.05, "min": 0.0, "max": 1.0},
+    "overshoot_min_rise": {"kind": "float", "default": 1.0, "min": 0.0, "max": 20.0},
     # heater far below target at high power, with temperature stalled
     "undershoot_delta": {"kind": "float", "default": 20.0, "min": 5.0, "max": 100.0},
     "undershoot_power": {"kind": "float", "default": 0.9, "min": 0.1, "max": 1.0},
@@ -423,7 +429,8 @@ class SafetyEngine:
 
     def _reset_runtime(self) -> None:
         self._overshoot: Dict[str, Dict[str, Optional[float]]] = {
-            h: {"warn_since": None, "crit_since": None} for h in HEATERS
+            h: {"warn_since": None, "crit_since": None, "low_temp0": None}
+            for h in HEATERS
         }
         self._stuck: Dict[str, Dict[str, Optional[float]]] = {
             h: {"since": None, "temp0": None} for h in HEATERS
@@ -704,19 +711,21 @@ class SafetyEngine:
                 self._clear(f"{name}_overshoot", now, "no valid temperature reading", events)
                 self._clear(f"{name}_stuck", now, "no valid temperature reading", events)
                 continue
-            self._eval_overshoot(name, temp, target, now, events)
+            self._eval_overshoot(name, temp, target, power, now, events)
             self._eval_stuck(name, temp, target, power, now, events)
 
     def _reset_overshoot(self, name: str) -> None:
         self._overshoot[name]["warn_since"] = None
         self._overshoot[name]["crit_since"] = None
+        self._overshoot[name]["low_temp0"] = None
 
     def _reset_stuck(self, name: str) -> None:
         self._stuck[name]["since"] = None
         self._stuck[name]["temp0"] = None
 
     def _eval_overshoot(self, name: str, temp: float, target: Optional[float],
-                        now: float, events: List[Dict[str, Any]]) -> None:
+                        power: Optional[float], now: float,
+                        events: List[Dict[str, Any]]) -> None:
         s = self.settings
         alert_id = f"{name}_overshoot"
         label = HEATER_LABELS[name]
@@ -731,6 +740,28 @@ class SafetyEngine:
         hold = s["overshoot_seconds"]
         st = self._overshoot[name]
         active = self._active_level(alert_id)
+        # A hot nozzle whose target was deliberately lowered while the heater
+        # is off (START_PRINT: 225 C -> 140 C for probing) is cooling down,
+        # not overshooting.  Only alarm on low power if the temperature is
+        # still rising; a heater stuck on with power commanded off keeps
+        # climbing past the initial temperature and is still caught.
+        if power is not None and power <= s["overshoot_min_power"]:
+            low_temp0 = st.get("low_temp0")
+            if low_temp0 is None or temp < low_temp0:
+                st["low_temp0"] = temp
+                low_temp0 = temp
+            if temp - float(low_temp0) < s["overshoot_min_rise"]:
+                if active is not None:
+                    self._reset_overshoot(name)
+                    self._clear(alert_id, now,
+                                "heater is off and the temperature is not rising",
+                                events)
+                else:
+                    st["warn_since"] = None
+                    st["crit_since"] = None
+                return
+        else:
+            st["low_temp0"] = None
         msg = (f"{label} temperature {temp:.1f} C is {excess:.1f} C above "
                f"target {target:.1f} C")
         if active is None:

@@ -4,15 +4,15 @@
 
 > **K1C Next Gen / K1C-NG fork:** experimental fork of the upstream
 > open-source firmware for the Creality K1C/K1 SE (S12 board, Ingenic X2000).
-> **K1C-NG 1.7.3 is released** with Linux 7.3.10, K1C-NG branding, power-loss
+> **K1C-NG 1.7.4 is released** with Linux 7.3.10, K1C-NG branding, power-loss
 > recovery, opt-in chamber profiles, diagnostics, safety supervision,
 > Cura/OrcaSlicer/PrusaSlicer profiles, **K1 SE display support**
-> (`lcm_id=1` GC9503CV alongside the K1/K1C `lcm_id=3` ST7701 panel) and
-> large-upload timeout fixes in Moonraker/nginx. See
+> (`lcm_id=1` GC9503CV alongside the K1/K1C `lcm_id=3` ST7701 panel),
+> non-blocking large uploads and a safety-overshoot cool-down fix. See
 > [docs/FEATURES.md](docs/FEATURES.md), [docs/K1SE-PORT.md](docs/K1SE-PORT.md)
 > and [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md). Our K1C and K1 SE both run
-> K1C-NG OS with Linux 7.3.10 from kept slot 1, with the previous K1C-NG image
-> in slot 2 as the A/B fallback. See [TODO.md](TODO.md) and
+> K1C-NG OS with Linux 7.3.10 from kept slot 2, with the previous K1C-NG image
+> in slot 1 as the A/B fallback. See [TODO.md](TODO.md) and
 > [docs/K1C-PORT.md](docs/K1C-PORT.md) for probe findings, upgrade evidence,
 > recovery plan and remaining checks.
 
@@ -109,9 +109,9 @@ stock eMMC.
 
    ```bash
    # stock running slot 1 (root=/dev/mmcblk0p7): target slot 2
-   SLOT=2 KERNEL=k1c-ng-v1.7.3-xImage ROOTFS=k1c-ng-v1.7.3-rootfs.squashfs \
+   SLOT=2 KERNEL=k1c-ng-v1.7.4-xImage ROOTFS=k1c-ng-v1.7.4-rootfs.squashfs \
      PRINTER=root@<printer-ip> tools/flash-slot2.sh --write
-   SLOT=2 KERNEL=k1c-ng-v1.7.3-xImage ROOTFS=k1c-ng-v1.7.3-rootfs.squashfs \
+   SLOT=2 KERNEL=k1c-ng-v1.7.4-xImage ROOTFS=k1c-ng-v1.7.4-rootfs.squashfs \
      PRINTER=root@<printer-ip> tools/flash-slot2.sh --switch
    # if stock runs slot 2 instead, use SLOT=1 and the same two commands
    ```

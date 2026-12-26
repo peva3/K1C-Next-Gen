@@ -44,6 +44,8 @@ TUNABLES: Dict[str, Dict[str, Any]] = {
     "overshoot_crit": {"kind": "float", "default": 25.0, "min": 3.0, "max": 150.0},
     "overshoot_hyst": {"kind": "float", "default": 3.0, "min": 0.0, "max": 20.0},
     "overshoot_seconds": {"kind": "float", "default": 3.0, "min": 0.0, "max": 120.0},
+    "overshoot_min_power": {"kind": "float", "default": 0.05, "min": 0.0, "max": 1.0},
+    "overshoot_min_rise": {"kind": "float", "default": 1.0, "min": 0.0, "max": 20.0},
     "undershoot_delta": {"kind": "float", "default": 20.0, "min": 5.0, "max": 100.0},
     "undershoot_power": {"kind": "float", "default": 0.9, "min": 0.1, "max": 1.0},
     "undershoot_seconds": {"kind": "float", "default": 30.0, "min": 5.0, "max": 600.0},

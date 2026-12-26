@@ -64,6 +64,7 @@ without restarting Moonraker.
 | `mcu_hyst` | `3.0` °C | Hysteresis. |
 | `overshoot_warn` / `overshoot_crit` | `+15` / `+25` °C | Heater above target while target > 0, must persist `overshoot_seconds`. |
 | `overshoot_seconds` / `overshoot_hyst` | `3.0` s / `3.0` °C | Persistence and hysteresis for overshoot. |
+| `overshoot_min_power` / `overshoot_min_rise` | `0.05` / `1.0` °C | When heater power is at or below `overshoot_min_power`, a temperature above target is ignored as a normal cool-down unless it rises at least `overshoot_min_rise` °C (catches a heater stuck on while commanded off, without tripping on START_PRINT's 225 → 140 °C probing cool-down). |
 | `undershoot_delta` / `undershoot_power` | `20` °C / `0.9` | Heater at least this far below target at/above this power. |
 | `undershoot_seconds` / `undershoot_min_rise` | `30` s / `3` °C | Warning only if the temperature rose less than `min_rise` over the window (avoids normal heat-up false alarms). |
 | `undershoot_target_extruder` / `undershoot_target_bed` | `150` / `60` °C | Minimum target before the stuck rule applies. |
@@ -95,7 +96,12 @@ offline CLI validates against the built-in defaults.
 - **Heater overshoot** `extruder_overshoot` / `heater_bed_overshoot`: only
   while target > 0, with hysteresis; the warning/critical limit must hold for
   `overshoot_seconds`; critical escalates after the critical excess holds for
-  the same time.
+  the same time. When power is at or below `overshoot_min_power`, an
+  above-target temperature is treated as cool-down and ignored unless it
+  rises at least `overshoot_min_rise` °C; this prevents `START_PRINT`'s
+  intentional 225 → 140 °C nozzle cool-down for probing from turning into
+  `TURN_OFF_HEATERS` at print start, while still catching a heater stuck on
+  with power commanded off.
 - **Heater stuck/undershoot** `extruder_stuck` / `heater_bed_stuck`
   (**warning only**): target ≥ the heater's minimum, temperature ≤
   target − delta, power ≥ threshold continuously for `undershoot_seconds`, and

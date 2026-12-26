@@ -218,6 +218,37 @@ def test_engine_overshoot() -> None:
     check("bed overshoot: critical level", e[0]["level"], "critical")
 
 
+def test_engine_overshoot_cooldown() -> None:
+    # START_PRINT drops the nozzle target from 225 to 140 C with the heater
+    # off to probe.  That intentional cool-down must never alert or cut heat.
+    eng = make_engine()
+    for t, temp in ((0.0, 225.0), (1.0, 224.5), (3.0, 223.0), (10.0, 218.0),
+                    (30.0, 205.0)):
+        e = eng.evaluate(t, snap(ext=(temp, 140.0, 0.0)))
+        check(f"cool-down t={t}: no overshoot event", e, [])
+    check("cool-down: no action", eng.action_taken, False)
+    check("cool-down: no active alert", list(eng.alerts), [])
+    # Flat high temperature with the heater commanded off is still cooling/
+    # residual heat, not runaway.
+    eng2 = make_engine()
+    for t in (0.0, 1.0, 3.0, 10.0):
+        e = eng2.evaluate(t, snap(ext=(225.0, 140.0, 0.0)))
+        check(f"low-power flat t={t}: no alert", e, [])
+    check("low-power flat: no action", eng2.action_taken, False)
+    # A stuck MOSFET with power commanded off keeps rising: catch it after the
+    # normal overshoot hold time.
+    eng3 = make_engine()
+    check("low-power rise: start", eng3.evaluate(0.0, snap(ext=(225.0, 140.0, 0.0))), [])
+    check("low-power rise +1 C: pending",
+          eng3.evaluate(1.0, snap(ext=(226.0, 140.0, 0.0))), [])
+    check("low-power rise +2.9 s: pending",
+          eng3.evaluate(3.9, snap(ext=(227.0, 140.0, 0.0))), [])
+    e = eng3.evaluate(4.0, snap(ext=(227.5, 140.0, 0.0)))
+    check("low-power rise +1 C over 3 s: critical + action",
+          (types(e), levels(e)), (["raised", "action"], ["critical"]))
+    check("low-power rise: action taken", eng3.action_taken, True)
+
+
 def test_engine_stuck() -> None:
     eng = make_engine()
     check("stuck: window opens", eng.evaluate(0.0, snap(ext=(180.0, 240.0, 1.0))), [])
@@ -1507,6 +1538,7 @@ def main() -> int:
     test_engine_chamber_hysteresis()
     test_engine_mcu_hysteresis()
     test_engine_overshoot()
+    test_engine_overshoot_cooldown()
     test_engine_stuck()
     test_engine_rate_limit_and_ack()
     test_engine_actions()

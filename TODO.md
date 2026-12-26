@@ -331,6 +331,28 @@ integrated centrally:
   `LOAD_CELL_ZERO` present, existing per-printer tare preserved, Klipper
   ready. Slot 1 holds v1.7.0 as A/B fallback.
 
+### v1.7.4 (2026-12-26)
+
+- [x] Diagnosed K1 SE "Extrude below minimum temp" failure on a test print:
+      our `k1os_safety` overshoot detector treated `START_PRINT`'s intentional
+      225 C -> 140 C nozzle cool-down for probing as a +85 C critical
+      overshoot, and its queued `TURN_OFF_HEATERS` executed when the print
+      started, extinguishing the heaters. The same false positive had occurred
+      on the K1C earlier; not K1 SE hardware.
+- [x] Immediate mitigation on both printers: `k1os-safety set critical_action
+      none` (warnings/logging remain, no automatic heater cut-off; temporary
+      override to remove after v1.7.4 deploy).
+- [x] Fixed `k1os_safety`: added `overshoot_min_power` (0.05) and
+      `overshoot_min_rise` (1.0 C); when heater power is at/below the minimum,
+      an above-target temperature is ignored as cool-down unless temperature
+      rises at least `overshoot_min_rise` above its recent low (still catches
+      a stuck-on heater commanded off). Updated CLI, config defaults, README,
+      `docs/FEATURES.md`, and regression tests (cool-down 225->140 no alert,
+      flat low-power no alert, low-power rising triggers critical+action).
+      Safety tests **603 checks passed**.
+- [ ] Build v1.7.4 rootfs/release, publish, deploy to K1C and K1 SE, remove
+      `critical_action=none` override, verify safety status and printers.
+
 ### v1.7.3 (2026-12-26)
 
 - [x] Diagnosed K1 SE Mainsail "failed to upload": Moonraker's Cura object
