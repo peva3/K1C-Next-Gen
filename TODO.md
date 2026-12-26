@@ -296,6 +296,36 @@ integrated centrally:
       Uploaded update image removed from `/usr/data/k1os/update` after install.
 - [x] Fix updater asset naming: release `v1.7.0` ships `k1c-ng-v1.7.0-xImage`, `k1c-ng-v1.7.0-rootfs.squashfs` and `SHA256SUMS`, matching `k1os_update.pick_assets` (tag includes its leading `v`). Verified live: the running 1.6.3 feature image reported `latest=1.7.0, available=true`, downloaded/verified/wrote the release into slot 1 via `/server/k1os/update/install`, and after reboot/keep reports `K1C-NG is up to date`.
 
+### v1.7.1 hotfix (2026-12-26)
+
+- [x] Diagnosed the first print attempt failure (`CK1C_plug_15x101.6mm.gcode`):
+  `Unknown command:"_K1"` came from the internal chamber hook macro named
+  `_K1OS_CHAMBER_START` (Klipper splits command names at digits, so it parsed
+  as `_K1`). Renamed all invoked chamber macros/state to `_KCHAMBER*` (no
+  digits) and made `k1os-kalico-config` migrate old names in existing
+  `k1os_kalico.cfg`; added a regression check in the chamber test.
+- [x] Diagnosed `Load Cell Probe Error: current absolute force of 19500.8g
+  exceeds force_safety_limit (+/-2000.0g) before probing`: the seeded
+  `reference_tare_counts` from a reference K1 (422186, ...) did not match this
+  K1C's unloaded HX711 readings (169576, -417769, 15719, -361434;
+  sum -593908). Saved the measured zero reference with
+  `LOAD_CELL_CALIBRATE TARE=true SAVE=true` + `SAVE_CONFIG` on our K1C; added
+  `LOAD_CELL_ZERO` macro (runs that tare + SAVE_CONFIG) in `diagnostics.cfg`
+  and documented it in KALICO/FEATURES/release notes.
+- [x] Verified `G28` (sensorless X/Y + load-cell probe) completes with
+  `homed_axes: xyz` and no load-cell error; discarded the stale failed-print
+  power-loss checkpoint.
+- [x] Published K1C-NG v1.7.1 hotfix release with `k1c-ng-v1.7.1-xImage`,
+  `k1c-ng-v1.7.1-rootfs.squashfs` (52,637,696 B, SHA-256
+  `97a82b1f664841f7dcd3828576502534a822d5f8cb0231bf1e57836fc6d1856e`),
+  `SHA256SUMS`, `k1c-ng-v1.7.1-release.zip` (57,989,902 B, SHA-256
+  `d5c19909454db2665b10323165aa83d3c19967d7b65576915e5938a7d04ca571`).
+  Installed on our K1C via the updater into trial slot 2, kept it, and
+  verified 1.7.1, systemd 0 failed, CLIs/profiles/macros present,
+  `_KCHAMBER_START`/`_KCHAMBER_BEFORE_PRINT` no longer parse as `_K1`,
+  `LOAD_CELL_ZERO` present, existing per-printer tare preserved, Klipper
+  ready. Slot 1 holds v1.7.0 as A/B fallback.
+
 ## Phase 5 - Remaining work / follow-ups
 
 - [x] Publish K1C-NG v1.7.0 release:
