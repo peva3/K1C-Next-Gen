@@ -1,5 +1,11 @@
 # Datel OS releases
 
+> **K1C-NG fork:** releases for `peva3/K1C-Next-Gen` are built and published
+> manually without GitHub Actions; see [K1C-RELEASE.md](K1C-RELEASE.md) for the
+> asset names, local build/tag process and updater rules. The rest of this
+> document describes the upstream Datel OS release pipeline and is kept for
+> attribution/reference.
+
 Development happens in the private repository `datel-os/k1-yocto`; the public repository [`datel-os/datel-os`](https://github.com/datel-os/datel-os) receives the code and the images at every release. A release is a tag `vX.Y.Z` in the private repository. The workflow `.github/workflows/release.yml` builds the image from it, checks the files, pushes the tagged commit with its history and the tag to the public repository's `main`, and creates the GitHub Release there with notes generated from the commits since the previous tag. All steps are done by `tools/release.sh`, so the same can be run by hand.
 
 **Token.** The workflow writes to the public repository with the secret `DATEL_OS_TOKEN` of the private repository: a fine-grained personal access token (GitHub, Settings, Developer settings, Fine-grained tokens) with *Repository access* limited to `datel-os` and the permissions *Contents: Read and write* and *Workflows: Read and write* (the mirrored history contains `.github/workflows/release.yml`, and GitHub refuses a push of workflow files without it). Set it with `gh secret set DATEL_OS_TOKEN -R datel-os/k1-yocto`. Without it the `publish` job stops before touching anything. The mirrored workflow file never runs in the public repository (every job checks the repository name).

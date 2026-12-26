@@ -13,6 +13,17 @@ from pathlib import Path
 
 REPO = None  # set from --repo
 
+
+def read_distro_version():
+    """Version/codename from the fork's distro config, so the local image
+    matches the tag a release is built from."""
+    conf = (REPO / "meta-creality-k1/conf/distro/k1os.conf").read_text(encoding="utf-8")
+    ver = re.search(r'^DISTRO_VERSION\s*=\s*"([^"]+)"', conf, re.M)
+    code = re.search(r'^DISTRO_CODENAME\s*=\s*"([^"]+)"', conf, re.M)
+    assert ver and code, "DISTRO_VERSION / DISTRO_CODENAME missing in k1os.conf"
+    return ver.group(1), code.group(1)
+
+
 EXACT_RENAME = {
     "/etc/profile.d/datel.sh": "/etc/profile.d/k1c-ng.sh",
     "/usr/lib/datel/motd/10-datel": "/usr/lib/k1c-ng/motd/10-k1c-ng",
@@ -103,6 +114,9 @@ def main():
     args = ap.parse_args()
     global REPO
     REPO = Path(args.repo)
+    distro_version, distro_codename = read_distro_version()
+    build_id = time.strftime("%Y%m%d", time.gmtime())
+    print("distro version:", distro_version, distro_codename, "build", build_id, flush=True)
     from PySquashfsImage import SquashFsImage
 
     overrides = {
@@ -191,6 +205,18 @@ def main():
                 elif new == "/usr/lib/os-release":
                     data = data.replace(b"Datel OS", b"K1C-NG")
                     data = data.replace(b"https://github.com/datel-os/datel-os", b"https://github.com/peva3/K1C-Next-Gen")
+                    v = distro_version.encode()
+                    c = distro_codename.encode()
+                    data = re.sub(rb'(?m)^VERSION=".*"$', b'VERSION="%s (%s)"' % (v, c), data)
+                    data = re.sub(rb'(?m)^VERSION_ID=.*$', b'VERSION_ID=' + v, data)
+                    data = re.sub(rb'(?m)^VERSION_CODENAME=".*"$', b'VERSION_CODENAME="%s"' % c, data)
+                    data = re.sub(rb'(?m)^PRETTY_NAME=".*"$', b'PRETTY_NAME="K1C-NG %s (%s)"' % (v, c), data)
+                    data = re.sub(rb'(?m)^CPE_NAME=".*"$', b'CPE_NAME="cpe:/o:openembedded:k1os:%s"' % v, data)
+                    data = re.sub(rb'(?m)^BUILD_ID=.*$', b'BUILD_ID="%s"' % build_id.encode(), data)
+                elif new in ("/etc/issue", "/etc/issue.net"):
+                    data = data.replace(b"Datel OS", b"K1C-NG")
+                    data = re.sub(rb"K1C-NG [0-9]+\.[0-9]+\.[0-9]+",
+                                  b"K1C-NG " + distro_version.encode(), data)
                 else:
                     eligible = not new.startswith(EXCLUDE_PREFIX) and b"\0" not in data[:4096] and b"datel" in data.lower()
                     if eligible:

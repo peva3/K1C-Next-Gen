@@ -3,20 +3,25 @@
 # Datel OS
 
 > **K1C Next Gen / K1C-NG fork:** experimental fork of Datel OS for the
-> Creality K1C (2023 generation, CR4CU220812S12). **Our K1C is now running
-> K1C-NG OS with Linux 7.3.10 from kept slot 1**, with stock 1.3.5.22 untouched
-> in slot 2 as fallback. The OS, touchscreen and web UI branding has been
-> renamed to **K1C-NG** (see [TODO.md](TODO.md) and
-> [docs/K1C-PORT.md](docs/K1C-PORT.md) for probe findings, upgrade evidence,
-> recovery plan and remaining checks).
+> Creality K1C (2023 generation, CR4CU220812S12). **K1C-NG 1.7.0 is released**
+> with Linux 7.3.10, K1C-NG branding, power-loss recovery, opt-in chamber
+> profiles, diagnostics, safety supervision, and Cura/OrcaSlicer/PrusaSlicer
+> profiles (see [docs/FEATURES.md](docs/FEATURES.md) and
+> [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md)). Our K1C runs K1C-NG OS with
+> Linux 7.3.10 from kept slot 2; the previous K1C-NG image in slot 1 is the
+> A/B fallback. See [TODO.md](TODO.md) and [docs/K1C-PORT.md](docs/K1C-PORT.md)
+> for probe findings, upgrade evidence, recovery plan and remaining checks).
 
-**Open firmware for the Creality K1.** Datel OS replaces the printer's stock system with one built entirely from source: a current Linux kernel, Klipper with open firmware on every microcontroller, the touch screen, Mainsail, and a camera that streams from the printer's own video encoder. Stock stays on the printer as the way back.
+**Open firmware for the Creality K1/K1C.** K1C-NG is a fork of Datel OS: a
+current Linux kernel, Klipper with open firmware on every microcontroller, the
+touch screen, Mainsail, and a camera that streams from the printer's own video
+encoder.
 
-Website: **[datel-os.github.io/datel-os](https://datel-os.github.io/datel-os/)** · Download: **[Releases](https://github.com/datel-os/datel-os/releases)**
+Upstream website: **[datel-os.github.io/datel-os](https://datel-os.github.io/datel-os/)** | K1C-NG downloads: **[Releases](https://github.com/peva3/K1C-Next-Gen/releases)** | Source: **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**
 
 ## Features
 
-- **Linux 7.3** for the K1/K1C's Ingenic X2000, from [datel-os/k1-linux](https://github.com/datel-os/k1-linux); K1C Next Gen pins Linux 7.3.10 (upstream Datel OS 1.6.3 pinned 6.18.66).
+- **Linux 7.3.10** for the K1/K1C's Ingenic X2000, from [datel-os/k1-linux](https://github.com/datel-os/k1-linux), with CDC-NCM Ethernet support for the K1C's USB Ethernet adapter.
 - **Klipper** with the K1's own MCU firmware built from source on all three microcontrollers, the load-cell probe and input shaping, `SHAPER_CALIBRATE` on the printer. The host is zklippy, Klipper's host as one native program.
 - **Touch screen** with k1cng-ui (K1C-NG's rebranded touch screen): the print in progress one touch away with a progress ring, temperature graphs, files with thumbnails, control, guided filament loading, calibration, Wi-Fi and settings, all on the printer.
 - **First-start guide** like the stock firmware's: network, then a self-check that levels the bed, calibrates the input shaper and tunes the nozzle (about 11 minutes).
@@ -72,25 +77,58 @@ datel-ui on the K1's 800×480 panel:
 
 ## Install
 
-Datel OS goes into the second system slot; stock stays in the first.
+Download the latest K1C-NG release from
+[peva3/K1C-Next-Gen releases](https://github.com/peva3/K1C-Next-Gen/releases/latest):
 
-1. Download `datel-os-v1.6.3.ota.img` from the [latest release](https://github.com/datel-os/datel-os/releases/latest).
-2. Copy it to the printer under the name the stock updater expects (version `1.6.3` becomes `V9.1.6.3`):
+- `k1c-ng-vX.Y.Z-xImage` — Linux 7.3.10 kernel;
+- `k1c-ng-vX.Y.Z-rootfs.squashfs` — K1C-NG root filesystem;
+- `SHA256SUMS` — checksums (also used by the in-UI updater);
+- `k1c-ng-vX.Y.Z-release.zip` — the same images plus checksums, an install
+  README and the flash/recovery tools.
+
+Read [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) and
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md) before installing, and back up the
+stock eMMC.
+
+### From stock firmware
+
+1. **Back up the stock eMMC** (`p1..p8` for a slot-2 stock; at least the
+   inactive slot and `/usr/data` data you care about); verify MD5s and keep
+   the copies off-printer. See [docs/INSTALL.md](docs/INSTALL.md#back-up-the-emmc).
+2. **Set up SSH key login on stock** and check which slot it boots:
+   `grep -o 'root=/dev/mmcblk0p[0-9]*' /proc/cmdline` — `p7` is slot 1,
+   `p8` is slot 2 (some K1C units with 1.3.5.22 boot slot 2). The flash script
+   writes the *other* slot: use `SLOT=2` if stock runs slot 1, `SLOT=1` if it
+   runs slot 2. Use `IDLE=1` on stock without Moonraker.
+3. Write and switch with `tools/flash-slot2.sh` (or the copy in the release
+   zip):
 
    ```bash
-   scp datel-os-v1.6.3.ota.img root@<printer-ip>:/usr/data/tmp/CR4CU220812S11_ota_img_V9.1.6.3.img
+   # stock running slot 1 (root=/dev/mmcblk0p7): target slot 2
+   SLOT=2 KERNEL=k1c-ng-v1.7.0-xImage ROOTFS=k1c-ng-v1.7.0-rootfs.squashfs \
+     PRINTER=root@<printer-ip> tools/flash-slot2.sh --write
+   SLOT=2 KERNEL=k1c-ng-v1.7.0-xImage ROOTFS=k1c-ng-v1.7.0-rootfs.squashfs \
+     PRINTER=root@<printer-ip> tools/flash-slot2.sh --switch
+   # if stock runs slot 2 instead, use SLOT=1 and the same two commands
    ```
 
-3. Let the stock updater write it:
+   Then **power the printer off and on** (cold start reflashes the MCUs to open
+   firmware). The new system starts as a trial; open `http://<printer-ip>/`
+   and run `SLOT_KEEP` (or `k1os-slot keep` over SSH) when you are happy.
+   Before keep, a power cycle returns to the previous slot.
+4. Recovery if a new kernel does not reach systemd: USB mask-ROM boot and
+   marker swap, see [tools/usbboot/README.md](tools/usbboot/README.md).
 
-   ```bash
-   ssh root@<printer-ip> /etc/ota_bin/local_ota_update.sh /usr/data/tmp/CR4CU220812S11_ota_img_V9.1.6.3.img
-   ```
+### Updating K1C-NG
 
-4. Power the printer off and on. Datel OS starts as a trial. Open `http://<printer-ip>/`; if Klipper reports that the MCU is shut down, run `FIRMWARE_RESTART` once.
-5. When you are happy, tap Keep when the screen asks (or type `SLOT_KEEP` in Mainsail's console). Until then, a power cycle returns to stock. Later versions install from the screen: Settings > System update.
-
-Installing over SSH from a checkout of this repository (`tools/flash-slot2.sh`), Datel OS in both slots, going back to stock and recovery: [docs/INSTALL.md](docs/INSTALL.md).
+Keep the running slot first (`k1os-slot keep`); use **Settings > System
+update** on the screen/Mainsail, or over SSH `POST
+http://<printer-ip>/server/k1os/update/check` then `/server/k1os/update/install`
+(or `k1os-update install <xImage> <rootfs.squashfs>`). The update writes the
+inactive slot and starts as a trial; keep it after checking. See
+[docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) for the full release/build process
+and [docs/INSTALL.md](docs/INSTALL.md) for the upstream Datel OS install
+details.
 
 ## More
 
