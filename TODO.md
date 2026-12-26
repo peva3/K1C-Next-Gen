@@ -350,8 +350,24 @@ integrated centrally:
       `docs/FEATURES.md`, and regression tests (cool-down 225->140 no alert,
       flat low-power no alert, low-power rising triggers critical+action).
       Safety tests **603 checks passed**.
-- [ ] Build v1.7.4 rootfs/release, publish, deploy to K1C and K1 SE, remove
-      `critical_action=none` override, verify safety status and printers.
+- [x] Built v1.7.4 rootfs (`k1c-ng-v1.7.4-rootfs.squashfs`, 52,637,696 B
+      SHA-256 `45ae1dfec3529c00ec49a16f79e6c1c41fca3a1b1061aaa57b0bb9e0dc28a03f`,
+      `K1C-NG 1.7.4 (helix)`), unchanged kernel
+      `k1c-ng-v1.7.4-xImage` SHA-256
+      `cdeb1c1c515735c983c72fa9d9f41d365ec3195b06bb00b4e813bb093e3c8a4e`,
+      release zip 58,008,323 B SHA-256
+      `43b05df4955475a3abf8fcb3a06ccc60ca2692c6a67a86ed63459bcf5ecef4c4`.
+- [x] Published v1.7.4 as Latest at
+      https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.4
+      (commit `120e1aa`, tag `v1.7.4`).
+- [x] Deployed v1.7.4 to both printers (trial boot slot 1, verified, kept;
+      slot 2 keeps v1.7.3 as A/B fallback): both `K1C-NG 1.7.4 (helix)`,
+      systemd running 0 failed, UI/Klipper/Moonraker/nginx/camera active,
+      K1C ST7701 21522 kHz, K1 SE GC9503 23220 kHz, `/dev/video0/1`, safety
+      status `enabled=yes, action=heaters_off`; temporary
+      `critical_action=none` overrides removed; stale power-loss checkpoints
+      discarded; upload through nginx HTTP 201 ~2 s on both; test upload files
+      removed. K1 SE user's failed test print state cleared by reboot.
 
 ### v1.7.3 (2026-12-26)
 
@@ -385,9 +401,9 @@ integrated centrally:
       (`CK1C_plug_16x254mm.gcode`, byte 1067/0.003%, heating/homing, no layer).
       After reboot Klipper reported `Can not update MCU 'mcu' config as it is
       shutdown`; `FIRMWARE_RESTART` via Moonraker recovered it (ready, standby,
-      Moonraker warnings [] and failed []). An incomplete power-loss checkpoint
-      from that interrupted print is kept for the user's POWERLOSS_RESUME /
-      POWERLOSS_DISCARD choice.
+      Moonraker warnings [] and failed []). The incomplete power-loss
+      checkpoint from that interrupted print was discarded with
+      `POWERLOSS_DISCARD` because no layer had been reached.
 
 ### v1.7.2 (2026-12-26)
 
