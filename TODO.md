@@ -55,12 +55,15 @@ Last updated: 2026-12-26
 
 ## Phase 2 - Backups and recovery readiness (MUST finish before first write)
 
-- [ ] Write a local-only backup script for this slot-2 K1C: back up p1..p8
+- [x] Write a local-only backup script for this slot-2 K1C: back up p1..p8
       (p1,p2,p3,p4,p5,p6,p7,p8; optionally p9 and p10 selectively) over SSH
       using the working Ethernet/Wi-Fi address; verify MD5 per partition.
-- [ ] Run the backup and store copies safely off-printer; record hashes
-      privately.
-- [ ] Verify eMMC backup size/space and SHA/MD5; never write running slot.
+- [x] Run the backup and store copies safely off-printer; record hashes
+      privately. Backups p1..p8 completed (624 MiB total, ~5 MiB/s over the
+      working Ethernet link) in the private workdir `backups/k1c-stock-2026-12-26/`.
+- [x] Verify eMMC backup size and MD5: every partition matched the printer's
+      `md5sum`; running slot 2 (p6/p8) untouched. Note: p9/p10 not backed up
+      yet (stock overlay/user data; p10 is mostly large user data).
 - [ ] Confirm mask-ROM recovery path: locate BOOT+RESET micro-USB procedure for
       K1C S12, verify `a108:eaef` enumeration from a computer, and test
       `uboot`/`usbboot` tooling readiness without writing the eMMC.

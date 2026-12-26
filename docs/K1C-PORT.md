@@ -118,8 +118,12 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
    (most is user data) and can be backed up selectively. Read over SSH with
    `dd if=/dev/mmcblk0pN bs=1M` and verify MD5 against `md5sum` on the printer.
    Datel's upstream backup list assumes slot 1; our slot-2 list is p1,p2,p3,
-   p4,p5,p6,p7,p8 (and p9/p10 if desired). Keep p5/p7 backups too because we
-   will overwrite them on the first test.
+   p4,p5,p6,p7,p8 (and p9/p10 if desired).
+   **Status: p1..p8 backup is complete (2026-12-26), read over the working
+   Ethernet link and MD5-verified against the printer. The copies are kept
+   off-printer in the private workdir, not in this public repository.** p9 and
+   p10 remain unbacked up; p10 holds stock user data and is large. Keep p5/p7
+   backups too because we will overwrite them on the first test.
 2. **First test writes only slot 1 (p5/p7)**, leaving stock 1.3.5.22 in slot 2
    (p6/p8). Keep the marker-swap command ready to switch p1 between
    `ota:kernel` (slot 1) and `ota:kernel2` (slot 2).
