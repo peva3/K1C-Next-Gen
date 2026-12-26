@@ -145,7 +145,8 @@ max 320 °C; bed max 115 °C; chamber/fan1/fan2 absent; `START_PRINT` active.
   chamber feature stays disabled and safety skips the absent sensor.
 - No USB Ethernet dongle is present on this K1 SE; Wi-Fi only.
 - The GC9503 display and GT911 touch input are verified by the on-screen
-  self-check driving G-code; the other five stock panel types remain
-  untested.
+  self-check driving G-code and by the user visually confirming on the
+  physical K1 SE that the panel and touch screen work fully; the other five
+  stock panel types remain untested.
 - To return the K1 SE to stock: restore the p6/p8 backup or use USB mask-ROM
   recovery; stock reflashes its own MCU firmware on a cold start.
