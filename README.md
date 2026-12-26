@@ -8,8 +8,8 @@
 > profiles, diagnostics, safety supervision, and Cura/OrcaSlicer/PrusaSlicer
 > profiles (see [docs/FEATURES.md](docs/FEATURES.md) and
 > [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md)). Our K1C runs K1C-NG OS with
-> Linux 7.3.10 from kept slot 2; the previous K1C-NG image in slot 1 is the
-> A/B fallback. See [TODO.md](TODO.md) and [docs/K1C-PORT.md](docs/K1C-PORT.md)
+> Linux 7.3.10 from kept slot 1; the previous K1C-NG feature image in slot 2
+> is the A/B fallback. See [TODO.md](TODO.md) and [docs/K1C-PORT.md](docs/K1C-PORT.md)
 > for probe findings, upgrade evidence, recovery plan and remaining checks).
 
 **Open firmware for the Creality K1/K1C.** K1C-NG is a fork of Datel OS: a

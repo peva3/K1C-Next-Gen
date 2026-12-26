@@ -105,6 +105,30 @@ ready, and the features active. The previous K1C-NG image in slot 1 is now the
 A/B fallback; the original stock 1.3.5.22 slot 2 was overwritten but its
 verified p1..p8 backups stay off-printer in the private workdir.
 
+### K1C-NG v1.7.0 release installed (slot 1, kept, 2026-12-26)
+
+`DISTRO_VERSION` was bumped to `1.7.0`; `tools/rebrand-rootfs.py` now stamps
+`/usr/lib/os-release`, `/etc/issue`, `/etc/issue.net` and `BUILD_ID` from
+`meta-creality-k1/conf/distro/k1os.conf`. The rootfs was rebuilt from the
+Datel OS v1.6.3 release rootfs + Linux 7.3.10 modules/kernel + K1C-NG rebrand
++ feature overlay, producing `k1c-ng-v1.7.0-rootfs.squashfs` (52,228,096 B,
+SHA-256 `5ffa6d3053cabe2046b6ea75ddab0d50046e033f8b506e055bba64a49d5f826b`,
+`PRETTY_NAME="K1C-NG 1.7.0 (helix)"`, `BUILD_ID=20261226`). The release
+`v1.7.0` was published on GitHub with the kernel, rootfs, `SHA256SUMS` and
+`k1c-ng-v1.7.0-release.zip`; see [K1C-RELEASE.md](K1C-RELEASE.md) and
+[RELEASE-NOTES-v1.7.0.md](RELEASE-NOTES-v1.7.0.md).
+
+While the printer ran the kept feature image (1.6.3) in slot 2, the Moonraker
+updater found `latest=1.7.0, available=true`, downloaded the release assets,
+verified them against `SHA256SUMS`, wrote slot 1 with read-back verification
+and switched the boot marker. The printer rebooted into slot 1 as a trial
+(`root=/dev/mmcblk0p7`, `VERSION_ID=1.7.0`), ran cleanly with 0 failed units,
+and was kept (`k1os-slot keep`). A reboot confirmed persistent kept slot 1
+(`running/next: ota:kernel`, `keep: yes`), Klipper ready/standby, safety
+status OK, and the updater reporting "K1C-NG is up to date". Slot 2 holds the
+previous feature image as the A/B fallback; stock 1.3.5.22 was overwritten by
+the earlier feature update but its verified p1..p8 backups remain off-printer.
+
 ## Flash and keep procedure (slot 1, stock slot 2 fallback)
 
 The stock K1C originally ran from slot 2, so the first flash targeted slot 1

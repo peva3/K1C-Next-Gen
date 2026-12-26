@@ -1,8 +1,9 @@
 # K1C Next Gen TODO
 
 Fork of [Datel OS](https://github.com/datel-os/datel-os) for the Creality K1C.
-Current milestone: **K1C running K1C-NG OS on Linux 7.3.10 from kept slot 1,
-with stock 1.3.5.22 untouched in slot 2, and the OS/web UI rebranded to K1C-NG.**
+Current milestone: **K1C running K1C-NG 1.7.0 (Linux 7.3.10) from kept
+slot 1; K1C-NG v1.7.0 release published with download images and zip; the
+previous K1C-NG feature image in slot 2 is the A/B fallback.**
 
 Last updated: 2026-12-26
 
@@ -10,12 +11,14 @@ Last updated: 2026-12-26
 
 - Fork: `peva3/K1C-Next-Gen` (public fork of `datel-os/datel-os`).
 - Printer: K1C (2023), board `CR4CU220812S12`, X2000.
-  **Now running K1C-NG OS 1.6.3 (helix), Linux 7.3.10 plus the new feature
-  packages, from kept slot 2** (`p6`/`p8`, marker `ota:kernel2`, root
-  `/dev/mmcblk0p8`). Kept slot 1 (`p5`/`p7`) holds the previous K1C-NG
-  7.3.10 image as the fallback. The original stock 1.3.5.22 slot 2 was
-  overwritten by the A/B feature update; its verified p1..p8 backups remain
-  off-printer in the private workdir (stock OTA images are still on p10).
+  **Now running K1C-NG 1.7.0 (helix), Linux 7.3.10 from kept slot 1**
+  (`p5`/`p7`, marker `ota:kernel`, root `/dev/mmcblk0p7`, `keep: yes`),
+  installed from the published GitHub release through the in-UI/Moonraker
+  updater. Slot 2 (`p6`/`p8`) holds the previous 2026-12-26 feature image
+  (1.6.3 + feature packages) as the A/B fallback. The original stock 1.3.5.22
+  slot 2 was overwritten by the A/B feature update; its verified p1..p8
+  backups remain off-printer in the private workdir (stock OTA images are
+  still on p10).
 - Key hardware finding: K1C stock FDT is byte-identical to Datel's K1 reference
   DTB (`hardware/k1-stock.dtb`); pinmux, GPIO consumers, vendor module params,
   and SoC peripherals match the K1. K1C differences are model config and
@@ -200,8 +203,9 @@ was also flashed and passed 23/23 checks before the K1C-NG rebuild replaced it.
   paths/services/data dir `/usr/data/k1os`, `k1os/ui` config path, upstream
   Datel source/license URLs and git repos, and migration match strings
   (`Datel OS` / `Datel`) in `datadir-setup`/`seed-webcam` used to detect old
-  defaults. `tools/release.sh`/site still describe upstream release flow and
-  need adapting when publishing K1C-NG releases.
+  defaults. `tools/release.sh`/site still describe upstream release flow;
+  K1C-NG releases use the manual local workflow documented in
+  `docs/K1C-RELEASE.md` (no GitHub Actions).
 
 ## Phase 6 - New feature development (started 2026-12-26)
 
@@ -290,12 +294,33 @@ integrated centrally:
       then `k1os-slot keep` and reboot confirmed persistent kept slot 2 with
       features and Klipper ready/standby. Slot 1 old K1C-NG remains fallback.
       Uploaded update image removed from `/usr/data/k1os/update` after install.
-- [ ] Fix bug from research phase: `k1os-update` / `k1os_update` still reference old `k1c-ng-{tag}-xImage`/`-rootfs.squashfs` naming; point at the actual release asset names (`xImage-k1c-nextgen-7.3.10`, `k1c-ng-7.3.10-rootfs.squashfs` or future standardized names) and test.
+- [x] Fix updater asset naming: release `v1.7.0` ships `k1c-ng-v1.7.0-xImage`, `k1c-ng-v1.7.0-rootfs.squashfs` and `SHA256SUMS`, matching `k1os_update.pick_assets` (tag includes its leading `v`). Verified live: the running 1.6.3 feature image reported `latest=1.7.0, available=true`, downloaded/verified/wrote the release into slot 1 via `/server/k1os/update/install`, and after reboot/keep reports `K1C-NG is up to date`.
 
 ## Phase 5 - Remaining work / follow-ups
 
-- [ ] Publish a K1C-NG release (and adapt `tools/release.sh`/docs) so the
-      in-UI updater has `k1c-ng-{tag}-xImage` and `-rootfs.squashfs` assets.
+- [x] Publish K1C-NG v1.7.0 release:
+      https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.0 (tag `v1.7.0`,
+      annotated; release marked Latest, 2026-12-26). Assets:
+      `k1c-ng-v1.7.0-xImage` 5,349,152 B SHA-256
+      `770302361e573179d504fa59b950fffb6bac8675478039b51c42bc5ed249e75b`;
+      `k1c-ng-v1.7.0-rootfs.squashfs` 52,228,096 B SHA-256
+      `5ffa6d3053cabe2046b6ea75ddab0d50046e033f8b506e055bba64a49d5f826b`
+      (reports `K1C-NG 1.7.0 (helix)`, `VERSION_ID=1.7.0`, `BUILD_ID=20261226`);
+      `SHA256SUMS`; `k1c-ng-v1.7.0-release.zip` 57,577,896 B SHA-256
+      `04ef288be71ebdde2c4534ddd479eb4b47384ad32af8742b2606d2bff7825467`
+      (images + checksums + install README + flash/USB recovery tools).
+      All four assets downloaded back from GitHub and hashes matched.
+      Added `docs/K1C-RELEASE.md`, `docs/RELEASE-NOTES-v1.7.0.md`; bumped
+      `DISTRO_VERSION` to 1.7.0 and taught `tools/rebrand-rootfs.py` to stamp
+      `os-release`/`/etc/issue*`/`BUILD_ID` from `k1os.conf`.
+- [x] Installed the published v1.7.0 release on the K1C through the updater:
+      trial booted slot 1 (`root=/dev/mmcblk0p7`, 1.7.0), kept it, rebooted
+      and verified `running/next: ota:kernel`, `keep: yes`, systemd running
+      with 0 failed units, `k1cng-ui`/klipper/moonraker/nginx/camera active,
+      Klipper ready/standby, `k1os-safety status` OK, CLI/macros/profiles
+      present; updater check reports `K1C-NG is up to date`; `/usr/data/k1os/update`
+      cleaned. Slot 2 remains previous feature image fallback; stock p1..p8
+      backups stay off-printer.
 - [ ] Do not run a print until motion/config differences are reviewed; run
       controlled motion/heat/probe checks first. K1C config conversion and all
       three open MCU firmwares are working, but no print has been attempted.
@@ -326,9 +351,10 @@ integrated centrally:
 
 - Stock K1C originally booted from slot 2; this printer moved to kept slot 1
   during the first upgrade (stock slot 2 fallback), then the 2026-12-26
-  feature update was written into inactive slot 2 and kept there (old K1C-NG
-  slot 1 is now fallback). Stock slot 2 partitions are overwritten on the
-  printer, but verified p1..p8 stock backups are kept locally/off-printer.
+  feature update was written into slot 2 and kept there, then the published
+  v1.7.0 release was written into slot 1 and kept there (slot 2 now holds the
+  previous feature image as fallback). Stock slot 2 partitions are overwritten
+  on the printer, but verified p1..p8 stock backups are kept locally/off-printer.
   Never overwrite the running slot; stock SPL has no boot counter, so a
   pre-systemd hang still requires mask-ROM USB recovery (not physically tested
   yet).
