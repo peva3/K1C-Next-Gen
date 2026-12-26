@@ -1,0 +1,46 @@
+# K1C-NG feature overlay manifest (read by tools/rootfs-overlay.py).
+# Format: type|repo source|rootfs destination|mode (auto = 0755 for .py/.sh, else 0644)
+
+# k1os-diagnostics
+file|meta-creality-k1/recipes-core/k1os-diagnostics/files/k1os-diag|/usr/bin/k1os-diag|0755
+file|meta-creality-k1/recipes-core/k1os-diagnostics/files/k1os_diag_core.py|/usr/share/moonraker/moonraker/components/k1os_diag_core.py|0644
+file|meta-creality-k1/recipes-core/k1os-diagnostics/files/k1os_diagnostics.py|/usr/share/moonraker/moonraker/components/k1os_diagnostics.py|0644
+file|meta-creality-k1/recipes-core/k1os-diagnostics/files/diagnostics.cfg|/usr/share/k1os/diagnostics.cfg|0644
+file|meta-creality-k1/recipes-core/k1os-diagnostics/files/k1os-diagnostics-moonraker.conf|/etc/k1os/moonraker.d/k1os-diagnostics.conf|0644
+file|meta-creality-k1/recipes-core/k1os-diagnostics/files/diagnostics_axis_twist.cfg.example|/usr/share/doc/k1os-diagnostics/diagnostics_axis_twist.cfg.example|0644
+file|meta-creality-k1/recipes-core/k1os-diagnostics/README.md|/usr/share/doc/k1os-diagnostics/README.md|0644
+
+# k1os-safety
+file|meta-creality-k1/recipes-core/k1os-safety/files/k1os_safety.py|/usr/share/moonraker/moonraker/components/k1os_safety.py|0644
+file|meta-creality-k1/recipes-core/k1os-safety/files/k1os-safety|/usr/bin/k1os-safety|0755
+file|meta-creality-k1/recipes-core/k1os-safety/files/k1os-safety-moonraker.conf|/etc/k1os/moonraker.d/k1os-safety.conf|0644
+file|meta-creality-k1/recipes-core/k1os-safety/files/k1os_safety.cfg|/usr/share/k1os/safety.cfg|0644
+file|meta-creality-k1/recipes-core/k1os-safety/README.md|/usr/share/doc/k1os-safety/README.md|0644
+file|docs/FAN-FEEDBACK.md|/usr/share/doc/k1os-safety/FAN-FEEDBACK.md|0644
+
+# k1os-chamber (opt-in, default disabled)
+file|meta-creality-k1/recipes-core/k1os-chamber/files/k1os_chamber.py|/usr/share/moonraker/moonraker/components/k1os_chamber.py|0644
+file|meta-creality-k1/recipes-core/k1os-chamber/files/k1os-chamber|/usr/bin/k1os-chamber|0755
+file|meta-creality-k1/recipes-core/k1os-chamber/files/k1os_chamber_cli.py|/usr/libexec/k1os/chamber-cli|0755
+file|meta-creality-k1/recipes-core/k1os-chamber/files/k1os-chamber-moonraker.conf|/etc/k1os/moonraker.d/k1os-chamber.conf|0644
+file|meta-creality-k1/recipes-core/k1os-chamber/files/k1os_chamber.cfg|/usr/share/k1os/chamber.cfg|0644
+file|meta-creality-k1/recipes-core/k1os-chamber/files/k1os-chamber-profiles.json|/usr/share/k1os/chamber-profiles.json|0644
+file|meta-creality-k1/recipes-core/k1os-chamber/README.md|/usr/share/doc/k1os-chamber/README.md|0644
+
+# k1os-powerloss
+file|meta-creality-k1/recipes-core/k1os-powerloss/files/k1os_powerloss.py|/usr/share/moonraker/moonraker/components/k1os_powerloss.py|0644
+file|meta-creality-k1/recipes-core/k1os-powerloss/files/k1os-powerloss|/usr/bin/k1os-powerloss|0755
+file|meta-creality-k1/recipes-core/k1os-powerloss/files/k1os-powerloss-moonraker.conf|/etc/k1os/moonraker.d/k1os-powerloss.conf|0644
+file|meta-creality-k1/recipes-core/k1os-powerloss/files/k1os_powerloss.cfg|/usr/share/k1os/powerloss.cfg|0644
+file|meta-creality-k1/recipes-core/k1os-powerloss/README.md|/usr/share/doc/k1os-powerloss/README.md|0644
+
+# k1c-ng-slicer-profiles (top-level profiles tree)
+tree|profiles|/usr/share/k1c-ng/slicer-profiles|auto
+
+# Feature overview document
+file|docs/FEATURES.md|/usr/share/doc/k1c-ng/FEATURES.md|0644
+
+# shared integration overrides
+file|meta-creality-k1/recipes-printer/mainsail/files/mainsail.nginx|/etc/nginx/sites-enabled/mainsail|0644
+file|meta-creality-k1/recipes-printer/kalico/files/k1os_kalico.cfg|/etc/k1os/k1os_kalico.cfg|0644
+file|meta-creality-k1/recipes-printer/kalico/files/k1os-kalico-config|/usr/libexec/k1os/kalico-config|0755

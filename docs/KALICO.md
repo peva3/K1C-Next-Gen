@@ -34,19 +34,29 @@ Kalico's Python host is not in the image. The way back to it is the other slot o
 
 1. **Load cell:** in the Mainsail console `LOAD_CELL_DIAGNOSTIC`, then `LOAD_CELL_CALIBRATE` with a weight of about 6 kg: `TARE`, `CALIBRATE GRAMS=6000`, `ACCEPT`, `SAVE_CONFIG`. The values live in the `#*#` block of `printer.cfg`, not in `k1os_kalico.cfg`.
 2. **Probe and mesh:** `G28`, `PROBE_ACCURACY`, set the probe `z_offset`, `BED_MESH_CALIBRATE`. The probe runs at 3 mm/s, the same as the Z homing speed, so homing and the mesh share one reference.
-3. **Input shaper:** `SHAPER_CALIBRATE` does not work on the printer: the fit needs more RAM than the K1 has, the process is killed and Klipper waits for it forever (`systemctl restart klipper` recovers). Record instead and fit on the computer:
+3. **Input shaper:** `SHAPER_CALIBRATE AXIS=X` and `AXIS=Y` work on the printer: zklippy has Kalico's frequency analysis without numpy, so the fit runs in the host's memory. Save the result with `SAVE_CONFIG` (or the Calibrate page). For raw data and graphs, record and analyze instead:
 
 ```
 G28
-TEST_RESONANCES AXIS=X OUTPUT=raw_data
-TEST_RESONANCES AXIS=Y OUTPUT=raw_data
+TEST_RESONANCES AXIS=X OUTPUT=raw_data NAME=my_x
+TEST_RESONANCES AXIS=Y OUTPUT=raw_data NAME=my_y
 ```
 
 ```bash
-PRINTER=root@<ip> tools/shaper-fit.sh
+# on the printer: analyze the CSVs in /tmp, write text/JSON/SVG reports
+k1os-diag analyze /tmp/*.csv --output /usr/data/k1os/diagnostics
+# or from a computer: copy the CSVs and use tools/shaper-fit.sh
 ```
 
-Write the result into the `SAVE_CONFIG` block.
+`k1os-diag` also provides `status`, `mesh` and (with explicit `--yes`) a
+`resonance` runner that performs the sweeps and graphs. Generated reports
+(text, JSON and SVG) are written under `/usr/data/k1os/diagnostics/` on the
+printer (copy them with `scp`; the private `k1os` data tree is not served by
+nginx). `DIAG_STATUS` and
+`DIAG_MESH` in Mainsail print a summary without moving the printer. The
+`axis_twist_compensation`, `skew_correction`, `BED_MESH_CHECK`, `save_variables`
+and Python-extra modules are not available in zklippy; `k1os-diag mesh` covers
+the mesh checks.
 
 4. **Phase correction:** after the input shaper, with the printer idle: `G28`, then `PHASE_CORRECTION_CALIBRATE`. It moves X and Y one motor at a time at about ten speeds between 36 and 324 mm/s (motor speed) around the centre at Z10 and records the toolhead's accelerometer: about 12 minutes. It ends with a summary per motor ("in-run estimate -97 %": the measured error before and after) and saves `phase_correction/profile.json` next to `printer.cfg`; the correction is on from then on. `PHASE_CORRECTION_STATUS` shows the tables, `PHASE_CORRECTION_DISABLE` / `_ENABLE` switch them, `PHASE_CORRECTION_CLEAR` forgets them. A change of a driver's run current or microsteps turns it off until the next calibration. With the correction on, zklippy needs about twice the CPU in a print (about a quarter of one core on the K1).
 

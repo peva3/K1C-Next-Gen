@@ -30,7 +30,12 @@ Website: **[datel-os.github.io/datel-os](https://datel-os.github.io/datel-os/)**
 - **Beeps.** The board's buzzer sounds when a print finishes or fails, and `M300` and `BEEP` work in macros.
 - **Phase correction** of the X and Y motors: `PHASE_CORRECTION_CALIBRATE` measures each motor's periodic microstep error with the toolhead's accelerometer (about 12 minutes), and from then on the timing of the steps cancels it: smoother walls, quieter motion. A port of [klipper-phase-correction](https://github.com/tetsu97/klipper-phase-correction).
 - **Prometheus metrics**, off by default: one switch on the screen or in Mainsail, and port 9101 serves the printer (temperatures, MCU load, step lead, print progress) and the system.
-- **Stays up.** Hardware watchdog, compressed swap, a flight recorder of the last minutes before Klipper stops, the journal kept across a reboot.
+- **Power-loss recovery:** checkpoints the running print to `/usr/data/k1os/powerloss`, announces an interrupted file on boot, and resumes manually from the next complete layer (`POWERLOSS_STATUS/RESUME/DISCARD`, `k1os-powerloss`); `auto_resume` stays off by default.
+- **Opt-in chamber/material profiles:** PLA/PETG/TPU/ABS/ASA/PA/PC fan policies and bounded heat-soak waits, disabled by default (K1 SE has no enclosure) and switched on with `CHAMBER_ENABLE`/`k1os-chamber enable`.
+- **Vibration and mesh diagnostics:** `DIAG_STATUS`, `DIAG_MESH` and `k1os-diag` report temps, MCUs, TMC flags, input shaper, load-cell probe and bed-mesh quality, and analyse Klipper resonance CSVs into X/Y comparison graphs and shaper suggestions.
+- **Slicer profiles out of the box:** Cura, OrcaSlicer and PrusaSlicer presets at `/usr/share/k1c-ng/slicer-profiles/` and `http://<printer-ip>/slicer-profiles/`, based on the field-tested Cura K1C/K1 SE PLA profile.
+- **Safety supervisor:** the `k1os_safety` Moonraker component watches chamber/MCU temperature, heater overshoot/undershoot, sensor faults and Klipper/MCU link health from the stock sensors, with buzzer/console/journal alerts and a conservative configurable critical action (`heaters_off` by default).
+- **Stays up.** Hardware watchdog, compressed swap, a flight recorder of the last minutes before Klipper stops, the journal kept across a reboot. Fan tachometer RPM feedback is not available on the current zklippy/open MCU firmware; `FAN_STATUS`/`FAN_HEALTH` report commanded outputs and why (see [docs/FAN-FEEDBACK.md](docs/FAN-FEEDBACK.md)).
 
 ## The screen
 

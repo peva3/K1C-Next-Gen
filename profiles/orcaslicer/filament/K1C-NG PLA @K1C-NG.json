@@ -1,0 +1,122 @@
+{
+    "from": "User",
+    "inherits": "Generic PLA @System",
+    "is_custom_defined": "0",
+    "name": "K1C-NG PLA @K1C-NG",
+    "version": "2.3.1.10",
+    "filament_settings_id": "K1C-NG PLA @K1C-NG",
+    "nozzle_temperature": [
+        "225"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "225"
+    ],
+    "nozzle_temperature_range_low": [
+        "190"
+    ],
+    "nozzle_temperature_range_high": [
+        "235"
+    ],
+    "filament_max_volumetric_speed": [
+        "14"
+    ],
+    "filament_flow_ratio": [
+        "0.97"
+    ],
+    "cool_plate_temp": [
+        "45"
+    ],
+    "cool_plate_temp_initial_layer": [
+        "55"
+    ],
+    "eng_plate_temp": [
+        "45"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "55"
+    ],
+    "hot_plate_temp": [
+        "45"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "55"
+    ],
+    "textured_plate_temp": [
+        "45"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "55"
+    ],
+    "fan_min_speed": [
+        "100"
+    ],
+    "fan_max_speed": [
+        "100"
+    ],
+    "fan_cooling_layer_time": [
+        "15"
+    ],
+    "slow_down_layer_time": [
+        "10"
+    ],
+    "slow_down_min_speed": [
+        "20"
+    ],
+    "close_fan_the_first_x_layers": [
+        "1"
+    ],
+    "overhang_fan_speed": [
+        "100"
+    ],
+    "additional_cooling_fan_speed": [
+        "0"
+    ],
+    "filament_retraction_length": [
+        "0.8"
+    ],
+    "filament_retraction_speed": [
+        "40"
+    ],
+    "filament_deretraction_speed": [
+        "40"
+    ],
+    "filament_retract_when_changing_layer": [
+        "1"
+    ],
+    "filament_retraction_minimum_travel": [
+        "1"
+    ],
+    "filament_wipe": [
+        "1"
+    ],
+    "filament_wipe_distance": [
+        "2"
+    ],
+    "filament_z_hop": [
+        "0.4"
+    ],
+    "filament_retract_before_wipe": [
+        "70%"
+    ],
+    "enable_pressure_advance": [
+        "1"
+    ],
+    "pressure_advance": [
+        "0.04"
+    ],
+    "activate_air_filtration": [
+        "0"
+    ],
+    "during_print_exhaust_fan_speed": [
+        "0"
+    ],
+    "complete_print_exhaust_fan_speed": [
+        "0"
+    ],
+    "filament_notes": [
+        "PLA/PLA+ baseline from the field-tested K1C Cura profile: 225 C, 0.97 flow, 0.8 mm retract at 40 mm/s, 100% part fan from layer 2."
+    ],
+    "compatible_printers": [
+        "K1C-NG 0.4 nozzle"
+    ]
+}

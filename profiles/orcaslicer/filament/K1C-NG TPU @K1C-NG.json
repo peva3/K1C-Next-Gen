@@ -1,0 +1,122 @@
+{
+    "from": "User",
+    "inherits": "Generic TPU @System",
+    "is_custom_defined": "0",
+    "name": "K1C-NG TPU @K1C-NG",
+    "version": "2.3.1.10",
+    "filament_settings_id": "K1C-NG TPU @K1C-NG",
+    "nozzle_temperature": [
+        "225"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "225"
+    ],
+    "nozzle_temperature_range_low": [
+        "200"
+    ],
+    "nozzle_temperature_range_high": [
+        "240"
+    ],
+    "filament_max_volumetric_speed": [
+        "4.5"
+    ],
+    "filament_flow_ratio": [
+        "1.00"
+    ],
+    "cool_plate_temp": [
+        "45"
+    ],
+    "cool_plate_temp_initial_layer": [
+        "45"
+    ],
+    "eng_plate_temp": [
+        "45"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "45"
+    ],
+    "hot_plate_temp": [
+        "45"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "45"
+    ],
+    "textured_plate_temp": [
+        "45"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "45"
+    ],
+    "fan_min_speed": [
+        "40"
+    ],
+    "fan_max_speed": [
+        "60"
+    ],
+    "fan_cooling_layer_time": [
+        "20"
+    ],
+    "slow_down_layer_time": [
+        "15"
+    ],
+    "slow_down_min_speed": [
+        "15"
+    ],
+    "close_fan_the_first_x_layers": [
+        "1"
+    ],
+    "overhang_fan_speed": [
+        "50"
+    ],
+    "additional_cooling_fan_speed": [
+        "0"
+    ],
+    "filament_retraction_length": [
+        "0.5"
+    ],
+    "filament_retraction_speed": [
+        "25"
+    ],
+    "filament_deretraction_speed": [
+        "25"
+    ],
+    "filament_retract_when_changing_layer": [
+        "0"
+    ],
+    "filament_retraction_minimum_travel": [
+        "2"
+    ],
+    "filament_wipe": [
+        "1"
+    ],
+    "filament_wipe_distance": [
+        "2"
+    ],
+    "filament_z_hop": [
+        "0.4"
+    ],
+    "filament_retract_before_wipe": [
+        "70%"
+    ],
+    "enable_pressure_advance": [
+        "1"
+    ],
+    "pressure_advance": [
+        "0.02"
+    ],
+    "activate_air_filtration": [
+        "0"
+    ],
+    "during_print_exhaust_fan_speed": [
+        "0"
+    ],
+    "complete_print_exhaust_fan_speed": [
+        "0"
+    ],
+    "filament_notes": [
+        "TPU (95A-ish, direct drive): 225 C, 45 C bed, 100% flow, 0.5 mm retract at 25 mm/s, part fan 40-60%, max 4.5 mm3/s. Print slowly; dry the filament."
+    ],
+    "compatible_printers": [
+        "K1C-NG 0.4 nozzle"
+    ]
+}

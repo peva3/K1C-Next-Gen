@@ -167,6 +167,18 @@ LATER_INCLUDES = (
      "# Phase correction of the X/Y motors' microstep error (zklippy):\n"
      "# PHASE_CORRECTION_CALIBRATE measures it with the toolhead's accelerometer,\n"
      "# after that it is on.\n"),
+    ("/usr/share/k1os/diagnostics*.cfg",
+     "# Diagnostics macros: DIAG_STATUS and DIAG_MESH, handled by Moonraker's\n"
+     "# k1os_diagnostics component; resonance graphs come from `k1os-diag`.\n"),
+    ("/usr/share/k1os/safety*.cfg",
+     "# Safety supervisor macros: SAFETY_STATUS/ACK/ENABLE/DISABLE and\n"
+     "# FAN_STATUS/FAN_HEALTH, handled by Moonraker's k1os_safety component.\n"),
+    ("/usr/share/k1os/chamber*.cfg",
+     "# Opt-in chamber profiles: CHAMBER_* macros, disabled by default and a\n"
+     "# no-op on K1SE/open printers; handled by Moonraker's k1os_chamber.\n"),
+    ("/usr/share/k1os/powerloss*.cfg",
+     "# Power-loss recovery macros: POWERLOSS_STATUS/RESUME/DISCARD and session\n"
+     "# toggles, handled by Moonraker's k1os_powerloss component.\n"),
 )
 
 
@@ -191,6 +203,57 @@ def add_later_includes(path):
     os.replace(tmp, path)
     print("k1os-kalico-config: %s now includes %s"
           % (path, ", ".join(n for n, _ in LATER_INCLUDES if n in add)))
+
+
+# Hooks added to a k1os_kalico.cfg copied by an older image. They are guarded
+# so a shared configuration on /usr/data still works when the other slot holds
+# an older image without the chamber include/macros.
+CHAMBER_HOOK_START = (
+    "  {% if 'gcode_macro _K1OS_CHAMBER_START' in printer %}\n"
+    "    _K1OS_CHAMBER_START\n"
+    "  {% endif %}\n")
+CHAMBER_HOOK_BEFORE = (
+    "  {% if 'gcode_macro _K1OS_CHAMBER_BEFORE_PRINT' in printer %}\n"
+    "    _K1OS_CHAMBER_BEFORE_PRINT\n"
+    "  {% endif %}\n")
+
+
+def add_chamber_hooks(path):
+    """Add the guarded chamber start/heat-soak hooks to an existing fragment."""
+    if not os.path.exists(path):
+        return
+    text = open(path).read()
+    out = []
+    changed = []
+    for name, lines in sections(text):
+        block = "".join(lines)
+        if name == "gcode_macro CX_ROUGH_G28" and "_K1OS_CHAMBER_START" not in block:
+            for i, line in enumerate(lines):
+                if line.strip().startswith("M104 S{p.g28_ext_temp}"):
+                    lines = (lines[:i + 1] + CHAMBER_HOOK_START.splitlines(True)
+                             + lines[i + 1:])
+                    changed.append("start")
+                    break
+        elif name == "gcode_macro CX_PRINT_DRAW_ONE_LINE" and "_K1OS_CHAMBER_BEFORE_PRINT" not in block:
+            for i, line in enumerate(lines):
+                if line.strip().startswith("SAVE_GCODE_STATE NAME=_k1os_purge"):
+                    lines = lines[:i] + CHAMBER_HOOK_BEFORE.splitlines(True) + lines[i:]
+                    changed.append("soak")
+                    break
+        out.extend(lines)
+    if not changed:
+        return
+    new = "".join(out)
+    if not new.endswith("\n"):
+        new += "\n"
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(new)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    print("k1os-kalico-config: added chamber hooks (%s) to %s"
+          % (", ".join(changed), path))
 
 
 # The main MCU's rate, written by the k1-mcu-firmware recipe from the firmware's
@@ -233,6 +296,7 @@ def main():
     if os.path.exists(MARK):
         split_tare(os.path.join(CFG, "printer.cfg"))
         add_later_includes(os.path.join(CFG, "k1os_kalico.cfg"))
+        add_chamber_hooks(os.path.join(CFG, "k1os_kalico.cfg"))
         add_mcu_baud_include(os.path.join(CFG, "printer.cfg"))
         return 0
     if not os.path.exists(os.path.join(CFG, "printer.cfg")):
@@ -262,6 +326,7 @@ def main():
         if f.endswith(".cfg") and f not in ("printer.cfg", "k1os_kalico.cfg") and not f.startswith("printer-"):
             drop_sections_in(os.path.join(CFG, f))
             sub_file(os.path.join(CFG, f), [(r"printer\.custom_macro\.", "printer['gcode_macro _K1OS_PARAMS'].")])
+    add_chamber_hooks(os.path.join(CFG, "k1os_kalico.cfg"))
     add_mcu_baud_include(os.path.join(CFG, "printer.cfg"))
     open(MARK, "w").write(bak + "\n")
     print("k1os-kalico-config: converted, backup in " + bak)

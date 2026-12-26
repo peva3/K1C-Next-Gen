@@ -9,10 +9,13 @@ Last updated: 2026-12-26
 ## Status snapshot
 
 - Fork: `peva3/K1C-Next-Gen` (public fork of `datel-os/datel-os`).
-- Printer: K1C (2023), board `CR4CU220812S12`, X2000, stock fallback 1.3.5.22.
-  **Now running K1C-NG OS 1.6.3 (helix) with Linux 7.3.10 from slot 1**
-  (`p5`/`p7`), kept (`k1os-slot keep`, p1 marker `ota:kernel`, root
-  `/dev/mmcblk0p7`). Stock 1.3.5.22 remains untouched in slot 2 (`p6`/`p8`).
+- Printer: K1C (2023), board `CR4CU220812S12`, X2000.
+  **Now running K1C-NG OS 1.6.3 (helix), Linux 7.3.10 plus the new feature
+  packages, from kept slot 2** (`p6`/`p8`, marker `ota:kernel2`, root
+  `/dev/mmcblk0p8`). Kept slot 1 (`p5`/`p7`) holds the previous K1C-NG
+  7.3.10 image as the fallback. The original stock 1.3.5.22 slot 2 was
+  overwritten by the A/B feature update; its verified p1..p8 backups remain
+  off-printer in the private workdir (stock OTA images are still on p10).
 - Key hardware finding: K1C stock FDT is byte-identical to Datel's K1 reference
   DTB (`hardware/k1-stock.dtb`); pinmux, GPIO consumers, vendor module params,
   and SoC peripherals match the K1. K1C differences are model config and
@@ -200,6 +203,95 @@ was also flashed and passed 23/23 checks before the K1C-NG rebuild replaced it.
   defaults. `tools/release.sh`/site still describe upstream release flow and
   need adapting when publishing K1C-NG releases.
 
+## Phase 6 - New feature development (started 2026-12-26)
+
+User-selected roadmap items from the hardware/ecosystem research (details in
+`docs/FPU-CLOCK-RESEARCH.md` and the research notes):
+1. Power-loss recovery/resume.
+2. Material-aware chamber/heat-soak profiles, opt-in only (default off; K1SE
+   has no enclosure).
+4. Mechanical/vibration diagnostics (ADXL345 resonance graphs, mesh/axis-twist
+   checks; Shake&Tune-style analysis despite zklippy/Python-extra limits).
+6. Slicer/ecosystem integration: out-of-box Cura + OrcaSlicer + PrusaSlicer
+   profiles (plus MQTT/Home Assistant notes and handy macros where practical).
+7. Restore fan tach/failure detection where possible (or document blocker).
+8. Safety supervisor using existing sensors (chamber/MCU/heaters/fans) with
+   alerts/logs and conservative configurable actions.
+
+Workstreams were built in parallel in separate recipe directories and
+integrated centrally:
+- [x] `k1os-powerloss`: Moonraker component + CLI + macros; checkpoints to
+      `/usr/data/k1os/powerloss` every 10 s, manual `POWERLOSS_RESUME` at the
+      next complete layer, `POWERLOSS_STATUS/DISCARD/ENABLE/DISABLE/CHECKPOINT`;
+      host tests all passed (store, scanner, resume generation for Cura/Orca/
+      Prusa patterns, rollback, corrupt checkpoint, CLI, macros). Live dummy
+      G-code print (no motion/heat) created a checkpoint, marked complete, and
+      discard/status worked.
+- [x] `k1os-chamber`: Moonraker component + CLI + macros + profiles JSON;
+      default **disabled**; profiles PLA/PETG/TPU/ABS/ASA/PA/PC with honest
+      passive K1C limits; guarded start-print hooks added to existing and fresh
+      `k1os_kalico.cfg` by `k1os-kalico-config`; 257 checks passed. Live:
+      disabled by default, `CHAMBER_ENABLE PROFILE=PLA` changed `chamber_fan`
+      target 35 -> 30 C, `CHAMBER_DISABLE` restored 35 C. Heat-soak/print not
+      run on hardware yet.
+- [x] `k1os-diagnostics`: `DIAG_STATUS`/`DIAG_MESH` macros, `k1os-diag`
+      `status|mesh|analyze|resonance`, pure-Python resonance CSV analyzer with
+      SVG/JSON/text reports under `/usr/data/k1os/diagnostics`; 201 tests
+      passed. Live status/mesh/analyze and macros worked (mesh reports no
+      active mesh yet); resonance motion not run on hardware. Verified zklippy
+      lacks `axis_twist_compensation`, `skew_correction`, `BED_MESH_CHECK`,
+      `save_variables`, `gcode_shell_command`; `SHAPER_CALIBRATE` works.
+- [x] `k1c-ng-slicer-profiles`: Cura definition + 8 `.curaprofile` presets,
+      OrcaSlicer zip + 9 preset JSONs, PrusaSlicer config bundle INI,
+      validation/install tools; 2794 checks passed. Cura default PLA profile is
+      the field-tested stock K1C/K1 SE Cura 5.14 settings (skirt/support off,
+      tree-support variant included); Orca/Prusa PLA mapped from the same
+      values. Served at `/slicer-profiles/`; recipe installs under
+      `/usr/share/k1c-ng/slicer-profiles/`. Not yet sliced in Orca/Prusa GUIs
+      or printed on K1C-NG.
+- [x] `k1os-safety` + fan research: default-on safety supervisor (chamber 60/70
+      C skip-if-absent, MCU 75/85 C, heater overshoot +15/+25 C, stuck/undershoot
+      warning, sensor faults, Klipper disconnect, MCU serial stats; default
+      critical action `heaters_off` once per episode, configurable/dry-run;
+      logs `/usr/data/k1os/log/safety.log`; CLI/macros/endpoints); 578 checks
+      passed. Fixed CLI default URL `127.0.0.1` and Moonraker `{"result":...}`
+      unwrapping; live normal idle status/macros/log worked with no false
+      alerts; forced critical cutout not triggered on hardware. Fan tach RPM
+      remains unavailable in open firmware + closed zklippy; documented in
+      `docs/FAN-FEEDBACK.md`; `FAN_STATUS`/`FAN_HEALTH` report commanded
+      outputs honestly. No fake RPM.
+- [x] Integrated all five recipes into `k1-image.bb`, Klipper includes
+      (`k1os_kalico.cfg` + `k1os-kalico-config` `LATER_INCLUDES` + chamber
+      hooks), Moonraker fragments, nginx `/slicer-profiles/`, and
+      `tools/rootfs-features.manifest`. Added `tools/rootfs-overlay.py` with
+      LF normalization for Windows checkouts (fixed a CRLF shebang break found
+      live in `kalico-config`). Removed `/diagnostics/` nginx route because
+      `/usr/data/k1os` is root-private (reports stay in
+      `/usr/data/k1os/diagnostics`, copied over SSH).
+- [x] Docs: added `docs/FEATURES.md`, `docs/FAN-FEEDBACK.md`,
+      `docs/SLICER-PROFILES.md`; updated README, docs/README, LIMITATIONS,
+      KALICO, K1C-UPGRADE and this TODO; fixed stale KALICO note that
+      `SHAPER_CALIBRATE` does not work.
+- [x] Runtime test on the K1C by staging new files on `/usr/data/k1os/feature-test`
+      and bind-mounting over package dirs, running real `datadir-setup` and
+      `kalico-config`, restarting Moonraker/Klipper/nginx; all health checks
+      passed, then original configs restored and printer returned to the prior
+      K1C-NG 7.3.10 kept slot 1 state (0 failed units).
+- [x] Build final feature rootfs and deploy safely A/B on 2026-12-26:
+      `k1c-ng-features-7.3.10-rootfs.squashfs` 52,228,096 bytes, SHA-256
+      `b87fc32375c57bdc8b68c380d58d3530079fbc68ebd9a31a677496a58932201b`
+      (kernel unchanged `xImage-k1c-nextgen-7.3.10`, SHA-256
+      `770302361e573179d504fa59b950fffb6bac8675478039b51c42bc5ed249e75b`),
+      built with `tools/rootfs-overlay.py` from the kept K1C-NG 1.6.3 rootfs.
+      Installed into inactive slot 2 with `k1os-update install` (write and
+      read-back verified), rebooted as a trial, verified root `/dev/mmcblk0p8`,
+      systemd running/0 failed, all new components present, CLI/macros/status
+      working, `k1os-chamber` still off by default, `/slicer-profiles/` served;
+      then `k1os-slot keep` and reboot confirmed persistent kept slot 2 with
+      features and Klipper ready/standby. Slot 1 old K1C-NG remains fallback.
+      Uploaded update image removed from `/usr/data/k1os/update` after install.
+- [ ] Fix bug from research phase: `k1os-update` / `k1os_update` still reference old `k1c-ng-{tag}-xImage`/`-rootfs.squashfs` naming; point at the actual release asset names (`xImage-k1c-nextgen-7.3.10`, `k1c-ng-7.3.10-rootfs.squashfs` or future standardized names) and test.
+
 ## Phase 5 - Remaining work / follow-ups
 
 - [ ] Publish a K1C-NG release (and adapt `tools/release.sh`/docs) so the
@@ -207,6 +299,9 @@ was also flashed and passed 23/23 checks before the K1C-NG rebuild replaced it.
 - [ ] Do not run a print until motion/config differences are reviewed; run
       controlled motion/heat/probe checks first. K1C config conversion and all
       three open MCU firmwares are working, but no print has been attempted.
+      New features (powerloss resume, chamber heat soak, diagnostics resonance,
+      safety critical cutout) also need controlled hardware tests before
+      relying on them for a real print.
 - [ ] Test physical mask-ROM recovery flow (BOOT+RESET, `a108:eaef` on PC,
       `tools/usbboot/usbboot.py` marker swap) and serial J1 console access.
 - [ ] Capture a clean early-boot dmesg and review for 7.3.10 known issues
@@ -229,10 +324,14 @@ was also flashed and passed 23/23 checks before the K1C-NG rebuild replaced it.
 
 ## Open risks / questions
 
-- Stock K1C originally booted from slot 2; this printer has now been migrated
-  to kept slot 1 with stock slot 2 as fallback. Never overwrite the running
-  slot; stock SPL has no boot counter, so a pre-systemd hang still requires
-  mask-ROM USB recovery (not physically tested yet).
+- Stock K1C originally booted from slot 2; this printer moved to kept slot 1
+  during the first upgrade (stock slot 2 fallback), then the 2026-12-26
+  feature update was written into inactive slot 2 and kept there (old K1C-NG
+  slot 1 is now fallback). Stock slot 2 partitions are overwritten on the
+  printer, but verified p1..p8 stock backups are kept locally/off-printer.
+  Never overwrite the running slot; stock SPL has no boot counter, so a
+  pre-systemd hang still requires mask-ROM USB recovery (not physically tested
+  yet).
 - K1C MCU firmware versions and Klipper config differ from K1; kernel boot and
   communication are verified, print-readiness is not.
 - Full from-source Yocto image build still needs private `zklippy` /

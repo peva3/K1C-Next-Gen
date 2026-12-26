@@ -61,6 +61,50 @@ modules and `/boot/xImage`; `rebrand-rootfs.py` preserves metadata and applies
 the path/content/binary-string changes for K1C-NG. The rootfs remains read-only
 SquashFS with `/usr/data` shared from p10.
 
+### Adding the K1C-NG feature recipes locally
+
+After step 2, overlay the new feature packages and shared integration files
+with the manifest (this normalizes CRLF line endings from a Windows checkout,
+which matters for executable scripts such as `kalico-config`):
+
+```sh
+# 3. Add powerloss, chamber, diagnostics, safety, profiles and shared configs.
+python tools/rootfs-overlay.py \
+  --rootfs-in k1c-ng-7.3.10-rootfs.squashfs \
+  --output k1c-ng-features-7.3.10-rootfs.squashfs \
+  --tar-out k1c-ng-features-7.3.10-rootfs.tar \
+  --sqfstar sqfstar \
+  --repo . \
+  --manifest tools/rootfs-features.manifest
+```
+
+The resulting rootfs adds `/usr/bin/k1os-{powerloss,chamber,diag,safety}`,
+Moonraker components and config fragments, `/usr/share/k1os/*.cfg` Klipper
+macros, `/usr/share/k1c-ng/slicer-profiles/` (also served at
+`/slicer-profiles/`), and the updated nginx/Klipper config files. See
+[FEATURES.md](FEATURES.md). On the printer, the additions were first tested at
+runtime by bind-mounting a staging copy over the package directories; after
+validation those mounts were removed and the original p10 configs restored.
+
+### Feature image installed 2026-12-26 (slot 2, kept)
+
+After the feature work and runtime staging tests above, the final overlay
+rootfs `k1c-ng-features-7.3.10-rootfs.squashfs` (52,228,096 bytes, SHA-256
+`b87fc32375c57bdc8b68c380d58d3530079fbc68ebd9a31a677496a58932201b`, built
+with the unchanged Linux 7.3.10 kernel SHA-256
+`770302361e573179d504fa59b950fffb6bac8675478039b51c42bc5ed249e75b`) was
+installed into the inactive slot 2 with `k1os-update install` while the kept
+slot 1 ran the previous K1C-NG 7.3.10 image. The write and read-back
+verification succeeded; the printer rebooted into slot 2 (`root=/dev/mmcblk0p8`)
+as a trial, systemd reached `running` with 0 failed units, the new Moonraker
+components and Klipper macros loaded, `k1os-safety`/`k1os-chamber`/
+`k1os-powerloss`/`k1os-diag` worked, `/slicer-profiles/` was served, and
+`CHAMBER` remained off by default. `k1os-slot keep` then made slot 2 the kept
+system; a reboot confirmed `running/next: ota:kernel2`, `keep: yes`, Klipper
+ready, and the features active. The previous K1C-NG image in slot 1 is now the
+A/B fallback; the original stock 1.3.5.22 slot 2 was overwritten but its
+verified p1..p8 backups stay off-printer in the private workdir.
+
 ## Flash and keep procedure (slot 1, stock slot 2 fallback)
 
 The stock K1C originally ran from slot 2, so the first flash targeted slot 1
