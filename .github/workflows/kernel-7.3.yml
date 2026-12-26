@@ -39,7 +39,7 @@ env:
 
 jobs:
   kernel:
-    name: k1-linux ${{ env.KERNEL_VERSION }} build (K1/K1C)
+    name: k1-linux 7.3.10 build (K1/K1C)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
