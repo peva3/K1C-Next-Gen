@@ -331,6 +331,31 @@ integrated centrally:
   `LOAD_CELL_ZERO` present, existing per-printer tare preserved, Klipper
   ready. Slot 1 holds v1.7.0 as A/B fallback.
 
+### v1.7.3 (2026-12-26)
+
+- [x] Diagnosed K1 SE Mainsail "failed to upload": Moonraker's Cura object
+      processing took ~142 s on a 37 MB G-code; the upload HTTP response
+      waited for it and nginx's 60 s default returned 504 though the file was
+      saved. Metadata subprocess timing confirmed in Moonraker log.
+- [x] Fix: nginx API/`/upload/` proxy read/send timeouts raised to 600 s;
+      Moonraker `file_manager._finish_gcode_upload` now waits at most 2 s for
+      metadata and lets slow object processing continue in the background.
+      Added Moonraker recipe patch `0003-file_manager-do-not-block-upload-on-metadata.patch`
+      and `patch` manifest support in `tools/rootfs-overlay.py`.
+- [x] Runtime test on K1 SE (v1.7.2): 37.1 MB unprocessed Cura G-code uploaded
+      through nginx returned **HTTP 201 in 9.78 s** (previously 504 after 60 s;
+      first upload returned 201 after 142.7 s), file saved intact; background
+      metadata/object processing finishing checked separately.
+- [x] Built v1.7.3 rootfs (`k1c-ng-v1.7.3-rootfs.squashfs`, 52,367,360 B
+      SHA-256 `d49a68f9308fc4aa0c5b39c4aebf57dac42ee48a08fabfaff3a3ba6b00971189`;
+      reports `K1C-NG 1.7.3 (helix)`), unchanged v1.7.2 kernel
+      (`k1c-ng-v1.7.3-xImage` SHA-256 `cdeb1c1c515735c983c72fa9d9f41d365ec3195b06bb00b4e813bb093e3c8a4e`),
+      release zip 57,719,310 B SHA-256
+      `f38c14e9063b43bbd03a47d7027a57d935d1fd3ef595a5c63e1de025cad4a28f`.
+- [ ] Publish v1.7.3 GitHub release and deploy to K1C + K1 SE (both currently
+      v1.7.2 kept slot 1); verify upload through nginx, display modes, camera,
+      systemd, keep/reboot.
+
 ### v1.7.2 (2026-12-26)
 
 - [x] Built patched Linux 7.3.10 kernel for K1 SE display support in the local

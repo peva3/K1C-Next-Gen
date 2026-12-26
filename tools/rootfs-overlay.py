@@ -16,14 +16,17 @@ Manifest format (one entry per line, '#' comments, '|' separated):
   tree|<repo dir>|<rootfs dir>|auto        (auto mode: 0755 for .py/.sh, else 0644)
   dir|-|<rootfs dir>|<mode octal>
   symlink|-|<rootfs path>|<target>
+  patch|<repo patch path>|<rootfs path>|<mode octal>   (apply -p1 to existing file)
 Paths in the manifest are relative to the repository or absolute in the rootfs.
 """
 import argparse
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 
@@ -107,9 +110,34 @@ def load_manifest(manifest: Path, repo: Path):
             put(dest, "dir", mode=int(extra, 8))
         elif kind == "symlink":
             put(dest, "symlink", target=extra, mode=0o777)
+        elif kind == "patch":
+            p = repo / src
+            if not p.is_file():
+                raise SystemExit(f"{manifest}:{lineno}: missing patch file {src}")
+            put(dest, "patch", data=p.read_bytes(),
+                mode=int(extra, 8) if extra not in ("-", "auto") else 0o644,
+                source=src)
         else:
             raise SystemExit(f"{manifest}:{lineno}: unknown type {kind!r}")
     return entries, ordered
+
+
+def apply_patch(old_data: bytes, patch_data: bytes, dest_path: str,
+                patch_cmd: str) -> bytes:
+    """Apply a -p1 unified diff to one rootfs file using GNU patch."""
+    with tempfile.TemporaryDirectory(prefix="k1c-overlay-patch-") as td:
+        target = Path(td) / dest_path.lstrip("/")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(old_data)
+        proc = subprocess.run(
+            [patch_cmd, "-p1", "--batch", "--forward", "--no-backup-if-mismatch",
+             "-d", td],
+            input=patch_data, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if proc.returncode != 0:
+            raise SystemExit(
+                f"patch {dest_path} failed ({proc.returncode}):\n"
+                f"{proc.stdout.decode(errors='replace')}")
+        return target.read_bytes()
 
 
 def main() -> int:
@@ -120,6 +148,8 @@ def main() -> int:
     ap.add_argument("--sqfstar", required=True)
     ap.add_argument("--repo", required=True)
     ap.add_argument("--manifest", required=True)
+    ap.add_argument("--patch-cmd", default=shutil.which("patch") or "patch",
+                    help="GNU patch executable (default: patch on PATH)")
     args = ap.parse_args()
 
     from PySquashfsImage import SquashFsImage
@@ -177,7 +207,8 @@ def main() -> int:
         ti.linkname = linkname
         tar.addfile(ti, io.BytesIO(data) if typ == tarfile.REGTYPE else None)
 
-    counts = {"existing": 0, "file": 0, "dir": 0, "symlink": 0, "replaced": 0}
+    counts = {"existing": 0, "file": 0, "dir": 0, "symlink": 0, "replaced": 0,
+              "patched": 0}
     with tarfile.open(args.tar_out, "w", format=tarfile.GNU_FORMAT) as tar:
         ti = tarfile.TarInfo(".")
         ti.type = tarfile.DIRTYPE
@@ -216,6 +247,14 @@ def main() -> int:
                     add_bytes(tar, name, b"", 0o777, 0, 0, now, tarfile.SYMTYPE,
                               ov["target"])
                     counts["symlink"] += 1
+                elif ov["kind"] == "patch":
+                    if old is None or not old.is_file:
+                        raise SystemExit(f"patch target {p} is not an existing file")
+                    new_data = apply_patch(old.read_bytes(), ov["data"], p,
+                                           args.patch_cmd)
+                    add_bytes(tar, name, new_data, old.mode, old.uid, old.gid,
+                              old.time)
+                    counts["patched"] += 1
                 else:
                     raise AssertionError(ov["kind"])
                 continue

@@ -44,3 +44,4 @@ file|docs/FEATURES.md|/usr/share/doc/k1c-ng/FEATURES.md|0644
 file|meta-creality-k1/recipes-printer/mainsail/files/mainsail.nginx|/etc/nginx/sites-enabled/mainsail|0644
 file|meta-creality-k1/recipes-printer/kalico/files/k1os_kalico.cfg|/etc/k1os/k1os_kalico.cfg|0644
 file|meta-creality-k1/recipes-printer/kalico/files/k1os-kalico-config|/usr/libexec/k1os/kalico-config|0755
+patch|meta-creality-k1/recipes-printer/moonraker/files/0003-file_manager-do-not-block-upload-on-metadata.patch|/usr/share/moonraker/moonraker/components/file_manager/file_manager.py|0644
