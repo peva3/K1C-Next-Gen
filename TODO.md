@@ -346,13 +346,22 @@ integrated centrally:
       `k1c-ng-v1.7.2-rootfs.squashfs`, `SHA256SUMS`,
       `k1c-ng-v1.7.2-release.zip` (57,989,411 B SHA-256
       `77f09c08aa125fc74b3c27a02f15dc92b30e68105ff1e20581bfcb769d174807`),
-      release notes `docs/RELEASE-NOTES-v1.7.2.md`.
+      release notes `docs/RELEASE-NOTES-v1.7.2.md`. Release:
+      https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.2
+      (commit `63d587a`, annotated tag `d19e9d7b...`, marked Latest; downloaded
+      assets re-checked against `SHA256SUMS`, zip integrity checked).
 - [x] K1 SE trial boot of v1.7.2 (slot 1): GC9503 mode
       `480x800` 50 Hz/23220 kHz, connector connected, framebuffer renders UI,
       `k1cng-ui` ready, systemd running 0 failed, 23/23 release checks passed
       on the trial boot. Kept and rebooted v1.7.2 in slot 1; slot 2 holds the
       previous GC9503-test v1.7.1 image as A/B fallback. Touch input verified
-      by on-screen self-check driving G28, mesh and shaper G-code.
+      by on-screen self-check driving G28, 25-point mesh, shaper and PID
+      calibration (saved: shaper X 129.8 Hz / Y 59.2 Hz, extruder PID).
+      Camera UVC probe timed out on one boot (known intermittent dwc2/USB
+      issue); after the self-check and a reboot `/dev/video0/1` returned and
+      two live snapshots differed. Kept boot verified: systemd running
+      0 failed, M114/M115/GET_POSITION/QUERY_ENDSTOPS/BED_MESH_OUTPUT OK,
+      MCUs invalid 0, UI ready, 117 MB available RAM.
 - [x] Rebuilt v1.7.2 release assets with the GC9503 patch and seed-webcam
       fix; published to GitHub releases (tag `v1.7.2`).
 - [x] Updated K1C to v1.7.2 via the updater: trial boot slot 1 passed 23/23

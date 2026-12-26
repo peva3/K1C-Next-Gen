@@ -128,10 +128,13 @@ max 320 °C; bed max 115 °C; chamber/fan1/fan2 absent; `START_PRINT` active.
 - With v1.7.2 booted, the touchscreen sends G-code: the on-screen
   self-check started `G28`, `BED_MESH_CALIBRATE` and `SHAPER_CALIBRATE` through
   `k1cng-ui`, confirming the GC9503 display and GT911 touch input are usable.
-- On one v1.7.2 boot the USB camera enumerated but `uvcvideo` failed its probe
-  control with error -5; the same camera model (`a108:2231`) and `/dev/video*`
-  work on the K1C and worked on earlier K1 SE boots. This looks like the
-  known intermittent dwc2/USB startup issue; retest after a reboot.
+- On one v1.7.2 boot the USB camera enumerated (`a108:2231`, `CCX2F3299`) but
+  `uvcvideo` timed out during its probe control (`error -5`), leaving no
+  `/dev/video*`. After the self-check finished and the K1 SE was rebooted,
+  `/dev/video0` and `/dev/video1` returned, two snapshots were 74,816 and
+  75,043 bytes with different hashes, and the G-code/state checks passed. This
+  matches the known intermittent dwc2/USB startup issue rather than the
+  display change; retest/reboot if the camera does not enumerate on a boot.
 
 ## Caveats
 
