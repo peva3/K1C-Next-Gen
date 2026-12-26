@@ -1,9 +1,9 @@
-SUMMARY = "Linux 6.18 for the Creality K1 (Ingenic X2000)"
-DESCRIPTION = "kernel.org's stable Linux 6.18 with what the K1's board needs, from \
+SUMMARY = "Linux 7.3 for the Creality K1/K1C (Ingenic X2000)"
+DESCRIPTION = "kernel.org's stable Linux 7.3 with what the K1/K1C board needs, from \
 datel-os/k1-linux: the X2000 as a SoC of upstream's Ingenic platform, drivers for its \
 clocks, interrupt controller, timer and second CPU, upstream's drivers with the X2000 \
 added for its other devices, the board's device tree, and the driver for the Helix \
-codec (/dev/helix)."
+codec (/dev/helix). K1C Next Gen tracks the K1C port on top of Datel OS."
 LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://COPYING;md5=6bc538ed5bd9a7fc9398086aedcd7e46"
 
@@ -11,20 +11,16 @@ inherit kernel
 
 # main of datel-os/k1-linux. Everything reaches that branch through pull requests,
 # and each of them says what it was checked with on the printer; the commit
-# here is the one of pull request 38, kernel.org's stable 6.18.66. Below it
-# are pull request 37, the on-board GPIO buzzer on PC20 via
-# gpio-leds (hardware/buzzer.md). Below it are pull request 35, the kernel's
-# messages and the Datel OS logo on the panel's console, pull request 34, the display
-# controller, the K1's panel, its backlight and the touch controller
-# (hardware/display.md), pull request 33, with which a watchdog that the boot loader started
-# survives the kernel's start (docs/BOOTLOADER.md), pull request 31 (an oops is a panic, no uevent helper), pull request 30,
-# which sets the CPU to 912 MHz, the X2000 on upstream's Ingenic platform
-# (pull requests 26 to 28) and the README of pull request 29.
+# here is the one of pull request 41, kernel.org's stable 7.3.10
+# ("closer-to-vanilla": the K1 support on upstream's Ingenic platform).
+# K1C Next Gen upgrades Datel OS's 6.18.66 pin to this 7.3.10 kernel; the
+# K1C probe found the stock K1C device tree byte-identical to the K1 reference,
+# so the same K1 device tree is used (see docs/K1C-PORT.md and TODO.md).
 SRC_URI = "git://github.com/datel-os/k1-linux.git;protocol=https;branch=main"
-SRCREV = "b1e5ab2bd18c37e7019d0ff35ebd64eccb93d5d0"
+SRCREV = "259bd3bf660f5e5d85326658b4ecf74f28131b31"
 S = "${WORKDIR}/git"
 
-LINUX_VERSION = "6.18.66"
+LINUX_VERSION = "7.3.10"
 PV = "${LINUX_VERSION}+git${SRCPV}"
 
 COMPATIBLE_MACHINE = "creality-k1"

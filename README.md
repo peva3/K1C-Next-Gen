@@ -2,13 +2,19 @@
 
 # Datel OS
 
+> **K1C Next Gen fork:** experimental fork of Datel OS for the Creality K1C
+> (2023 generation, CR4CU220812S12), tracking the upgrade from Linux 6.18.66
+> to Linux 7.3.10. **Not ready to flash yet.** Start with [TODO.md](TODO.md)
+> and [docs/K1C-PORT.md](docs/K1C-PORT.md) for the K1C probe findings, the
+> recovery plan, and the current status.
+
 **Open firmware for the Creality K1.** Datel OS replaces the printer's stock system with one built entirely from source: a current Linux kernel, Klipper with open firmware on every microcontroller, the touch screen, Mainsail, and a camera that streams from the printer's own video encoder. Stock stays on the printer as the way back.
 
 Website: **[datel-os.github.io/datel-os](https://datel-os.github.io/datel-os/)** · Download: **[Releases](https://github.com/datel-os/datel-os/releases)**
 
 ## Features
 
-- **Linux 6.18** for the K1's Ingenic X2000, maintained in the open at [datel-os/k1-linux](https://github.com/datel-os/k1-linux).
+- **Linux 7.3** for the K1/K1C's Ingenic X2000, from [datel-os/k1-linux](https://github.com/datel-os/k1-linux); K1C Next Gen pins Linux 7.3.10 (upstream Datel OS 1.6.3 pinned 6.18.66).
 - **Klipper** with the K1's own MCU firmware built from source on all three microcontrollers, the load-cell probe and input shaping, `SHAPER_CALIBRATE` on the printer. The host is zklippy, Klipper's host as one native program.
 - **Touch screen** with datel-ui, Datel OS's own: the print in progress one touch away with a progress ring, temperature graphs, files with thumbnails, control, guided filament loading, calibration, Wi-Fi and settings, all on the printer.
 - **First-start guide** like the stock firmware's: network, then a self-check that levels the bed, calibrates the input shaper and tunes the nozzle (about 11 minutes).

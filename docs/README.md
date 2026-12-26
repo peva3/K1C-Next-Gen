@@ -5,6 +5,7 @@
 | Document | Contents |
 |---|---|
 | [INSTALL.md](INSTALL.md) | Backup, flashing, trial boot, both slots, going back to stock, recovery |
+| [K1C-PORT.md](K1C-PORT.md) | K1C Next Gen: K1 vs K1C probe findings, why the K1 kernel/DTB should carry over, and the debug/recovery plan |
 | [BOOTLOADER.md](BOOTLOADER.md) | How the stock bootloader starts the printer, and an open one with a boot counter: what ran on the reference printer, how it was written and the way back |
 | [KALICO.md](KALICO.md) | The Klipper host (zklippy) and the MCU firmware: configuration conversion, probe and input shaper calibration, fans |
 | [CAMERA.md](CAMERA.md) | Camera settings, OrcaSlicer, timelapse |

@@ -1,0 +1,164 @@
+# K1C Next Gen kernel check: cross-compiles the exact k1-linux commit pinned by
+# meta-creality-k1/recipes-kernel/linux/linux-x2000_7.3.bb with the same
+# configuration gates the Yocto recipe enforces. It answers "does the 7.3
+# kernel still build and satisfy Datel OS's requirements"; it does not build a
+# rootfs and nothing it produces is flashed anywhere.
+name: kernel 7.3 build
+
+on:
+  push:
+    paths-ignore:
+      - "**.md"
+      - "site/**"
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "site/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernel-7.3-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ARCH: mips
+  CROSS_COMPILE: mipsel-linux-gnu-
+  KERNEL_REPO: https://github.com/datel-os/k1-linux.git
+  KERNEL_SHA: 259bd3bf660f5e5d85326658b4ecf74f28131b31
+  KERNEL_VERSION: 7.3.10
+  KBUILD_BUILD_TIMESTAMP: "Thu Jan  1 00:00:00 UTC 1970"
+  KBUILD_BUILD_USER: ci
+  KBUILD_BUILD_HOST: github
+
+jobs:
+  kernel:
+    name: k1-linux ${{ env.KERNEL_VERSION }} build (K1/K1C)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out K1C Next Gen
+        uses: actions/checkout@v4
+
+      - name: Verify recipe pins 7.3.10
+        run: |
+          set -e
+          grep -q 'SRCREV = "259bd3bf660f5e5d85326658b4ecf74f28131b31"' \
+            meta-creality-k1/recipes-kernel/linux/linux-x2000_7.3.bb
+          grep -q 'LINUX_VERSION = "7.3.10"' \
+            meta-creality-k1/recipes-kernel/linux/linux-x2000_7.3.bb
+          grep -q 'PREFERRED_VERSION_linux-x2000 = "7.3%"' \
+            meta-creality-k1/conf/machine/creality-k1.conf
+          echo "recipe pins OK"
+
+      - name: Cross compiler, build tools, and wireless-regdb
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            gcc-mipsel-linux-gnu bc bison flex libssl-dev libelf-dev \
+            ccache u-boot-tools kmod rsync cpio wireless-regdb
+          "${CROSS_COMPILE}gcc" --version | head -n 1
+
+      - name: Fetch pinned k1-linux
+        run: |
+          set -e
+          git init k1-linux
+          git -C k1-linux remote add origin "$KERNEL_REPO"
+          git -C k1-linux fetch --depth 1 origin "$KERNEL_SHA"
+          git -C k1-linux checkout --detach FETCH_HEAD
+          git -C k1-linux rev-parse HEAD
+          grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL) =' k1-linux/Makefile
+
+      - name: Configure with Datel OS recipe requirements
+        working-directory: k1-linux
+        run: |
+          set -e
+          # Locate the regulatory database installed by Ubuntu's wireless-regdb.
+          regdb="$(find /usr/lib/firmware /lib/firmware -maxdepth 2 -name regulatory.db 2>/dev/null | head -n 1 || true)"
+          [ -n "$regdb" ] || { echo "regulatory.db not found"; exit 1; }
+          regdb_dir="$(dirname "$regdb")"
+          ls -l "$regdb_dir/regulatory.db" "$regdb_dir/regulatory.db.p7s"
+          install -d k1os-firmware
+          install -m 0644 "$regdb_dir/regulatory.db" "$regdb_dir/regulatory.db.p7s" k1os-firmware/
+
+          mkdir -p build
+          cp arch/mips/configs/k1_defconfig build/.config
+          printf '%s\n' \
+            'CONFIG_EXTRA_FIRMWARE="regulatory.db regulatory.db.p7s"' \
+            'CONFIG_EXTRA_FIRMWARE_DIR="k1os-firmware"' >> build/.config
+          make O=build olddefconfig
+          cp build/.config /tmp/config.7.3.10
+
+          # Same gates as linux-x2000_7.3.bb do_configure:append.
+          missing=0
+          for opt in CONFIG_MACH_INGENIC_SOC=y CONFIG_X2000_CREALITY_K1=y CONFIG_BUILTIN_DTB=y \
+                     CONFIG_SQUASHFS_XZ=y CONFIG_BRCMFMAC=m \
+                     'CONFIG_EXTRA_FIRMWARE="regulatory.db regulatory.db.p7s"' \
+                     'CONFIG_EXTRA_FIRMWARE_DIR="k1os-firmware"' \
+                     CONFIG_USB_VIDEO_CLASS=y CONFIG_K1OS_HELIX=y \
+                     CONFIG_ZRAM=y CONFIG_LRU_GEN=y CONFIG_LRU_GEN_ENABLED=y CONFIG_SCHEDSTATS=y \
+                     CONFIG_GPIO_CDEV=y CONFIG_I2C_CHARDEV=y CONFIG_LEDS_GPIO=y CONFIG_PSTORE_RAM=y \
+                     CONFIG_PM=y CONFIG_JZ4740_WDT=y CONFIG_WATCHDOG_SYSFS=y \
+                     CONFIG_WATCHDOG_PRETIMEOUT_DEFAULT_GOV_PANIC=y; do
+            if ! grep -qx "$opt" build/.config; then
+              echo "MISSING: $opt"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ] || { echo "kernel config gate failed"; exit 1; }
+          grep -q 'assigned-clock-rates = <912000000>;' \
+            arch/mips/boot/dts/ingenic/creality-k1.dts
+          echo "recipe config gates OK"
+
+      - name: Build uzImage.bin and modules
+        working-directory: k1-linux
+        run: |
+          set -e
+          ccache --zero-stats > /dev/null || true
+          make O=build -j"$(nproc)" LOCALVERSION= \
+            CC="ccache ${CROSS_COMPILE}gcc" uzImage.bin modules 2>&1 | tee build.log
+          cp build/arch/mips/boot/uzImage.bin uzImage.bin
+          make O=build LOCALVERSION= INSTALL_MOD_PATH="$PWD/stage" modules_install
+
+      - name: Summarize and archive outputs
+        working-directory: k1-linux
+        run: |
+          set -e
+          echo "### Kernel $KERNEL_VERSION build" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          make O=build LOCALVERSION= -s kernelrelease >> "$GITHUB_STEP_SUMMARY"
+          ls -l uzImage.bin >> "$GITHUB_STEP_SUMMARY"
+          echo "warnings: $(grep -c 'warning:' build.log || true)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          test -s uzImage.bin
+          ls -l stage/lib/modules
+          tar -czf k1-linux-7.3.10-modules.tar.gz -C stage lib/modules
+          cp build/.config k1-linux-7.3.10.config
+          cp build.log k1-linux-7.3.10-build.log
+          sha256sum uzImage.bin k1-linux-7.3.10-modules.tar.gz > SHA256SUMS
+
+      - name: Upload kernel CI artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: k1-linux-7.3.10-ci
+          path: |
+            k1-linux/uzImage.bin
+            k1-linux/k1-linux-7.3.10-modules.tar.gz
+            k1-linux/k1-linux-7.3.10.config
+            k1-linux/k1-linux-7.3.10-build.log
+            k1-linux/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: First build errors
+        if: failure()
+        working-directory: k1-linux
+        run: |
+          [ -f build.log ] && grep -n -m 30 -E "error:|Error [0-9]+|undefined reference" build.log || true
