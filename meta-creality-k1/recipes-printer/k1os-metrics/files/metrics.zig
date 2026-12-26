@@ -413,7 +413,7 @@ pub fn klipperMetrics(o: *Out, status: J) !void {
 
 pub fn loadavg(o: *Out, text: []const u8) !void {
     var it = std.mem.tokenizeScalar(u8, text, ' ');
-    const names = [_][]const u8{ "datel_load1", "datel_load5", "datel_load15" };
+    const names = [_][]const u8{ "k1cng_load1", "k1cng_load5", "k1cng_load15" };
     for (names) |n| {
         const x = parseNum(it.next() orelse return) orelse return;
         try o.gauge(n, "Load average", &.{}, x);
@@ -422,14 +422,14 @@ pub fn loadavg(o: *Out, text: []const u8) !void {
 
 pub fn meminfo(o: *Out, text: []const u8) !void {
     const keys = [_][2][]const u8{
-        .{ "MemTotal", "datel_memory_total_bytes" },
-        .{ "MemFree", "datel_memory_free_bytes" },
-        .{ "MemAvailable", "datel_memory_available_bytes" },
-        .{ "Buffers", "datel_memory_buffers_bytes" },
-        .{ "Cached", "datel_memory_cached_bytes" },
-        .{ "Shmem", "datel_memory_shmem_bytes" },
-        .{ "SwapTotal", "datel_memory_swap_total_bytes" },
-        .{ "SwapFree", "datel_memory_swap_free_bytes" },
+        .{ "MemTotal", "k1cng_memory_total_bytes" },
+        .{ "MemFree", "k1cng_memory_free_bytes" },
+        .{ "MemAvailable", "k1cng_memory_available_bytes" },
+        .{ "Buffers", "k1cng_memory_buffers_bytes" },
+        .{ "Cached", "k1cng_memory_cached_bytes" },
+        .{ "Shmem", "k1cng_memory_shmem_bytes" },
+        .{ "SwapTotal", "k1cng_memory_swap_total_bytes" },
+        .{ "SwapFree", "k1cng_memory_swap_free_bytes" },
     };
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
@@ -452,7 +452,7 @@ pub fn pressure(o: *Out, resource: []const u8, text: []const u8) !void {
         while (f.next()) |kv| {
             if (!std.mem.startsWith(u8, kv, "total=")) continue;
             const us = parseNum(kv["total=".len..]) orelse continue;
-            try o.counter("datel_pressure_stalled_seconds_total", "Time some (or all, kind=full) tasks waited for the resource (PSI)", &.{ L("resource", resource), L("kind", kind) }, us / 1e6);
+            try o.counter("k1cng_pressure_stalled_seconds_total", "Time some (or all, kind=full) tasks waited for the resource (PSI)", &.{ L("resource", resource), L("kind", kind) }, us / 1e6);
         }
     }
 }
@@ -468,31 +468,31 @@ pub fn procStat(o: *Out, text: []const u8) !void {
             for (modes) |m| {
                 const x = parseNum(f.next() orelse break) orelse break;
                 // USER_HZ is 100 on Linux
-                try o.counter("datel_cpu_seconds_total", "CPU time by mode", &.{ L("cpu", cpu), L("mode", m) }, x / 100);
+                try o.counter("k1cng_cpu_seconds_total", "CPU time by mode", &.{ L("cpu", cpu), L("mode", m) }, x / 100);
             }
         } else if (std.mem.eql(u8, first, "intr")) {
-            if (parseNum(f.next() orelse continue)) |x| try o.counter("datel_interrupts_total", "Interrupts served", &.{}, x);
+            if (parseNum(f.next() orelse continue)) |x| try o.counter("k1cng_interrupts_total", "Interrupts served", &.{}, x);
         } else if (std.mem.eql(u8, first, "ctxt")) {
-            if (parseNum(f.next() orelse continue)) |x| try o.counter("datel_context_switches_total", "Context switches", &.{}, x);
+            if (parseNum(f.next() orelse continue)) |x| try o.counter("k1cng_context_switches_total", "Context switches", &.{}, x);
         } else if (std.mem.eql(u8, first, "procs_running")) {
-            if (parseNum(f.next() orelse continue)) |x| try o.gauge("datel_procs_running", "Runnable tasks", &.{}, x);
+            if (parseNum(f.next() orelse continue)) |x| try o.gauge("k1cng_procs_running", "Runnable tasks", &.{}, x);
         } else if (std.mem.eql(u8, first, "procs_blocked")) {
-            if (parseNum(f.next() orelse continue)) |x| try o.gauge("datel_procs_blocked", "Tasks waiting for I/O", &.{}, x);
+            if (parseNum(f.next() orelse continue)) |x| try o.gauge("k1cng_procs_blocked", "Tasks waiting for I/O", &.{}, x);
         }
     }
 }
 
 pub fn netDev(o: *Out, text: []const u8) !void {
     const fields = [_]?struct { []const u8, []const u8 }{
-        .{ "datel_network_receive_bytes_total", "Bytes received" },
-        .{ "datel_network_receive_packets_total", "Packets received" },
-        .{ "datel_network_receive_errors_total", "Receive errors" },
-        .{ "datel_network_receive_drop_total", "Received packets dropped" },
+        .{ "k1cng_network_receive_bytes_total", "Bytes received" },
+        .{ "k1cng_network_receive_packets_total", "Packets received" },
+        .{ "k1cng_network_receive_errors_total", "Receive errors" },
+        .{ "k1cng_network_receive_drop_total", "Received packets dropped" },
         null, null, null, null,
-        .{ "datel_network_transmit_bytes_total", "Bytes sent" },
-        .{ "datel_network_transmit_packets_total", "Packets sent" },
-        .{ "datel_network_transmit_errors_total", "Transmit errors" },
-        .{ "datel_network_transmit_drop_total", "Packets dropped before sending" },
+        .{ "k1cng_network_transmit_bytes_total", "Bytes sent" },
+        .{ "k1cng_network_transmit_packets_total", "Packets sent" },
+        .{ "k1cng_network_transmit_errors_total", "Transmit errors" },
+        .{ "k1cng_network_transmit_drop_total", "Packets dropped before sending" },
     };
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
     while (lines.next()) |line| {
@@ -519,8 +519,8 @@ pub fn wireless(o: *Out, text: []const u8) !void {
         _ = f.next() orelse continue; // status
         const link = parseNum(f.next() orelse continue) orelse continue;
         const level = parseNum(f.next() orelse continue) orelse continue;
-        try o.gauge("datel_wifi_link_quality", "Wi-Fi link quality (/proc/net/wireless)", &.{L("device", dev)}, link);
-        try o.gauge("datel_wifi_signal_dbm", "Wi-Fi signal level", &.{L("device", dev)}, level);
+        try o.gauge("k1cng_wifi_link_quality", "Wi-Fi link quality (/proc/net/wireless)", &.{L("device", dev)}, link);
+        try o.gauge("k1cng_wifi_signal_dbm", "Wi-Fi signal level", &.{L("device", dev)}, level);
     }
 }
 
@@ -546,15 +546,15 @@ pub fn diskstats(o: *Out, text: []const u8) !void {
         while (n < v.len) : (n += 1) v[n] = parseNum(f.next() orelse break) orelse break;
         if (n < v.len) continue;
         const l = &.{L("device", dev)};
-        try o.counter("datel_disk_reads_completed_total", "Reads completed", l, v[0]);
-        try o.counter("datel_disk_read_bytes_total", "Bytes read", l, v[2] * 512);
-        try o.counter("datel_disk_read_time_seconds_total", "Time spent reading", l, v[3] / 1000);
-        try o.counter("datel_disk_writes_completed_total", "Writes completed", l, v[4]);
-        try o.counter("datel_disk_written_bytes_total", "Bytes written", l, v[6] * 512);
-        try o.counter("datel_disk_write_time_seconds_total", "Time spent writing", l, v[7] / 1000);
-        try o.gauge("datel_disk_io_now", "I/Os in progress", l, v[8]);
-        try o.counter("datel_disk_io_time_seconds_total", "Time the device was busy", l, v[9] / 1000);
-        try o.counter("datel_disk_io_time_weighted_seconds_total", "Busy time weighted by I/Os in progress", l, v[10] / 1000);
+        try o.counter("k1cng_disk_reads_completed_total", "Reads completed", l, v[0]);
+        try o.counter("k1cng_disk_read_bytes_total", "Bytes read", l, v[2] * 512);
+        try o.counter("k1cng_disk_read_time_seconds_total", "Time spent reading", l, v[3] / 1000);
+        try o.counter("k1cng_disk_writes_completed_total", "Writes completed", l, v[4]);
+        try o.counter("k1cng_disk_written_bytes_total", "Bytes written", l, v[6] * 512);
+        try o.counter("k1cng_disk_write_time_seconds_total", "Time spent writing", l, v[7] / 1000);
+        try o.gauge("k1cng_disk_io_now", "I/Os in progress", l, v[8]);
+        try o.counter("k1cng_disk_io_time_seconds_total", "Time the device was busy", l, v[9] / 1000);
+        try o.counter("k1cng_disk_io_time_weighted_seconds_total", "Busy time weighted by I/Os in progress", l, v[10] / 1000);
     }
 }
 
@@ -568,7 +568,7 @@ pub fn osRelease(o: *Out, text: []const u8) !void {
         if (std.mem.eql(u8, line[0..eqi], "VERSION_ID")) version = val;
         if (std.mem.eql(u8, line[0..eqi], "BUILD_ID")) build = val;
     }
-    try o.gauge("datel_os_info", "Datel OS version (/etc/os-release)", &.{ L("version", version), L("build", build) }, 1);
+    try o.gauge("k1cng_os_info", "K1C-NG version (/etc/os-release)", &.{ L("version", version), L("build", build) }, 1);
 }
 
 const Proc = struct { rss: f64 = 0, cpu: f64 = 0, count: f64 = 0 };
@@ -626,9 +626,9 @@ fn processes(o: *Out, a: Allocator) !void {
     var it = by_name.iterator();
     while (it.next()) |e| {
         const l = &.{L("name", e.key_ptr.*)};
-        try o.gauge("datel_process_resident_bytes", "Resident memory of the processes with this name", l, e.value_ptr.rss);
-        try o.counter("datel_process_cpu_seconds_total", "CPU time of the processes with this name", l, e.value_ptr.cpu);
-        try o.gauge("datel_processes", "Processes with this name", l, e.value_ptr.count);
+        try o.gauge("k1cng_process_resident_bytes", "Resident memory of the processes with this name", l, e.value_ptr.rss);
+        try o.counter("k1cng_process_cpu_seconds_total", "CPU time of the processes with this name", l, e.value_ptr.cpu);
+        try o.gauge("k1cng_processes", "Processes with this name", l, e.value_ptr.count);
     }
 }
 
@@ -652,9 +652,9 @@ fn filesystems(o: *Out) !void {
         if (statvfs(m, &s) != 0) continue;
         const fr: f64 = @floatFromInt(if (s.frsize != 0) s.frsize else s.bsize);
         const l = &.{L("mountpoint", m)};
-        try o.gauge("datel_filesystem_size_bytes", "File system size", l, @as(f64, @floatFromInt(s.blocks)) * fr);
-        try o.gauge("datel_filesystem_free_bytes", "Free space", l, @as(f64, @floatFromInt(s.bfree)) * fr);
-        try o.gauge("datel_filesystem_avail_bytes", "Space available to unprivileged users", l, @as(f64, @floatFromInt(s.bavail)) * fr);
+        try o.gauge("k1cng_filesystem_size_bytes", "File system size", l, @as(f64, @floatFromInt(s.blocks)) * fr);
+        try o.gauge("k1cng_filesystem_free_bytes", "Free space", l, @as(f64, @floatFromInt(s.bfree)) * fr);
+        try o.gauge("k1cng_filesystem_avail_bytes", "Space available to unprivileged users", l, @as(f64, @floatFromInt(s.bavail)) * fr);
     }
 }
 
@@ -668,7 +668,7 @@ pub fn scrape(a: Allocator, api_path: []const u8) ![]u8 {
         try o.gauge("klipper_up", "1 when zklippy's API socket answered", &.{}, 0);
         try o.gauge("klipper_query_error", "Why the API socket did not answer, 1 for the reason", &.{L("error", @errorName(e))}, 1);
     }
-    try o.gauge("datel_metrics_klipper_query_seconds", "Time the API socket took to answer", &.{}, @as(f64, @floatFromInt(nowMs() - t0)) / 1000);
+    try o.gauge("k1cng_metrics_klipper_query_seconds", "Time the API socket took to answer", &.{}, @as(f64, @floatFromInt(nowMs() - t0)) / 1000);
 
     if (readFile(a, "/proc/loadavg")) |t| try loadavg(&o, t);
     if (readFile(a, "/proc/meminfo")) |t| try meminfo(&o, t);
@@ -679,7 +679,7 @@ pub fn scrape(a: Allocator, api_path: []const u8) ![]u8 {
     if (readFile(a, "/proc/stat")) |t| try procStat(&o, t);
     if (readFile(a, "/proc/uptime")) |t| {
         var f = std.mem.tokenizeScalar(u8, t, ' ');
-        if (parseNum(f.next() orelse "")) |x| try o.gauge("datel_uptime_seconds", "Time since boot", &.{}, x);
+        if (parseNum(f.next() orelse "")) |x| try o.gauge("k1cng_uptime_seconds", "Time since boot", &.{}, x);
     }
     if (readFile(a, "/proc/net/dev")) |t| try netDev(&o, t);
     if (readFile(a, "/proc/net/wireless")) |t| try wireless(&o, t);
@@ -687,7 +687,7 @@ pub fn scrape(a: Allocator, api_path: []const u8) ![]u8 {
     try filesystems(&o);
     try processes(&o, a);
     if (readFile(a, "/etc/os-release")) |t| try osRelease(&o, t);
-    try o.gauge("datel_metrics_scrape_seconds", "Time this scrape took", &.{}, @as(f64, @floatFromInt(nowMs() - t0)) / 1000);
+    try o.gauge("k1cng_metrics_scrape_seconds", "Time this scrape took", &.{}, @as(f64, @floatFromInt(nowMs() - t0)) / 1000);
     return o.render();
 }
 
@@ -910,19 +910,19 @@ test "proc files" {
         \\
     );
     try diskstats(&o, " 179       0 mmcblk0 100 0 2000 30 50 0 4000 70 0 90 100 0 0 0 0\n 179       1 mmcblk0p1 1 0 2 0 0 0 0 0 0 0 0\n");
-    try osRelease(&o, "ID=datel\nVERSION_ID=\"1.3.0\"\nBUILD_ID=\"20261129\"\n");
+    try osRelease(&o, "ID=k1cng\nVERSION_ID=\"1.3.0\"\nBUILD_ID=\"20261129\"\n");
     const text = try o.render();
     const want = [_][]const u8{
-        "datel_load15 0.33\n",
-        "datel_memory_available_bytes 104775680\n",
-        "datel_pressure_stalled_seconds_total{resource=\"memory\",kind=\"full\"} 0.25\n",
-        "datel_cpu_seconds_total{cpu=\"0\",mode=\"system\"} 0.3\n",
-        "datel_interrupts_total 999\n",
-        "datel_network_transmit_drop_total{device=\"wlan0\"} 4\n",
-        "datel_wifi_signal_dbm{device=\"wlan0\"} -52\n",
-        "datel_disk_written_bytes_total{device=\"mmcblk0\"} 2048000\n",
-        "datel_disk_io_time_seconds_total{device=\"mmcblk0\"} 0.09\n",
-        "datel_os_info{version=\"1.3.0\",build=\"20261129\"} 1\n",
+        "k1cng_load15 0.33\n",
+        "k1cng_memory_available_bytes 104775680\n",
+        "k1cng_pressure_stalled_seconds_total{resource=\"memory\",kind=\"full\"} 0.25\n",
+        "k1cng_cpu_seconds_total{cpu=\"0\",mode=\"system\"} 0.3\n",
+        "k1cng_interrupts_total 999\n",
+        "k1cng_network_transmit_drop_total{device=\"wlan0\"} 4\n",
+        "k1cng_wifi_signal_dbm{device=\"wlan0\"} -52\n",
+        "k1cng_disk_written_bytes_total{device=\"mmcblk0\"} 2048000\n",
+        "k1cng_disk_io_time_seconds_total{device=\"mmcblk0\"} 0.09\n",
+        "k1cng_os_info{version=\"1.3.0\",build=\"20261129\"} 1\n",
     };
     for (want) |w| {
         if (std.mem.indexOf(u8, text, w) == null) {
@@ -932,7 +932,7 @@ test "proc files" {
     }
     try testing.expect(std.mem.indexOf(u8, text, "device=\"lo\"") == null);
     try testing.expect(std.mem.indexOf(u8, text, "mmcblk0p1") == null);
-    try testing.expect(std.mem.indexOf(u8, text, "datel_cpu_seconds_total{cpu=\"\"") == null);
+    try testing.expect(std.mem.indexOf(u8, text, "k1cng_cpu_seconds_total{cpu=\"\"") == null);
 }
 
 test "pid stat with a space and parenthesis in the name" {

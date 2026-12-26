@@ -1,6 +1,6 @@
 #!/bin/sh
-# Prepare the Datel OS namespace on the shared /usr/data partition.
-# Datel OS writes only below /usr/data/k1os; the stock firmware's files stay untouched.
+# Prepare the K1C-NG namespace on the shared /usr/data partition.
+# K1C-NG writes only below /usr/data/k1os; the stock firmware's files stay untouched.
 set -e
 D=/usr/data/k1os
 mkdir -p $D/printer_data/config $D/printer_data/logs $D/printer_data/database \
@@ -45,10 +45,16 @@ if [ -d /usr/data/printer_data/gcodes ] && [ ! -L $D/printer_data/gcodes ] && [ 
     rmdir $D/printer_data/gcodes && ln -s /usr/data/printer_data/gcodes $D/printer_data/gcodes
 fi
 
-# Mainsail's theme: the Datel OS logo and favicon, once; the user may change them.
-if [ ! -d $D/printer_data/config/.theme ] && [ -d /usr/share/datel/theme ]; then
-    mkdir -p $D/printer_data/config/.theme
-    cp /usr/share/datel/theme/* $D/printer_data/config/.theme/
+# Mainsail's theme: the K1C-NG logo and favicon. Replace the shipped Datel OS
+# theme once on upgrade; a theme the user changed is left alone.
+if [ -d /usr/share/k1c-ng/theme ]; then
+    if [ ! -d $D/printer_data/config/.theme ]; then
+        mkdir -p $D/printer_data/config/.theme
+        cp /usr/share/k1c-ng/theme/* $D/printer_data/config/.theme/
+    elif grep -q 'Datel OS' $D/printer_data/config/.theme/sidebar-logo.svg 2>/dev/null; then
+        cp /usr/share/k1c-ng/theme/* $D/printer_data/config/.theme/
+        echo "k1os: updated Mainsail theme to K1C-NG"
+    fi
 fi
 
 # Wi-Fi: start from the network the stock firmware already knows.

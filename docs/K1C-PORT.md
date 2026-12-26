@@ -1,9 +1,11 @@
 # K1C Next Gen: K1C port notes and probe findings
 
-Status: **probe and kernel-bump phase; nothing has been written to the K1C
-eMMC by this fork yet.** This document records what differs between the
-reference Creality K1 (Datel OS) and our K1C, what carries over unchanged, and
-how we will debug or recover if a test kernel does not boot.
+Status: **upgraded and rebranded (2026-12-26).** The K1C now boots
+**K1C-NG OS (Linux 7.3.10)** from kept slot 1 (`p5`/`p7`); stock 1.3.5.22 is
+preserved as the fallback in slot 2 (`p6`/`p8`). This document preserves the
+original K1 vs K1C probe findings, the safety/debug/recovery plan, and the
+completed upgrade/rebrand record. See the Upgrade result section below and
+[TODO.md](../TODO.md).
 
 ## Executive summary
 
@@ -29,8 +31,8 @@ how we will debug or recover if a test kernel does not boot.
   - the stock Klipper config set includes dedicated `K1C_CR4CU220812S12*`
     directories alongside the K1, K1 SE, and K1 Max configs.
 - Therefore the K1 kernel port is a strong starting point for the K1C, and
-  the first kernel test can use the K1 DTS/compatible strings. This is a
-  hypothesis from probe evidence, not yet a boot result on K1C.
+  the first kernel test can use the K1 DTS/compatible strings. **Confirmed by
+  the successful 7.3.10 boot on the K1C** (2026-12-26).
 
 ## Probe method and artifacts
 
@@ -122,8 +124,9 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
    **Status: p1..p8 backup is complete (2026-12-26), read over the working
    Ethernet link and MD5-verified against the printer. The copies are kept
    off-printer in the private workdir, not in this public repository.** p9 and
-   p10 remain unbacked up; p10 holds stock user data and is large. Keep p5/p7
-   backups too because we will overwrite them on the first test.
+   p10 remain unbacked up; p10 holds stock user data and is large. p5/p7 were
+   overwritten on the first test and their stock backups are kept (old stock
+   slot 1 was 4.4.94 kernel + rootfs 1.3.3.46).
 2. **First test writes only slot 1 (p5/p7)**, leaving stock 1.3.5.22 in slot 2
    (p6/p8). Keep the marker-swap command ready to switch p1 between
    `ota:kernel` (slot 1) and `ota:kernel2` (slot 2).
@@ -167,36 +170,116 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
 
 ## Kernel 7.3.10 build check (CI)
 
-GitHub Actions workflow `.github/workflows/kernel-7.3.yml` builds the exact
-recipe pin with Ubuntu's `mipsel-linux-gnu-gcc` and applies the same config
-gates as `linux-x2000_7.3.bb`. Run `51980061074` (commit `87764f5`) succeeded
-in 7m33s with 0 compiler warnings:
+GitHub Actions workflows were used to build and check the exact recipe pin
+with Ubuntu's `mipsel-linux-gnu-gcc` and the same config gates as
+`linux-x2000_7.3.bb`, then **removed from the fork** (no Actions spend). The
+downloaded artifacts are kept locally.
 
-- `uzImage.bin`: 5,349,152 bytes, U-Boot header magic `0x27051956`, load and
-  entry `0x80f00000`, image name `Linux-7.3.10`, payload 5,349,088 bytes,
-  SHA-256 `17ae80f7dde2245fec068976f736e7ddcaddc0b1247ec3a6d9743c7e58c24f96`;
-- modules in `lib/modules/7.3.10/`: `mii`, `usbnet`, `ax88179_178a`,
-  `brcmutil`, `brcmfmac`, `brcmfmac-bca`, `brcmfmac-wcc`, `brcmfmac-cyw`
-  (archive SHA-256 `66663e8584fb8b5ffc2d053456891e6b7ddc671f8d75cbdd7bbfad380fb259c9`).
-  `cdc_ncm` is not in the current K1 defconfig and must be enabled later for
-  CDC-NCM Ethernet adapters such as our RTL8156.
+- Run `51980061074` (commit `87764f5`) succeeded in 7m33s with 0 compiler
+  warnings: initial 7.3.10 `uzImage.bin` (SHA-256 `17ae80f7...`) and modules
+  without CDC-NCM.
+- Run `51983055428` added `k1c-extra.cfg` (`CONFIG_USB_NET_CDC_NCM=m`,
+  `CONFIG_USB_NET_CDCETHER=m`) and succeeded with all recipe config gates:
+  - `xImage-k1c-nextgen-7.3.10` / `uzImage.bin`: 5,349,152 bytes, U-Boot
+    header magic `0x27051956`, load/entry `0x80f00000`, image name
+    `Linux-7.3.10`, payload 5,349,088 bytes, SHA-256
+    `770302361e573179d504fa59b950fffb6bac8675478039b51c42bc5ed249e75b`.
+  - modules in `lib/modules/7.3.10/`: `mii`, `usbnet`, `cdc_ether`, `cdc_ncm`,
+    `r8153_ecm`, `ax88179_178a`, `brcmutil`, `brcmfmac`, `brcmfmac-bca`,
+    `brcmfmac-wcc`, `brcmfmac-cyw`.
+  - kernel config SHA-256
+    `590121ba9cfb27207a4c148c0980491420e2bf1e4418f882b39aa33dfee1c10e`.
 
-This proves the kernel tree compiles and satisfies Datel OS's configuration
-requirements; it is not a booted image or a full rootfs. The CI artifacts are
-kept in the private workdir for inspection only.
+The upstream image job in that workflow failed its own self-check because the
+old `/boot/xImage-6.18.66` was still in the release rootfs; the kernel job and
+artifacts were good, and the local rootfs assembly handles removing old kernel
+and modules explicitly.
 
-## What is still unknown / next checks
+## Upgrade result (2026-12-26)
 
-- No K1C-specific DTS delta was found, but the K1 DTS has only been booted on
-  K1 hardware by upstream. First test kernel must be treated as a trial.
-- K1C panel `lcm_id=3` matches upstream's supported panel; touch/extra
-  tlsc6x node and any K1C touch differences remain to verify.
-- K1C MCU firmware versions differ (nozzle V1.2.0, leveling V1.1.0) and
-  rotation distances differ; do not run a print on a test image until the
-  K1/K1C config differences above are reconciled and reviewed.
-- Ethernet/camera services currently running on stock live in stock's
-  `/overlay` (p9) and `/usr/data`; Datel OS does not mount p9 and writes only
-  under `/usr/data/k1os`, so stock-only modifications are not carried into a
-  test image.
-- Check p5/p7 stock versions and record before overwriting; we have p1..p8
-  backups planned.
+### Installed system
+
+- **Slot 1 (`p5`/`p7`), kept**: K1C-NG OS 1.6.3 (helix) on Linux 7.3.10.
+  - p5 kernel: `xImage-k1c-nextgen-7.3.10`, SHA-256 `77030236...`, padded MD5
+    `9771eb8160eaab8ceba85117969f6929`.
+  - p7 rootfs: `k1c-ng-7.3.10-rootfs.squashfs`, 52,436,992 bytes, SHA-256
+    `16baf44cccf3d9537bbb3afd8efd66bbc5334801940f3fa2faffd889b83ba5a4`,
+    padded MD5 `1c27f40015f56973a94607e2ffcd1a8e`.
+  - p1 marker `ota:kernel`; `k1os-slot status`: running/next `ota:kernel`,
+    `keep: yes`.
+- **Slot 2 (`p6`/`p8`)**: stock 1.3.5.22, kernel 4.4.94 untouched as fallback;
+  trial-boot fallback was verified before keep (reboot returned to stock slot
+  2, marker `ota:kernel2`).
+- Local image build: Datel OS v1.6.3 release rootfs (SHA-256 `ab338173...`) +
+  7.3.10 kernel/modules via `tools/assemble-rootfs.py`, then rebranded via
+  `tools/rebrand-rootfs.py` before flashing slot 1 from stock slot 2. An
+  earlier un-rebranded 7.3.10 image also passed 23/23 checks.
+
+### Evidence
+
+- SSH up ~26-41 s after reboot; `uname -a`: `Linux K1C-NG 7.3.10 #1 SMP PREEMPT
+  Thu Jan 1 00:00:00 UTC 1970 mips GNU/Linux` (hostname is now `K1C-NG`), root
+  `/dev/mmcblk0p7`; 2 CPUs at 912 MHz, ~106-112 MiB available, zram swap.
+- `systemctl is-system-running` = `running`, 0 failed units; Klipper
+  (Kalico/zklippy `zklippy-gb4d6d495`), Moonraker, `k1cng-ui`, `k1os-camera`,
+  nginx, Wi-Fi and zram active.
+- Both networks came up automatically: Ethernet RTL8156 via `cdc_ncm` as
+  `enu1u2c2`, Wi-Fi via `brcmfmac` as `wlan0`.
+- All three MCUs flashed once by `k1os-mcu-update` and are up to date on later
+  boots: main `mcu0_224_000` (921600 baud), nozzle `noz0_228_000` and
+  bed/leveling `bed0_223_000` (230400 baud). Klipper reports `bytes_invalid=0`.
+- K1C stock Klipper config conversion ran once (backup in
+  `/usr/data/k1os/printer_data/config.creality-*`) and preserved K1C values
+  (`rotation_distance: 40` X/Y, 8 Z, 6.9 extruder).
+- Camera captures changing ~64 KiB snapshots; Mainsail serves the page; the
+  touchscreen UI connects to Moonraker (`k1cng-ui.log`).
+- `tools/release-test-checks.py 1.6.3 7 ota:kernel2` on the final trial boot:
+  **CHECKS 23 passed, 0 failed**.
+- `k1os-slot keep` applied; a further reboot stayed on kept slot 1 with
+  Klipper ready and all core services active.
+
+### K1C-NG rebrand
+
+The OS and web UI were renamed from Datel OS to **K1C-NG**:
+
+- distro `DISTRO_NAME`/hostname `K1C-NG`, `HOME_URL`
+  `https://github.com/peva3/K1C-Next-Gen`; `/etc/os-release` shows
+  `NAME="K1C-NG"`, `PRETTY_NAME="K1C-NG 1.6.3 (helix)"`.
+- branding package `recipes-core/k1c-ng-branding`: SSH MOTD, prompt, issue,
+  `/usr/lib/k1c-ng/*`, `/usr/share/k1c-ng/theme/*`, `/etc/profile.d/k1c-ng.sh`.
+- Mainsail theme files replaced (and existing `.theme` migrated on first boot
+  if it still had the old shipped logo); printer name in Moonraker DB is
+  `K1C-NG` via new `seed_name` step and marker `name-seeded-k1c-ng`.
+- touch UI binary/service/script renamed to `k1cng-ui` (`/usr/bin/k1cng-ui`,
+  `/usr/libexec/k1cng-ui/k1cng-ui-vt`, `k1cng-ui.service`); its embedded
+  visible strings were patched in place from Datel OS to K1C-NG and lowercase
+  identifiers to `k1cng-ui`. `k1os-camera` overlay string and `k1os-metrics`
+  (`k1cng_*` Prometheus names, `k1cng_os_info`) updated too.
+- all user-visible `Datel OS` service descriptions, Klipper/Moonraker console
+  messages, macro descriptions and config comments updated; upstream license
+  comments/source URLs preserved where required. Migration-only match strings
+  for `Datel`/`Datel OS` remain in `datadir-setup` and `seed-webcam` so old
+  shipped defaults can be detected, and internal `k1os` identifiers/data paths
+  were kept for compatibility.
+- in-UI updater now checks `peva3/K1C-Next-Gen` for `k1c-ng-{tag}-*` assets;
+  no release exists there yet, so update checks report a GitHub error until one
+  is published.
+
+## Remaining checks / limitations
+
+- No print has been run. K1C Klipper config, motion/probe parameters and open
+  MCU firmware (`noz0_228_000`/`bed0_223_000`/`mcu0_224_000`) communicate
+  cleanly, but validate controlled motion/heat/probe behavior before printing.
+- Physical recovery readiness is still to be drilled: mask-ROM BOOT+RESET
+  (`a108:eaef`) with `tools/usbboot/usbboot.py`, and serial J1 UART capture at
+  115200 (ttyS2).
+- 7.3.10 upstream known issues to watch across boots: USB controller soft
+  reset hang (~1/45 boots; would affect camera/Ethernet on that boot), CPU
+  capped at 912 MHz, no CPU hotplug/suspend, 2-4 spurious interrupts per boot.
+- Full from-source Yocto build still requires access to the private
+  `zklippy`/`k1-datel-ui` repositories; current image is assembled from the
+  Datel OS 1.6.3 release rootfs plus our kernel/modules and rebrand.
+- p9/p10 were not backed up; p10 is large user data. Stock OTA images remain
+  on `/usr/data/creality/upgrade`.
+- GitHub Actions were removed from the fork to avoid billing; future builds
+  must be local or elsewhere.

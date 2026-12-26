@@ -1,4 +1,4 @@
-SUMMARY = "Datel OS on-board buzzer CLI, Moonraker component, and Klipper macros"
+SUMMARY = "K1C-NG on-board buzzer CLI, Moonraker component, and Klipper macros"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 

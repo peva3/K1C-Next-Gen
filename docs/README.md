@@ -5,7 +5,8 @@
 | Document | Contents |
 |---|---|
 | [INSTALL.md](INSTALL.md) | Backup, flashing, trial boot, both slots, going back to stock, recovery |
-| [K1C-PORT.md](K1C-PORT.md) | K1C Next Gen: K1 vs K1C probe findings, why the K1 kernel/DTB should carry over, and the debug/recovery plan |
+| [K1C-PORT.md](K1C-PORT.md) | K1C Next Gen / K1C-NG: K1 vs K1C probe findings, upgrade and rebrand results, and the debug/recovery plan |
+| [K1C-UPGRADE.md](K1C-UPGRADE.md) | K1C-NG upgrade record: image hashes, local rootfs/rebrand tools, install and verification results |
 | [BOOTLOADER.md](BOOTLOADER.md) | How the stock bootloader starts the printer, and an open one with a boot counter: what ran on the reference printer, how it was written and the way back |
 | [KALICO.md](KALICO.md) | The Klipper host (zklippy) and the MCU firmware: configuration conversion, probe and input shaper calibration, fans |
 | [CAMERA.md](CAMERA.md) | Camera settings, OrcaSlicer, timelapse |
@@ -24,10 +25,10 @@
 
 | Path | Contents |
 |---|---|
-| `meta-creality-k1/` | The Yocto layer: machine and distro, kernel recipe with the K1 device tree, printer software, Datel OS services |
+| `meta-creality-k1/` | The Yocto layer: machine and distro, kernel recipe with the K1 device tree, printer software, K1C-NG branded services |
 | `kas-creality-k1.yml` | kas configuration of the build |
 | `build.sh` | Builds in Docker |
-| `tools/` | `flash-slot2.sh` (install over SSH), `release.sh`, `shaper-fit.sh`, `rtos-splash.py`, `usbboot/`, `fptest/` (floating point consistency tests and a tool that changes the CPU clock) |
+| `tools/` | `flash-slot2.sh` (install over SSH), `assemble-rootfs.py` / `rebrand-rootfs.py` (local K1C-NG rootfs build/rebrand), `release.sh`, `shaper-fit.sh`, `rtos-splash.py`, `usbboot/`, `fptest/` |
 | `hardware/` | Stock device tree, module parameters, live GPIO state and the display of the reference printer |
 | `docs/` | Documentation |
 | `site/` | The website, published to GitHub Pages |

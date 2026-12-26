@@ -32,7 +32,7 @@ zklippy is GPL-3.0 and its repository stays private, so every release carries zk
 | `recipes-kernel/linux/` | The kernel recipe: [datel-os/k1-linux](https://github.com/datel-os/k1-linux) at a pinned commit of `main`. The device tree, the configuration (`k1_defconfig`) and the Helix driver are in that tree; the layer adds no patch |
 | `recipes-core/k1os-base/` | Datel OS services: data directory setup, trial boot and slot confirmation, Wi-Fi MAC, camera and printer-name seeding, `k1os-slot` |
 | `recipes-core/images/k1-image.bb` | The image |
-| `recipes-core/datel-branding/` | Hostname, MOTD, prompt, Mainsail logo |
+| `recipes-core/k1c-ng-branding/` | Hostname, MOTD, prompt, K1C-NG theme/logo (Mainsail) |
 | `recipes-printer/` | `zklippy`, `kalico` (`kalico-common` goes into the image: Klipper's example configs and docs and the configuration conversion; `kalico`, the Python host, does not), `k1-mcu-firmware`, `k1os-mcu-update`, `moonraker`, `mainsail`, `datel-ui` (the touch screen; `guppyscreen` stays as a recipe, not in the image), `k1os-camera`, `moonraker-timelapse`, `k1os-helix`, `k1os-stream` |
 | `recipes-httpd/nginx/` | Mainsail and camera proxy configuration |
 | `recipes-devtools/zig/` | The Zig compiler (official binary) that builds `zklippy`, `k1os-camera` and `k1os-helix` |

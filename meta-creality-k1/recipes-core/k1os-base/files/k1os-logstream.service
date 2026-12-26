@@ -1,5 +1,5 @@
 [Unit]
-Description=Datel OS: stream the journal to a remote syslog server
+Description=K1C-NG: stream the journal to a remote syslog server
 Documentation=man:journalctl(1)
 # /usr/data/k1os/logstream.env names the server, e.g. LOG_REMOTE="192.168.1.10 514"
 # (host and TCP port, one line per message). A log that has left the printer

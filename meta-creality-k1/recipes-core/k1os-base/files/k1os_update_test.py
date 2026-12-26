@@ -115,12 +115,12 @@ open(T + "/os-release", "w").write('ID=k1os\nVERSION="1.1.0 (helix)"\nVERSION_ID
 def release(server, tag):
     kernel = bytes((i * 3 + 1) % 251 for i in range(13 * 1024 + 5))
     rootfs = b"hsqs" + bytes((i * 7 + 2) % 251 for i in range(40 * 1024 - 4))
-    names = {"kernel": f"datel-os-{tag}-xImage", "rootfs": f"datel-os-{tag}-rootfs.squashfs"}
+    names = {"kernel": f"k1c-ng-{tag}-xImage", "rootfs": f"k1c-ng-{tag}-rootfs.squashfs"}
     sums = "".join(f"{hashlib.sha256(d).hexdigest()}  {names[r]}\n"
                    for r, d in (("kernel", kernel), ("rootfs", rootfs)))
     assets = []
     for name, data in ((names["kernel"], kernel), (names["rootfs"], rootfs),
-                       (f"datel-os-{tag}.ota.img", b"stock updater"), ("SHA256SUMS", sums.encode())):
+                       (f"k1c-ng-{tag}.ota.img", b"stock updater"), ("SHA256SUMS", sums.encode())):
         url = "https://example.invalid/" + name
         server.http.files[url] = data
         assets.append({"name": name, "size": len(data), "browser_download_url": url})
@@ -179,7 +179,7 @@ async def main():
     server.klippy.state = "standby"
 
     # a download that does not match SHA256SUMS is never written
-    server.http.corrupt = "https://example.invalid/datel-os-v1.2.0-rootfs.squashfs"
+    server.http.corrupt = "https://example.invalid/k1c-ng-v1.2.0-rootfs.squashfs"
     await install(comp)
     check("bad checksum: error", (comp.state["state"], "checksum" in comp.state["message"]), ("error", True))
     check("bad checksum: slot 2 untouched", open(T + "/p8", "rb").read(16), old[:16])

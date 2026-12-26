@@ -1,13 +1,13 @@
 # k1os_slot: the boot slot from Mainsail, for a printer nobody has SSH on.
 #
-# Datel OS starts as a trial: a power cycle brings the previous system back
+# K1C-NG starts as a trial: a power cycle brings the previous system back
 # until "k1os-slot keep" is run on the new one. This component runs that tool
 # for the macros SLOT_STATUS and SLOT_KEEP (Klipper: action_call_remote_method)
 # and for the HTTP endpoints /server/k1os/slot (GET) and /server/k1os/slot/keep
 # (POST). It only ever asks for the state or keeps the running slot; pointing
 # the printer at the other system stays with "k1os-slot release" over SSH.
 #
-# MIT License, part of Datel OS.
+# MIT License, part of K1C-NG.
 from __future__ import annotations
 import asyncio
 import logging
@@ -80,13 +80,13 @@ class K1osSlot:
 
     def describe(self, st: Dict[str, Any]) -> str:
         if st["kept"]:
-            return (f"Datel OS: this system ({st['running_slot']}) is kept; "
+            return (f"K1C-NG: this system ({st['running_slot']}) is kept; "
                     "it starts after every power-up")
         if st["next"] == st["running"]:
             # the other slot holds no system, so the trial step left the marker alone
-            return (f"Datel OS: this system ({st['running_slot']}) is not kept, "
+            return (f"K1C-NG: this system ({st['running_slot']}) is not kept, "
                     "but the other slot holds no system to return to. SLOT_KEEP keeps it")
-        return (f"Datel OS: trial boot of {st['running_slot']}. Turning the printer off and on "
+        return (f"K1C-NG: trial boot of {st['running_slot']}. Turning the printer off and on "
                 f"returns to {st['next_slot']}. SLOT_KEEP makes this system stay")
 
     async def console(self, msg: str) -> None:
@@ -99,13 +99,13 @@ class K1osSlot:
         try:
             await self.console(self.describe(await self.status()))
         except Exception as e:
-            await self.console(f"Datel OS: {e}")
+            await self.console(f"K1C-NG: {e}")
 
     async def remote_keep(self, **kwargs: Any) -> None:
         try:
             await self.console(self.describe(await self.keep()))
         except Exception as e:
-            await self.console(f"Datel OS: {e}")
+            await self.console(f"K1C-NG: {e}")
 
     async def _handle_status(self, web_request: WebRequest) -> Dict[str, Any]:
         return await self.status()

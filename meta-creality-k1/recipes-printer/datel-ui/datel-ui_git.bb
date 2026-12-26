@@ -1,4 +1,4 @@
-SUMMARY = "datel-ui: the touch screen of Datel OS"
+SUMMARY = "k1cng-ui: the touch screen of K1C-NG"
 DESCRIPTION = "The printer's touch screen in Zig on LVGL 9.3 (fbdev and evdev): \
 home with the print in progress, file grid with thumbnails, control, guided \
 filament loading, calibration, settings with Wi-Fi through wpa_supplicant. \
@@ -16,8 +16,8 @@ LIC_FILES_CHKSUM = "file://COPYING;md5=1ebbd3e34237af26da5dc08a4e440464 \
 # N-V-__8AAAJATwm_u9vWK-i1Z6iwOj8nKhQbtDs79ToWn6Si).
 SRC_URI = "git://git@github.com/datel-os/k1-datel-ui.git;protocol=ssh;branch=main;name=ui \
            https://github.com/lvgl/lvgl/archive/refs/tags/v9.3.0.tar.gz;name=lvgl;downloadfilename=lvgl-9.3.0.tar.gz \
-           file://datel-ui.service \
-           file://datel-ui-vt \
+           file://k1cng-ui.service \
+           file://k1cng-ui-vt \
           "
 SRC_URI[lvgl.sha256sum] = "4933becfd3603b29158a5d04138139582836ef2bc17beb6c39dccda9cb0d32e7"
 # main of datel-os/k1-datel-ui: the fixes found on the K1 itself (structs by
@@ -35,7 +35,7 @@ GIT_SSH_COMMAND = "ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
 
 inherit systemd
 
-SYSTEMD_SERVICE:${PN} = "datel-ui.service"
+SYSTEMD_SERVICE:${PN} = "k1cng-ui.service"
 
 DEPENDS = "zig-native"
 
@@ -54,16 +54,16 @@ do_compile() {
     # against Zig's own musl: the build container's glibc is not where Zig
     # looks for it
     zig build test -Dtarget=native-linux-musl
-    zig build -Dk1 -Doptimize=ReleaseSafe -Dversion=datel-ui-g${@d.getVar('SRCREV_ui')[:8]} --prefix ${B}/out
+    zig build -Dk1 -Doptimize=ReleaseSafe -Dversion=k1cng-ui-g${@d.getVar('SRCREV_ui')[:8]} --prefix ${B}/out
 }
 
 # The config (/usr/data/k1os/ui/config.json) is optional: the binary has the
 # K1's defaults and writes the file when a setting is changed on the screen.
 do_install() {
-    install -d ${D}${bindir} ${D}${systemd_system_unitdir} ${D}${libexecdir}/datel-ui
-    install -m 0755 ${B}/out/bin/datel-ui ${D}${bindir}/datel-ui
-    install -m 0644 ${WORKDIR}/datel-ui.service ${D}${systemd_system_unitdir}/datel-ui.service
-    install -m 0755 ${WORKDIR}/datel-ui-vt ${D}${libexecdir}/datel-ui/datel-ui-vt
+    install -d ${D}${bindir} ${D}${systemd_system_unitdir} ${D}${libexecdir}/k1cng-ui
+    install -m 0755 ${B}/out/bin/datel-ui ${D}${bindir}/k1cng-ui
+    install -m 0644 ${WORKDIR}/k1cng-ui.service ${D}${systemd_system_unitdir}/k1cng-ui.service
+    install -m 0755 ${WORKDIR}/k1cng-ui-vt ${D}${libexecdir}/k1cng-ui/k1cng-ui-vt
 
     # tty1 is the screen, and the screen is the UI's: no login prompt
     # under it. The serial console (ttyS2) and SSH are not touched.
@@ -71,7 +71,7 @@ do_install() {
     ln -sf /dev/null ${D}${sysconfdir}/systemd/system/getty@tty1.service
 }
 
-FILES:${PN} += "${systemd_system_unitdir} ${libexecdir}/datel-ui ${sysconfdir}/systemd/system/getty@tty1.service"
+FILES:${PN} += "${systemd_system_unitdir} ${libexecdir}/k1cng-ui ${sysconfdir}/systemd/system/getty@tty1.service"
 RDEPENDS:${PN} += "k1os-base python3-core"
 # the screen package it takes the place of in the image
 RCONFLICTS:${PN} = "guppyscreen"

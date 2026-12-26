@@ -1,5 +1,5 @@
 [Unit]
-Description=Datel OS: save the boot journal 30 s and 5 min after boot
+Description=K1C-NG: save the boot journal 30 s and 5 min after boot
 
 # Only the start of a boot is saved: that is the part that is lost when the
 # system hangs before the network is up. Later on the journal goes to the log

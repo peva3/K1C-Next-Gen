@@ -104,6 +104,6 @@ section Commands
 tip() { printf "  ${c}%-36s${n}  ${d}%s${n}\n" "$1" "$2"; }
 tip "journalctl -u klipper -f" "Klipper's log"
 tip "k1os-slot status" "which slot runs, which boots next"
-tip "/usr/data/k1os/printer_data/config/" "printer.cfg and the Datel OS fragment"
+tip "/usr/data/k1os/printer_data/config/" "printer.cfg and the K1C-NG fragment"
 [ -n "${ips%% *}" ] && printf "\n  ${d}Mainsail:${n} ${c}http://${ips%% *}/${n}\n"
 printf '\n'

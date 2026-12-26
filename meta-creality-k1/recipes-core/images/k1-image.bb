@@ -1,4 +1,4 @@
-SUMMARY = "Datel OS: open-source firmware image for the Creality K1"
+SUMMARY = "K1C-NG: open-source firmware image for the Creality K1/K1C"
 LICENSE = "MIT"
 
 inherit core-image extrausers
@@ -20,12 +20,12 @@ IMAGE_INSTALL = " \
     e2fsprogs-e2fsck \
     mtd-utils \
     python3 python3-pyserial \
-    k1os-base datel-branding \
+    k1os-base k1c-ng-branding \
 "
 
 # Printing stack: zklippy, Kalico's host (pellcorp's tree with the K1 load
 # cell probe) ported to one Zig binary, with our own firmware for the three
-# MCUs (through kalico-common), Moonraker, Mainsail on nginx and datel-ui
+# MCUs (through kalico-common), Moonraker, Mainsail on nginx and k1cng-ui
 # on the touch display. Kalico's Python host is not in the image.
 IMAGE_INSTALL += "zklippy moonraker mainsail datel-ui nginx"
 # Camera: MJPEG and snapshots, H.264 over WebRTC, the Twitch stream; one daemon.

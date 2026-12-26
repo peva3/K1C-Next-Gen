@@ -1,5 +1,5 @@
 [Unit]
-Description=Datel OS: system health line every minute
+Description=K1C-NG: system health line every minute
 
 [Timer]
 OnBootSec=20s

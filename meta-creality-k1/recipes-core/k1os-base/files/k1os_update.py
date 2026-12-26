@@ -1,9 +1,9 @@
-# k1os_update: a Datel OS update from the touch screen or any Moonraker client.
+# k1os_update: a K1C-NG update from the touch screen or any Moonraker client.
 #
-# Looks up the latest release of datel-os/datel-os on GitHub, downloads its
+# Looks up the latest release of peva3/K1C-Next-Gen on GitHub, downloads its
 # kernel and rootfs, checks them against the release's SHA256SUMS and has
 # k1os-update write them into the slot that is not running and point the next
-# boot at it. The new system then starts as a trial, like every new Datel OS:
+# boot at it. The new system then starts as a trial, like every new K1C-NG:
 # a power cycle brings this one back until the new one is kept.
 #
 #   GET  /server/k1os/update           the state below
@@ -14,7 +14,7 @@
 # Nothing is downloaded or written while a print runs or is paused, or when
 # Klipper does not say: every step asks right before it starts.
 #
-# MIT License, part of Datel OS.
+# MIT License, part of K1C-NG.
 from __future__ import annotations
 import asyncio
 import hashlib
@@ -60,8 +60,8 @@ def parse_sums(text: str) -> Dict[str, str]:
 def pick_assets(tag: str, assets: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
     """The release's kernel, rootfs and checksums, by role"""
     names = {
-        "kernel": f"datel-os-{tag}-xImage",
-        "rootfs": f"datel-os-{tag}-rootfs.squashfs",
+        "kernel": f"k1c-ng-{tag}-xImage",
+        "rootfs": f"k1c-ng-{tag}-rootfs.squashfs",
         "sums": "SHA256SUMS",
     }
     by_name = {a.get("name"): a for a in assets}
@@ -79,7 +79,7 @@ def sha256_of(path: str) -> str:
 class K1osUpdate:
     def __init__(self, config: ConfigHelper) -> None:
         self.server = config.get_server()
-        self.repo: str = config.get("repo", "datel-os/datel-os")
+        self.repo: str = config.get("repo", "peva3/K1C-Next-Gen")
         self.path: str = config.get("path", "/usr/data/k1os/update")
         self.tool: str = config.get("tool", "/usr/libexec/k1os/update")
         self.watchdog: int = config.getint("watchdog", 30)
@@ -154,14 +154,14 @@ class K1osUpdate:
             latest, current = parse_version(tag), parse_version(self.state["current"])
             assets = pick_assets(tag, rel.get("assets", []))
             if latest is None or len(assets) != 3:
-                raise self.server.error(f"Release {tag or '?'} has no Datel OS images", 502)
+                raise self.server.error(f"Release {tag or '?'} has no K1C-NG images", 502)
             self.release = {"tag": tag, "assets": assets}
             available = current is None or latest > current
             self.set(state="idle", latest=tag.lstrip("v"), available=available,
                      notes=str(rel.get("body") or ""), published=str(rel.get("published_at") or ""),
                      size=sum(int(a.get("size", 0)) for a in assets.values()),
                      checked_at=time.time(),
-                     message="An update is available" if available else "Datel OS is up to date")
+                     message="An update is available" if available else "K1C-NG is up to date")
         except Exception as e:
             self.release = None
             self.set(state="error", available=False, message=str(e))
@@ -265,7 +265,7 @@ class K1osUpdate:
         if rc != 0:
             raise self.server.error(f"Writing failed: {last}", 500)
         self.set(state="ready", progress=100, available=False,
-                 message=f"Datel OS {tag.lstrip('v')} is written. Restart the printer to start it")
+                 message=f"K1C-NG {tag.lstrip('v')} is written. Restart the printer to start it")
 
     # ---- endpoints ----------------------------------------------------------------
 

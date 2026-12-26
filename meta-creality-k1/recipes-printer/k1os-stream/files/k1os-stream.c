@@ -444,7 +444,7 @@ static void overlay_lines(struct overlay *o, const struct printer_state *st)
 	}
 	o->nlines = 2;
 	if (!st->valid) {
-		snprintf(o->lines[0], sizeof o->lines[0], "Datel OS");
+		snprintf(o->lines[0], sizeof o->lines[0], "K1C-NG");
 		snprintf(o->lines[1], sizeof o->lines[1], "Moonraker not reachable");
 		return;
 	}

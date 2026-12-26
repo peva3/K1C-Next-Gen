@@ -1,5 +1,5 @@
 [Unit]
-Description=Prepare the Datel OS namespace on /usr/data
+Description=Prepare the K1C-NG namespace on /usr/data
 # Runs as soon as /usr/data is mounted (about 10 s into the boot), not after
 # basic.target: Wi-Fi waits for wpa_supplicant.conf and sshd for the host keys
 # below /usr/data/k1os, so everything behind them starts earlier too.

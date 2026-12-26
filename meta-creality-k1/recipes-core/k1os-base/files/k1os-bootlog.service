@@ -1,5 +1,5 @@
 [Unit]
-Description=Datel OS: save this boot's journal and failed units to /usr/data/k1os/log, keeping the previous boot's
+Description=K1C-NG: save this boot's journal and failed units to /usr/data/k1os/log, keeping the previous boot's
 Requires=usr-data.mount
 After=usr-data.mount
 

@@ -1,5 +1,5 @@
 [Unit]
-Description=Datel OS: flight recorder (who had the CPUs before Klipper stopped)
+Description=K1C-NG: flight recorder (who had the CPUs before Klipper stopped)
 After=usr-data.mount
 
 [Service]

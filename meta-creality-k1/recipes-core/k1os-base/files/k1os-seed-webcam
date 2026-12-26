@@ -9,6 +9,7 @@ import json, os, sys, time, urllib.request
 BASE = "http://127.0.0.1:7125"
 MARKER = "/usr/data/k1os/webcam-seeded"
 MARKER_WEBRTC = "/usr/data/k1os/webcam-seeded-webrtc"
+MARKER_NAME = "/usr/data/k1os/name-seeded-k1c-ng"
 CAM = {
     "name": "K1", "location": "printer", "enabled": True,
     "service": "mjpegstreamer",
@@ -44,16 +45,18 @@ def add_cams(cams):
 
 def seed_first():
     add_cams(CAMS)
-    # Mainsail shows the printer's name in its title bar; set it once, the UI keeps it editable.
-    try:
-        if req("/server/database/item?namespace=mainsail&key=general").get("value") is None:
-            raise KeyError
-    except Exception:
-        try:
-            req("/server/database/item", {"namespace": "mainsail", "key": "general", "value": {"printername": "Datel"}})
-            print("k1os-seed-webcam: named the printer 'Datel' in Mainsail")
-        except Exception as e:
-            print("k1os-seed-webcam: could not set the Mainsail printer name: %s" % e, file=sys.stderr)
+
+def seed_name():
+    # Mainsail shows the printer's name in its title bar; set it once, the UI
+    # keeps it editable. On upgrade from Datel OS, rename the old default.
+    item = req("/server/database/item?namespace=mainsail&key=general")
+    general = item.get("value")
+    if not isinstance(general, dict):
+        general = {}
+    if general.get("printername") in (None, "", "Datel"):
+        general["printername"] = "K1C-NG"
+        req("/server/database/item", {"namespace": "mainsail", "key": "general", "value": general})
+        print("k1os-seed-webcam: named the printer 'K1C-NG' in Mainsail")
 
 def seed_webrtc():
     add_cams([WEBRTC])
@@ -74,7 +77,7 @@ def seed_camera():
             req("/server/webcams/item", dict(cam, service=WEBRTC["service"], stream_url=WEBRTC["stream_url"]))
             print("k1os-seed-webcam: camera '%s' now plays from k1os-camera" % cam["name"])
 
-STEPS = [(MARKER, seed_first), (MARKER_WEBRTC, seed_webrtc), (MARKER_CAMERA, seed_camera)]
+STEPS = [(MARKER, seed_first), (MARKER_WEBRTC, seed_webrtc), (MARKER_CAMERA, seed_camera), (MARKER_NAME, seed_name)]
 todo = [(m, f) for m, f in STEPS if not os.path.exists(m)]
 for _ in range(60):
     try:

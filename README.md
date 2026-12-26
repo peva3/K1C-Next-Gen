@@ -2,11 +2,13 @@
 
 # Datel OS
 
-> **K1C Next Gen fork:** experimental fork of Datel OS for the Creality K1C
-> (2023 generation, CR4CU220812S12), tracking the upgrade from Linux 6.18.66
-> to Linux 7.3.10. **Not ready to flash yet.** Start with [TODO.md](TODO.md)
-> and [docs/K1C-PORT.md](docs/K1C-PORT.md) for the K1C probe findings, the
-> recovery plan, and the current status.
+> **K1C Next Gen / K1C-NG fork:** experimental fork of Datel OS for the
+> Creality K1C (2023 generation, CR4CU220812S12). **Our K1C is now running
+> K1C-NG OS with Linux 7.3.10 from kept slot 1**, with stock 1.3.5.22 untouched
+> in slot 2 as fallback. The OS, touchscreen and web UI branding has been
+> renamed to **K1C-NG** (see [TODO.md](TODO.md) and
+> [docs/K1C-PORT.md](docs/K1C-PORT.md) for probe findings, upgrade evidence,
+> recovery plan and remaining checks).
 
 **Open firmware for the Creality K1.** Datel OS replaces the printer's stock system with one built entirely from source: a current Linux kernel, Klipper with open firmware on every microcontroller, the touch screen, Mainsail, and a camera that streams from the printer's own video encoder. Stock stays on the printer as the way back.
 
@@ -16,7 +18,7 @@ Website: **[datel-os.github.io/datel-os](https://datel-os.github.io/datel-os/)**
 
 - **Linux 7.3** for the K1/K1C's Ingenic X2000, from [datel-os/k1-linux](https://github.com/datel-os/k1-linux); K1C Next Gen pins Linux 7.3.10 (upstream Datel OS 1.6.3 pinned 6.18.66).
 - **Klipper** with the K1's own MCU firmware built from source on all three microcontrollers, the load-cell probe and input shaping, `SHAPER_CALIBRATE` on the printer. The host is zklippy, Klipper's host as one native program.
-- **Touch screen** with datel-ui, Datel OS's own: the print in progress one touch away with a progress ring, temperature graphs, files with thumbnails, control, guided filament loading, calibration, Wi-Fi and settings, all on the printer.
+- **Touch screen** with k1cng-ui (K1C-NG's rebranded touch screen): the print in progress one touch away with a progress ring, temperature graphs, files with thumbnails, control, guided filament loading, calibration, Wi-Fi and settings, all on the printer.
 - **First-start guide** like the stock firmware's: network, then a self-check that levels the bed, calibrates the input shaper and tunes the nozzle (about 11 minutes).
 - **Mainsail and Moonraker** in the browser, set up with the printer's name and camera on the first start.
 - **Camera** as snapshots and low-latency WebRTC video, encoded by the X2000's hardware encoder; works in Mainsail and OrcaSlicer.

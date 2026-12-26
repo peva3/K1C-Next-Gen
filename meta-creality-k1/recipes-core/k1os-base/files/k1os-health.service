@@ -1,5 +1,5 @@
 [Unit]
-Description=Datel OS: one line about load, memory and Wi-Fi for the journal
+Description=K1C-NG: one line about load, memory and Wi-Fi for the journal
 
 [Service]
 Type=oneshot

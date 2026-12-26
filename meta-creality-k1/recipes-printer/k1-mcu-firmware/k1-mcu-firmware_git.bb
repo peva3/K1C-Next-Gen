@@ -55,7 +55,7 @@ do_install() {
     [ -n "$baud" ] || bbfatal "no CONFIG_SERIAL_BAUD in .config.mcu"
     install -d ${D}${datadir}/k1os
     if [ "$baud" != 230400 ]; then
-        printf '# Datel OS: the rate of the main MCU firmware in this release\n[mcu]\nbaud: %s\nfallback_baud: 230400\n' "$baud" \
+        printf '# K1C-NG: the rate of the main MCU firmware in this release\n[mcu]\nbaud: %s\nfallback_baud: 230400\n' "$baud" \
             > ${D}${datadir}/k1os/mcu_baud.cfg
     fi
 }

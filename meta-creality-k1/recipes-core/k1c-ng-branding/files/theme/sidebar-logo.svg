@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- K1C-NG -->
+  <title>K1C-NG</title>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#1c1c1c"/>
+  <rect x="2" y="2" width="60" height="10" rx="5" fill="#d7263d"/>
+  <text x="32" y="31" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">K1C</text>
+  <text x="32" y="50" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#f2b705">NG</text>
+</svg>

@@ -1,5 +1,5 @@
 [Unit]
-Description=Datel OS: compressed swap in RAM (zram)
+Description=K1C-NG: compressed swap in RAM (zram)
 ConditionPathExists=/sys/block/zram0
 
 [Service]

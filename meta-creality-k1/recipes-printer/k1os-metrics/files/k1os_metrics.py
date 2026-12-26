@@ -7,7 +7,7 @@
 # macros METRICS_STATUS, METRICS_ON and METRICS_OFF
 # (Klipper: action_call_remote_method).
 #
-# MIT License, part of Datel OS.
+# MIT License, part of K1C-NG.
 from __future__ import annotations
 import asyncio
 import logging
@@ -75,11 +75,11 @@ class K1osMetrics:
 
     def describe(self, st: Dict[str, Any]) -> str:
         if st["enabled"] and st["active"]:
-            return (f"Datel OS: metrics export is on, Prometheus can scrape "
+            return (f"K1C-NG: metrics export is on, Prometheus can scrape "
                     f"port {st['port']} ({st['path']}). METRICS_OFF turns it off")
         if st["enabled"]:
-            return "Datel OS: metrics export is on but k1os-metrics does not run (see its journal)"
-        return f"Datel OS: metrics export is off (port {st['port']} closed). METRICS_ON turns it on"
+            return "K1C-NG: metrics export is on but k1os-metrics does not run (see its journal)"
+        return f"K1C-NG: metrics export is off (port {st['port']} closed). METRICS_ON turns it on"
 
     async def console(self, msg: str) -> None:
         try:
@@ -91,7 +91,7 @@ class K1osMetrics:
         try:
             await self.console(self.describe(await self.switch(action)))
         except Exception as e:
-            await self.console(f"Datel OS: {e}")
+            await self.console(f"K1C-NG: {e}")
 
     async def remote_status(self, **kwargs: Any) -> None:
         await self._remote("status")

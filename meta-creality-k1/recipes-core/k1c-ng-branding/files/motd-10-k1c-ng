@@ -1,5 +1,5 @@
 #!/bin/sh
-# Datel OS at every SSH login (/etc/profile.d/datel.sh runs it): the mark,
+# K1C-NG at every SSH login (/etc/profile.d/k1c-ng.sh runs it): the mark,
 # a woodpecker in half blocks, beside the host, the system and the board.
 # 256-colour codes, which every terminal takes. Missing files are skipped.
 [ -r /etc/os-release ] && . /etc/os-release
@@ -10,6 +10,6 @@ r='\033[38;5;160m' k='\033[38;5;238m' w='\033[1;38;5;255m' m='\033[38;5;243m' a=
 
 printf '\n'
 printf "   ${r}▄██${n}         ${w}%s${n}\n" "$host"
-printf "  ${r}██${w}▀${r}█${a}▶${n}        ${r}%s${n} ${m}%s%s${n}\n" "${NAME:-Datel OS}" "${VERSION_ID:-?}" "${VERSION_CODENAME:+ · $VERSION_CODENAME}"
+printf "  ${r}██${w}▀${r}█${a}▶${n}        ${r}%s${n} ${m}%s%s${n}\n" "${NAME:-K1C-NG}" "${VERSION_ID:-?}" "${VERSION_CODENAME:+ · $VERSION_CODENAME}"
 printf "   ${k}▀██${n}         ${m}%s${n}${m}%s${n}\n" "${model:-Creality K1}" "${slot:+ · $slot}"
-printf "    ${k}▀▀${n}         ${m}${HOME_URL:-github.com/datel-os/datel-os}${n}\n"
+printf "    ${k}▀▀${n}         ${m}${HOME_URL:-github.com/peva3/K1C-Next-Gen}${n}\n"
