@@ -18,9 +18,10 @@ Last updated: 2026-12-26
   and userspace (K1C Klipper config/MCU firmware versions, board data, slot 2
   running).
 - Kernel bump in fork: recipe moved from `linux-x2000_6.18.bb` (6.18.66) to
-  `linux-x2000_7.3.bb` (7.3.10, `datel-os/k1-linux` SRCREV
-  `259bd3bf660f5e5d85326658b4ecf74f28131b31`); machine prefers `7.3%`.
-  Kernel build CI/verification is next.
+  `linux-x2000_7.3.bb` (7.3.10, `datel-os/k1-linux`
+  SRCREV `259bd3bf660f5e5d85326658b4ecf74f28131b31`); machine prefers `7.3%`.
+  GitHub Actions kernel CI is green: `uzImage.bin` + modules build with every
+  Datel OS recipe config gate satisfied (run 51980061074, 7m33s, 0 warnings).
 
 ## Phase 0 - Fork and repo setup
 
@@ -28,7 +29,8 @@ Last updated: 2026-12-26
 - [x] Clone fork locally as `K1C Next Gen`; configure local git author.
 - [x] Add K1C probe report (`docs/K1C-PORT.md`) and this TODO.
 - [x] Start notes on recovery/debug plan in K1C-PORT.md.
-- [ ] Push initial fork commits and confirm GitHub Actions pass.
+- [x] Push initial fork commits and confirm GitHub Actions pass (kernel CI run
+      51980061074 green; only K1C Next Gen's kernel workflow runs on this fork).
 
 ## Phase 1 - K1C probe and inventory (read-only)
 
@@ -86,19 +88,34 @@ Last updated: 2026-12-26
       (`6bc538ed5bd9a7fc9398086aedcd7e46`).
 - [x] Update active docs (`README.md`, `docs/DEVELOPMENT.md`,
       `docs/LICENSES.md`, `docs/README.md`, release note template) to 7.3.
-- [ ] Add GitHub Actions kernel-build CI: checkout fork, clone/pin
+- [x] Add GitHub Actions kernel-build CI: checkout fork, clone/pin
       `datel-os/k1-linux` at 7.3.10, install `gcc-mipsel-linux-gnu` + build
       deps, compile `k1_defconfig` `uzImage.bin modules`; verify recipe's config
       gates and `assigned-clock-rates = <912000000>;`, upload xImage/modules as
       CI artifact (not bootable alone; matching rootfs modules needed).
-- [ ] Run CI and record result (compiler version, warnings, artifact hashes,
-      kernel release string `7.3.10`, vermagic, module list).
-- [ ] Verify recipe's config requirements against 7.3 Kconfig output
+- [x] Run CI and record result: run `51980061074` on commit `87764f5`,
+      **success** in 7m33s, compiler `mipsel-linux-gnu-gcc (Ubuntu
+      12.4.0-2ubuntu1~24.04) 12.4.0`, 0 compiler warnings, 0 errors.
+      - `uzImage.bin` 5,349,152 bytes, U-Boot header magic `0x27051956`, load
+        and entry `0x80f00000`, image name `Linux-7.3.10`, size 5,349,088,
+        SHA-256 `17ae80f7dde2245fec068976f736e7ddcaddc0b1247ec3a6d9743c7e58c24f96`.
+      - modules archive `k1-linux-7.3.10-modules.tar.gz` 238,774 bytes, SHA-256
+        `66663e8584fb8b5ffc2d053456891e6b7ddc671f8d75cbdd7bbfad380fb259c9`;
+        contains `mii.ko`, `usbnet.ko`, `ax88179_178a.ko`, `brcmutil.ko`,
+        `brcmfmac.ko`, `brcmfmac-bca.ko`, `brcmfmac-wcc.ko`, `brcmfmac-cyw.ko`
+        under `lib/modules/7.3.10/` (note: `cdc_ncm.ko` is not enabled in the
+        K1 defconfig yet; add it later for our RTL8156 adapter).
+      - `.config`: `# Linux/mips 7.3.10 Kernel Configuration`,
+        `CONFIG_LOCALVERSION=""`, `CONFIG_BRCMFMAC=m`,
+        `CONFIG_EXTRA_FIRMWARE`/`_DIR` present.
+- [x] Verify recipe's config requirements against 7.3 Kconfig output
       (`MACH_INGENIC_SOC`, `X2000_CREALITY_K1`, `BUILTIN_DTB`, `SQUASHFS_XZ`,
       `BRCMFMAC=m`, `EXTRA_FIRMWARE`, `USB_VIDEO_CLASS`, `K1OS_HELIX`, `ZRAM`,
       `LRU_GEN`, `LRU_GEN_ENABLED`, `SCHEDSTATS`, `GPIO_CDEV`, `I2C_CHARDEV`,
       `LEDS_GPIO`, `PSTORE_RAM`, `PM`, `JZ4740_WDT`, `WATCHDOG_SYSFS`,
-      `WATCHDOG_PRETIMEOUT_DEFAULT_GOV_PANIC`) and regulatory.db built-in path.
+      `WATCHDOG_PRETIMEOUT_DEFAULT_GOV_PANIC`) and regulatory.db built-in path:
+      all gates passed in CI. Local artifact copy downloaded to the private
+      workdir (`k1c-kernel-ci/`).
 - [ ] Check Datel OS userspace compatibility with 7.3.10:
       - [ ] `cfg80211`/`brcmfmac` module names/paths and WiFi firmware loading
             (`regulatory.db`, `roamoff=1`).
@@ -128,7 +145,9 @@ Last updated: 2026-12-26
       backlight, LEDs/buzzer, fan/PWM behavior on K1C.
 - [ ] Verify K1C Ethernet USB chipset support (CDC-NCM, and later driver
       modules) under 7.3; keep the generic runtime approach from the
-      `k1c-usb-ethernet` project in mind.
+      `k1c-usb-ethernet` project in mind. Note `k1_defconfig` currently leaves
+      `CONFIG_USB_NET_CDC_NCM` unset; enable it (+ its dependencies) and other
+      needed USB net modules for our RTL8156 adapter and future adapters.
 - [ ] Verify Wi-Fi MAC/regulatory/firmware behavior and 2.4 GHz link.
 - [ ] Do not run a print until motion/config differences are reconciled and
       reviewed.

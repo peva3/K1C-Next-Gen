@@ -161,6 +161,26 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
    are a later milestone; for a kernel-only smoke test, serial/netboot or a
    rootfs with K1C-compatible configs is needed before declaring success.
 
+## Kernel 7.3.10 build check (CI)
+
+GitHub Actions workflow `.github/workflows/kernel-7.3.yml` builds the exact
+recipe pin with Ubuntu's `mipsel-linux-gnu-gcc` and applies the same config
+gates as `linux-x2000_7.3.bb`. Run `51980061074` (commit `87764f5`) succeeded
+in 7m33s with 0 compiler warnings:
+
+- `uzImage.bin`: 5,349,152 bytes, U-Boot header magic `0x27051956`, load and
+  entry `0x80f00000`, image name `Linux-7.3.10`, payload 5,349,088 bytes,
+  SHA-256 `17ae80f7dde2245fec068976f736e7ddcaddc0b1247ec3a6d9743c7e58c24f96`;
+- modules in `lib/modules/7.3.10/`: `mii`, `usbnet`, `ax88179_178a`,
+  `brcmutil`, `brcmfmac`, `brcmfmac-bca`, `brcmfmac-wcc`, `brcmfmac-cyw`
+  (archive SHA-256 `66663e8584fb8b5ffc2d053456891e6b7ddc671f8d75cbdd7bbfad380fb259c9`).
+  `cdc_ncm` is not in the current K1 defconfig and must be enabled later for
+  CDC-NCM Ethernet adapters such as our RTL8156.
+
+This proves the kernel tree compiles and satisfies Datel OS's configuration
+requirements; it is not a booted image or a full rootfs. The CI artifacts are
+kept in the private workdir for inspection only.
+
 ## What is still unknown / next checks
 
 - No K1C-specific DTS delta was found, but the K1 DTS has only been booted on
