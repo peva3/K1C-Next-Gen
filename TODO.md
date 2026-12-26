@@ -2,8 +2,8 @@
 
 Fork of [Datel OS](https://github.com/datel-os/datel-os) for the Creality K1C.
 Current milestone: **K1C running K1C-NG 1.7.0 (Linux 7.3.10) from kept
-slot 1; K1C-NG v1.7.0 release published with download images and zip; the
-previous K1C-NG feature image in slot 2 is the A/B fallback.**
+slot 1; v1.7.1 hotfix release fixes first-print chamber macro naming and
+load-cell tare calibration; download images/zip published.**
 
 Last updated: 2026-12-26
 

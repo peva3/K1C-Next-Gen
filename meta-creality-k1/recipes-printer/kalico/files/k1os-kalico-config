@@ -30,9 +30,11 @@ SEED_SAVE_CONFIG = {
     "input_shaper": (("shaper_type_x", "ei"), ("shaper_freq_x", "42.2"),
                      ("shaper_type_y", "mzv"), ("shaper_freq_y", "53.2")),
     # HX711 + Creality strain gauges: counts per gram varies a few percent
-    # between printers (it only scales the trigger force), the tare just sets
-    # the gram readout; the probe tares itself before every measurement.
-    # The tare is one value per gauge, in the order of dout_pins.
+    # between printers (it only scales the trigger force), and each printer's
+    # unloaded raw tare counts can differ enough that the seeded K1 tare makes
+    # the pre-probe force_safety_limit fail. Run LOAD_CELL_ZERO (diagnostics.cfg)
+    # or LOAD_CELL_CALIBRATE on a new printer; the tare is one value per gauge,
+    # in the order of dout_pins.
     "load_cell_probe": (("counts_per_gram", "116.71463"),
                         ("reference_tare_counts",
                          "422186, 422186, 422185, 422185")),
@@ -209,32 +211,41 @@ def add_later_includes(path):
 # so a shared configuration on /usr/data still works when the other slot holds
 # an older image without the chamber include/macros.
 CHAMBER_HOOK_START = (
-    "  {% if 'gcode_macro _K1OS_CHAMBER_START' in printer %}\n"
-    "    _K1OS_CHAMBER_START\n"
+    "  {% if 'gcode_macro _KCHAMBER_START' in printer %}\n"
+    "    _KCHAMBER_START\n"
     "  {% endif %}\n")
 CHAMBER_HOOK_BEFORE = (
-    "  {% if 'gcode_macro _K1OS_CHAMBER_BEFORE_PRINT' in printer %}\n"
-    "    _K1OS_CHAMBER_BEFORE_PRINT\n"
+    "  {% if 'gcode_macro _KCHAMBER_BEFORE_PRINT' in printer %}\n"
+    "    _KCHAMBER_BEFORE_PRINT\n"
     "  {% endif %}\n")
 
 
 def add_chamber_hooks(path):
-    """Add the guarded chamber start/heat-soak hooks to an existing fragment."""
+    """Add the guarded chamber start/heat-soak hooks to an existing fragment.
+
+    Also renames the hook/state macro names used by the first 1.7.0 image:
+    Klipper splits commands at a digit, so _K1OS_CHAMBER_START was invoked as
+    "_K1" ("Unknown command"). The names now contain no digits after the
+    leading underscore.
+    """
     if not os.path.exists(path):
         return
     text = open(path).read()
     out = []
     changed = []
+    if "_K1OS_CHAMBER" in text:
+        text = text.replace("_K1OS_CHAMBER", "_KCHAMBER")
+        changed.append("renamed-legacy")
     for name, lines in sections(text):
         block = "".join(lines)
-        if name == "gcode_macro CX_ROUGH_G28" and "_K1OS_CHAMBER_START" not in block:
+        if name == "gcode_macro CX_ROUGH_G28" and "_KCHAMBER_START" not in block:
             for i, line in enumerate(lines):
                 if line.strip().startswith("M104 S{p.g28_ext_temp}"):
                     lines = (lines[:i + 1] + CHAMBER_HOOK_START.splitlines(True)
                              + lines[i + 1:])
                     changed.append("start")
                     break
-        elif name == "gcode_macro CX_PRINT_DRAW_ONE_LINE" and "_K1OS_CHAMBER_BEFORE_PRINT" not in block:
+        elif name == "gcode_macro CX_PRINT_DRAW_ONE_LINE" and "_KCHAMBER_BEFORE_PRINT" not in block:
             for i, line in enumerate(lines):
                 if line.strip().startswith("SAVE_GCODE_STATE NAME=_k1os_purge"):
                     lines = lines[:i] + CHAMBER_HOOK_BEFORE.splitlines(True) + lines[i:]
@@ -252,7 +263,7 @@ def add_chamber_hooks(path):
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
-    print("k1os-kalico-config: added chamber hooks (%s) to %s"
+    print("k1os-kalico-config: updated chamber hooks (%s) in %s"
           % (", ".join(changed), path))
 
 

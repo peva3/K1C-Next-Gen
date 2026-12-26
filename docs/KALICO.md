@@ -32,7 +32,7 @@ Kalico's Python host is not in the image. The way back to it is the other slot o
 
 ## Calibration
 
-1. **Load cell:** in the Mainsail console `LOAD_CELL_DIAGNOSTIC`, then `LOAD_CELL_CALIBRATE` with a weight of about 6 kg: `TARE`, `CALIBRATE GRAMS=6000`, `ACCEPT`, `SAVE_CONFIG`. The values live in the `#*#` block of `printer.cfg`, not in `k1os_kalico.cfg`.
+1. **Load cell:** the seeded `[load_cell_probe]` values come from a reference K1, and each printer's unloaded HX711 readings differ. If homing stops with `current absolute force ... exceeds force_safety_limit before probing`, run `LOAD_CELL_ZERO` in Mainsail with the bed empty and printer idle: it measures this printer's unloaded readings, saves `reference_tare_counts` and restarts Klipper. For accurate force/trigger calibration, run `LOAD_CELL_DIAGNOSTIC`, then `LOAD_CELL_CALIBRATE` with a weight of about 6 kg: `TARE`, `CALIBRATE GRAMS=6000`, `ACCEPT`, `SAVE_CONFIG`. The values live in the `#*#` block of `printer.cfg`, not in `k1os_kalico.cfg`.
 2. **Probe and mesh:** `G28`, `PROBE_ACCURACY`, set the probe `z_offset`, `BED_MESH_CALIBRATE`. The probe runs at 3 mm/s, the same as the Z homing speed, so homing and the mesh share one reference.
 3. **Input shaper:** `SHAPER_CALIBRATE AXIS=X` and `AXIS=Y` work on the printer: zklippy has Kalico's frequency analysis without numpy, so the fit runs in the host's memory. Save the result with `SAVE_CONFIG` (or the Calibrate page). For raw data and graphs, record and analyze instead:
 

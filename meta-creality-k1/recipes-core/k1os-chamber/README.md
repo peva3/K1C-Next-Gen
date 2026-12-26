@@ -76,7 +76,7 @@ component against the shipped profiles; nothing from a name is ever pasted
 into G-code.
 
 Enabling applies the selected profile's chamber fan target immediately and
-syncs the `_K1OS_CHAMBER` macro variables. Selecting a profile while enabled
+syncs the `_KCHAMBER` macro variables. Selecting a profile while enabled
 re-applies the fan policy; selecting while disabled only saves the choice. The
 state persists across reboots. Disabling cancels a running soak and restores
 the recorded baseline target (for example 35 C) if this feature changed it.
@@ -129,7 +129,7 @@ used on the fan. `output_pin fan1` / `SET_PIN` is never written, because
 both would fight. `TARGET=0` is accepted by Klipper and means the fan target is
 off (the temperature fan forces speed 0).
 
-The profile's fan target is also applied directly inside `_K1OS_CHAMBER_START`
+The profile's fan target is also applied directly inside `_KCHAMBER_START`
 using the synced macro variable, so it takes effect during the start macro
 without a Moonraker round trip (Moonraker's `gcode/script` waits for Klipper's
 G-code mutex). The component captures the target before the first change
@@ -143,7 +143,7 @@ If the fan target command is rejected (for example the section's `min_temp` /
 `max_temp` range is narrower than the profile target, or its `control` is
 `curve`, which Klipper does not allow a target change on), enabling stays on,
 the error is shown in `CHAMBER_STATUS` / `k1os-chamber status` and logged, the
-target is left unchanged, `fan_ok` stays False so `_K1OS_CHAMBER_START` does
+target is left unchanged, `fan_ok` stays False so `_KCHAMBER_START` does
 not repeat the rejected command at print start, and disabling needs no
 restore. `CHAMBER_VENT TARGET=<C>` must stay within 0..`fan_target_max`
 (default 60 C).
@@ -157,9 +157,9 @@ restore. `CHAMBER_VENT TARGET=<C>` must stay within 0..`fan_target_max`
    both `TARGET=<c>` and `TIMEOUT=<min>` are passed (for example `CHAMBER_HEAT_SOAK
    TARGET=35 TIMEOUT=5` on PLA). `TARGET` above the profile's `chamber_max_c`
    is refused.
-2. Evaluates `_K1OS_CHAMBER_SOAK_BEGIN`, `TEMPERATURE_WAIT
+2. Evaluates `_KCHAMBER_SOAK_BEGIN`, `TEMPERATURE_WAIT
    SENSOR="temperature_sensor chamber_temp" MINIMUM=<target> ALLOW_CANCEL=1`,
-   then `_K1OS_CHAMBER_SOAK_END` as separate G-code lines (Klipper renders a
+   then `_KCHAMBER_SOAK_END` as separate G-code lines (Klipper renders a
    macro template before running it, so the begin/end remote calls must be
    separate macros around the wait). `TEMPERATURE_WAIT` takes the full Klipper
    config section name of a `temperature_sensor`, quoted because it contains a
@@ -169,8 +169,8 @@ restore. `CHAMBER_VENT TARGET=<C>` must stay within 0..`fan_target_max`
    (the one command Klipper accepts while `TEMPERATURE_WAIT` holds the G-code
    mutex) when:
    - the timeout (profile `soak_timeout_min`, or `TIMEOUT`) expires ->
-     `_K1OS_CHAMBER_SOAK_END` reports the timeout and the print continues;
-   - the chamber exceeds `chamber_max_c` -> `_K1OS_CHAMBER_SOAK_END` reports
+     `_KCHAMBER_SOAK_END` reports the timeout and the print continues;
+   - the chamber exceeds `chamber_max_c` -> `_KCHAMBER_SOAK_END` reports
      it and raises a G-code error (aborts the start) as the over-temperature
      guard.
    When the temperature reaches the target the wait ends by itself and the
@@ -187,7 +187,7 @@ restore. `CHAMBER_VENT TARGET=<C>` must stay within 0..`fan_target_max`
 
 `CHAMBER_HEAT_SOAK` only waits for the chamber; it does not turn on heaters.
 During a print start the bed and nozzle are already at their print targets
-when `_K1OS_CHAMBER_BEFORE_PRINT` runs. For a manual soak, heat the bed to the
+when `_KCHAMBER_BEFORE_PRINT` runs. For a manual soak, heat the bed to the
 material's bed temperature first, confirm `CHAMBER_STATUS`, then run
 `CHAMBER_HEAT_SOAK`.
 
@@ -202,10 +202,10 @@ material's bed temperature first, confirm `CHAMBER_STATUS`, then run
 | `CHAMBER_PREPARE` | Re-apply the current profile's fan target now (only when enabled and available). |
 | `CHAMBER_VENT [TARGET=<C>]` | Run the chamber/exhaust fan toward TARGET (default 30 C); only when enabled; recorded as the applied target so disable still restores the baseline. |
 | `CHAMBER_HEAT_SOAK [TARGET=<C>] [TIMEOUT=<min>]` | Bounded, interruptible chamber soak wait as described above; only when enabled. |
-| `_K1OS_CHAMBER` | Variable holder (`enabled`, `available`, `fan_ok`, `profile`, `sensor_name` = full config name `temperature_sensor chamber_temp`, `fan_name`, `chamber_target_c`, `chamber_max_c`, `fan_policy`, `fan_target_c`, `soak_target_c`, `soak_max_c`, `soak_timeout_s`), kept in sync by the component with `SET_GCODE_VARIABLE`. Default `enabled: False`, `available: False`, `fan_ok: False`. |
-| `_K1OS_CHAMBER_SOAK_BEGIN`, `_K1OS_CHAMBER_SOAK_END` | Internal remote-call wrappers around the wait. |
-| `_K1OS_CHAMBER_START` | Internal print-start hook: if enabled and available, sets `SET_TEMPERATURE_FAN_TARGET` to the profile target and logs one line. Empty when disabled. |
-| `_K1OS_CHAMBER_BEFORE_PRINT` | Internal pre-print hook: if enabled, available and the profile has a soak target, runs `CHAMBER_HEAT_SOAK`; otherwise empty. |
+| `_KCHAMBER` | Variable holder (`enabled`, `available`, `fan_ok`, `profile`, `sensor_name` = full config name `temperature_sensor chamber_temp`, `fan_name`, `chamber_target_c`, `chamber_max_c`, `fan_policy`, `fan_target_c`, `soak_target_c`, `soak_max_c`, `soak_timeout_s`), kept in sync by the component with `SET_GCODE_VARIABLE`. Default `enabled: False`, `available: False`, `fan_ok: False`. |
+| `_KCHAMBER_SOAK_BEGIN`, `_KCHAMBER_SOAK_END` | Internal remote-call wrappers around the wait. |
+| `_KCHAMBER_START` | Internal print-start hook: if enabled and available, sets `SET_TEMPERATURE_FAN_TARGET` to the profile target and logs one line. Empty when disabled. |
+| `_KCHAMBER_BEFORE_PRINT` | Internal pre-print hook: if enabled, available and the profile has a soak target, runs `CHAMBER_HEAT_SOAK`; otherwise empty. |
 
 No macro uses `gcode_shell_command`, `save_variables`, Python template `!`
 lines or shell calls. Internal macro names contain no digits after the leading
@@ -224,7 +224,7 @@ Two hook lines are needed; both are no-ops when the feature is disabled:
 - In **`CX_ROUGH_G28`**, after `M104 S{p.g28_ext_temp}` and before `G28`:
 
   ```gcode
-    _K1OS_CHAMBER_START
+    _KCHAMBER_START
   ```
 
   This applies the profile's fan policy as soon as the bed/nozzle targets are
@@ -234,7 +234,7 @@ Two hook lines are needed; both are no-ops when the feature is disabled:
   `SAVE_GCODE_STATE NAME=_k1os_purge`:
 
   ```gcode
-    _K1OS_CHAMBER_BEFORE_PRINT
+    _KCHAMBER_BEFORE_PRINT
   ```
 
   By then bed and nozzle are at print temperature, so a profile soak waits for
@@ -315,7 +315,7 @@ the Python standard library (Jinja2 template render checks run when Jinja2 is
 available and are skipped otherwise) and cover:
 
 - profile JSON validation, required materials, ranges and bad-file rejection;
-- static macro checks: required macros, `_K1OS_CHAMBER` defaults (`enabled:
+- static macro checks: required macros, `_KCHAMBER` defaults (`enabled:
   False`), synced variable set, no shell/`save_variables`/`SET_PIN`/`M106`,
   Jinja block balance, guard around the start hooks; optional Jinja2 render of
   the start/soak/profile macros in disabled and enabled states;
@@ -353,7 +353,7 @@ checks): 257 checks passed, 0 failed; `sh -n k1os-chamber` passed (Git sh);
   wait, send `HEATER_INTERRUPT` (or `M112`) to end the wait; the feature can be
   disabled via CLI offline, with restore deferred to the next component start.
 - **Over-temperature guard aborts the start.** During a soak, exceeding the
-  profile's `chamber_max_c` interrupts the wait and `_K1OS_CHAMBER_SOAK_END`
+  profile's `chamber_max_c` interrupts the wait and `_KCHAMBER_SOAK_END`
   raises a G-code error. A timeout only warns and continues.
 - **`SET_TEMPERATURE_FAN_TARGET` support.** It works for `watermark` and PID
   temperature fans; Klipper rejects a target change on `control: curve`, and a
@@ -374,7 +374,7 @@ checks): 257 checks passed, 0 failed; `sh -n k1os-chamber` passed (Git sh);
   lists 100-110 C (110 C needs the stock `max_temp` limit raised). Stay within
   what the printer's heater and thermistor configuration allows.
 - **Start hooks are required for automatic behavior.** The orchestrator must
-  add `_K1OS_CHAMBER_START` and `_K1OS_CHAMBER_BEFORE_PRINT` to
+  add `_KCHAMBER_START` and `_KCHAMBER_BEFORE_PRINT` to
   `CX_ROUGH_G28` / `CX_PRINT_DRAW_ONE_LINE` as shown above, and include
   `/usr/share/k1os/chamber.cfg`; without them only manual macros/CLI work.
 - **Tests are host-side.** Hardware behavior (`SET_TEMPERATURE_FAN_TARGET`,

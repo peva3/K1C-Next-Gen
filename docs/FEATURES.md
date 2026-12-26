@@ -39,6 +39,17 @@ G-code (no motion/heat) created a checkpoint, marked complete on finish, and
 `POWERLOSS_DISCARD`/`POWERLOSS_STATUS` worked; a real power cut and resume
 motion have not been tested.
 
+### Load-cell zero on a new printer
+
+`[load_cell_probe]` is seeded with values measured on a reference K1; another
+printer's unloaded HX711 readings can differ enough that the first homing stops
+with `current absolute force of ...g exceeds force_safety_limit (+/-2000.0g)
+before probing!`. With the bed empty and the printer idle, run `LOAD_CELL_ZERO`
+in Mainsail (or `LOAD_CELL_CALIBRATE TARE=true SAVE=true` then `SAVE_CONFIG`):
+it measures this printer's readings, saves `reference_tare_counts` and restarts
+Klipper. For accurate force/trigger calibration use `LOAD_CELL_CALIBRATE` with
+a known weight (see `KALICO.md`).
+
 ## Opt-in chamber/material profiles (`k1os-chamber`)
 
 Default **disabled** for every printer, so K1 SE and open-frame machines do
@@ -54,8 +65,8 @@ Mainsail macros: `CHAMBER_STATUS`, `CHAMBER_ENABLE [PROFILE=]`,
 SSH: `k1os-chamber status|profiles|profile|enable|disable|vent|help`.
 State lives in `/usr/data/k1os/chamber.env`.
 
-When enabled, `_K1OS_CHAMBER_START` (inside `CX_ROUGH_G28`) applies the profile
-fan policy and `_K1OS_CHAMBER_BEFORE_PRINT` (inside `CX_PRINT_DRAW_ONE_LINE`)
+When enabled, `_KCHAMBER_START` (inside `CX_ROUGH_G28`) applies the profile
+fan policy and `_KCHAMBER_BEFORE_PRINT` (inside `CX_PRINT_DRAW_ONE_LINE`)
 performs the bounded heat-soak wait. Hooks are guarded by macro existence so
 an older slot sharing `/usr/data` is unaffected. **Hardware check:** default
 reported off, `CHAMBER_STATUS` worked, `CHAMBER_ENABLE PROFILE=PLA` changed

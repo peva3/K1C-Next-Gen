@@ -1013,7 +1013,8 @@ def test_compile(workdir):
               and 'action_call_remote_method("k1os_diag_mesh")' in cfg)
         import re as _re
         macros = sorted(_re.findall(r"^\[gcode_macro ([^\]]+)\]", cfg, _re.M))
-        check("cfg: only DIAG_STATUS and DIAG_MESH macros", macros == ["DIAG_MESH", "DIAG_STATUS"], macros)
+        check("cfg: DIAG_STATUS, DIAG_MESH and LOAD_CELL_ZERO macros", macros == ["DIAG_MESH", "DIAG_STATUS", "LOAD_CELL_ZERO"], macros)
+        check("cfg: LOAD_CELL_ZERO calibrates tare and saves config", "LOAD_CELL_CALIBRATE TARE=true SAVE=true" in cfg and "SAVE_CONFIG" in cfg)
         conf = open(os.path.join(workdir, "k1os-diagnostics-moonraker.conf"), encoding="utf-8").read()
         check("conf: section header", conf.splitlines()[0].startswith("#")
               and "\n[k1os_diagnostics]\n" in conf)

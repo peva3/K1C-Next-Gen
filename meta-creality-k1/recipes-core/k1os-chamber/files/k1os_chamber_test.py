@@ -251,10 +251,10 @@ async def expect_http_error(coro, code=None):
 # --------------------------------------------------------------------------
 
 REQUIRED_MACROS = [
-    "_K1OS_CHAMBER", "CHAMBER_STATUS", "CHAMBER_ENABLE", "CHAMBER_DISABLE",
+    "_KCHAMBER", "CHAMBER_STATUS", "CHAMBER_ENABLE", "CHAMBER_DISABLE",
     "CHAMBER_PROFILE", "CHAMBER_PREPARE", "CHAMBER_VENT",
-    "_K1OS_CHAMBER_SOAK_BEGIN", "_K1OS_CHAMBER_SOAK_END",
-    "CHAMBER_HEAT_SOAK", "_K1OS_CHAMBER_START", "_K1OS_CHAMBER_BEFORE_PRINT",
+    "_KCHAMBER_SOAK_BEGIN", "_KCHAMBER_SOAK_END",
+    "CHAMBER_HEAT_SOAK", "_KCHAMBER_START", "_KCHAMBER_BEFORE_PRINT",
 ]
 SYNCED_VARS = [
     "enabled", "available", "fan_ok", "profile", "sensor_name", "fan_name",
@@ -339,7 +339,7 @@ def optional_jinja_checks(cfg_sections):
         def raise_error(msg):
             raise RuntimeError(msg)
         printer = Obj({
-            "gcode_macro _K1OS_CHAMBER": Obj(macro),
+            "gcode_macro _KCHAMBER": Obj(macro),
             "temperature_sensor chamber_temp": Obj(temperature=41.5),
         })
         text = env.from_string(gcode_body(cfg_sections["gcode_macro " + name])).render(
@@ -348,19 +348,19 @@ def optional_jinja_checks(cfg_sections):
             action_raise_error=raise_error)
         return text, calls, responds
 
-    text, calls, _ = render("_K1OS_CHAMBER_START", base)
+    text, calls, _ = render("_KCHAMBER_START", base)
     check("jinja: start hook is empty when disabled",
           (text.strip(), calls), ("", []))
-    text, calls, _ = render("_K1OS_CHAMBER_START", abs_vars)
+    text, calls, _ = render("_KCHAMBER_START", abs_vars)
     check_true("jinja: start hook sets fan policy when enabled",
                "SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=chamber_fan TARGET=48.0" in text)
-    text, calls, _ = render("_K1OS_CHAMBER_BEFORE_PRINT", base)
+    text, calls, _ = render("_KCHAMBER_BEFORE_PRINT", base)
     check("jinja: before-print hook is empty when disabled",
           (text.strip(), calls), ("", []))
-    text, calls, _ = render("_K1OS_CHAMBER_BEFORE_PRINT", abs_vars)
+    text, calls, _ = render("_KCHAMBER_BEFORE_PRINT", abs_vars)
     check("jinja: ABS before-print runs the soak", text.strip(), "CHAMBER_HEAT_SOAK")
     pla_vars = dict(base, enabled=True, available=True, fan_ok=True, profile="PLA")
-    text, calls, _ = render("_K1OS_CHAMBER_BEFORE_PRINT", pla_vars)
+    text, calls, _ = render("_KCHAMBER_BEFORE_PRINT", pla_vars)
     check("jinja: PLA before-print does nothing", text.strip(), "")
     text, calls, responds = render("CHAMBER_HEAT_SOAK", base)
     check("jinja: soak macro does nothing when disabled",
@@ -371,12 +371,12 @@ def optional_jinja_checks(cfg_sections):
                "MINIMUM=40.0 ALLOW_CANCEL=1" in text)
     check_true("jinja: soak end reads the chamber sensor by full config name",
                "printer[c.sensor_name]" in
-               gcode_body(cfg_sections["gcode_macro _K1OS_CHAMBER_SOAK_END"]))
+               gcode_body(cfg_sections["gcode_macro _KCHAMBER_SOAK_END"]))
     check_true("jinja: ABS soak begins and ends around the wait",
-               "_K1OS_CHAMBER_SOAK_BEGIN TARGET=40.0 TIMEOUT=600.0" in text and
-               text.find("_K1OS_CHAMBER_SOAK_BEGIN") < text.find("TEMPERATURE_WAIT")
-               < text.find("_K1OS_CHAMBER_SOAK_END"))
-    _text, begin_calls, _ = render("_K1OS_CHAMBER_SOAK_BEGIN", abs_vars,
+               "_KCHAMBER_SOAK_BEGIN TARGET=40.0 TIMEOUT=600.0" in text and
+               text.find("_KCHAMBER_SOAK_BEGIN") < text.find("TEMPERATURE_WAIT")
+               < text.find("_KCHAMBER_SOAK_END"))
+    _text, begin_calls, _ = render("_KCHAMBER_SOAK_BEGIN", abs_vars,
                                    {"TARGET": "40.0", "TIMEOUT": "600.0"})
     check("jinja: soak begin calls Moonraker with target and timeout", begin_calls,
           [("k1os_chamber_soak_begin", {"target": 40.0, "timeout_s": 600.0})])
@@ -391,7 +391,7 @@ def optional_jinja_checks(cfg_sections):
     text, calls, _ = render("CHAMBER_HEAT_SOAK", pla_vars, {"TARGET": "35", "TIMEOUT": "5"})
     check_true("jinja: PLA manual soak with TARGET and TIMEOUT waits",
                "TEMPERATURE_WAIT SENSOR=\"temperature_sensor chamber_temp\" MINIMUM=35.0 ALLOW_CANCEL=1"
-               in text and "_K1OS_CHAMBER_SOAK_BEGIN TARGET=35.0 TIMEOUT=300.0" in text)
+               in text and "_KCHAMBER_SOAK_BEGIN TARGET=35.0 TIMEOUT=300.0" in text)
     try:
         render("CHAMBER_HEAT_SOAK", abs_vars, {"TARGET": "60"})
         check("jinja: soak target above limit raises", "no error", "error")
@@ -415,11 +415,11 @@ def optional_jinja_checks(cfg_sections):
     text, calls, _ = render("CHAMBER_VENT", abs_vars)
     check("jinja: vent without target passes None", calls,
           [("k1os_chamber_vent", {"target": None})])
-    text, calls, _ = render("_K1OS_CHAMBER_SOAK_END", abs_vars)
+    text, calls, _ = render("_KCHAMBER_SOAK_END", abs_vars)
     check("jinja: soak end reports temperature", calls,
           [("k1os_chamber_soak_end", {"temperature": 41.5})])
     try:
-        render("_K1OS_CHAMBER_SOAK_END", abs_vars)
+        render("_KCHAMBER_SOAK_END", abs_vars)
     except RuntimeError:
         pass
 
@@ -490,7 +490,7 @@ def static_checks(mod):
                    bool(re.match(r"^[A-Z_][A-Z0-9_]*$", macro)) and
                    not macro[0].isdigit() and not macro[1:2].isdigit())
     base_vars = {}
-    for line in sections["gcode_macro _K1OS_CHAMBER"]:
+    for line in sections["gcode_macro _KCHAMBER"]:
         m = re.match(r"^\s*variable_([a-z0-9_]+):\s*(.+?)\s*$", line)
         if m:
             base_vars[m.group(1)] = ast.literal_eval(m.group(2))
@@ -506,17 +506,22 @@ def static_checks(mod):
                "SET_TEMPERATURE_FAN_TARGET" in cfg_text)
     check_true("cfg uses TEMPERATURE_WAIT with ALLOW_CANCEL",
                "TEMPERATURE_WAIT" in cfg_text and "ALLOW_CANCEL=1" in cfg_text)
+    # Klipper splits commands at digits: every invoked macro name must have
+    # no digits after the leading underscore (_K1OS_* would parse as "_K1").
+    for name in REQUIRED_MACROS:
+        check_true(f"{name}: no digits in macro command name",
+                   not any(c.isdigit() for c in name))
     for name in REQUIRED_MACROS:
         body = "\n".join(sections[f"gcode_macro {name}"])
         check_true(f"{name}: balanced Jinja blocks",
                    body.count("{%") == body.count("%}") and "{{" not in body)
         check_true(f"{name}: no Python template lines",
                    not any(l.lstrip().startswith("!") for l in body.splitlines()))
-    start_body = "\n".join(sections["gcode_macro _K1OS_CHAMBER_START"])
+    start_body = "\n".join(sections["gcode_macro _KCHAMBER_START"])
     check_true("start hook gated by enabled, available and a working fan policy",
                "{% if c.enabled and c.available and c.fan_ok %}" in start_body and
                start_body.count("SET_TEMPERATURE_FAN_TARGET") == 1)
-    before_body = "\n".join(sections["gcode_macro _K1OS_CHAMBER_BEFORE_PRINT"])
+    before_body = "\n".join(sections["gcode_macro _KCHAMBER_BEFORE_PRINT"])
     check_true("before-print hook gated by enabled, available and soak target",
                "{% if c.enabled and c.available and c.soak_target_c|float > 0 %}" in before_body)
     check_true("macro commands all use action_call_remote_method",
@@ -607,7 +612,7 @@ async def component_tests(mod):
         check_true("enable: fan command uses temperature_fan",
                    any(g == "SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=chamber_fan TARGET=30"
                        for g in k.gcode))
-        mv = k.macro_vars.get("_K1OS_CHAMBER", {})
+        mv = k.macro_vars.get("_KCHAMBER", {})
         check("enable: macro vars synced",
               (mv.get("enabled"), mv.get("available"), mv.get("fan_ok"), mv.get("profile"),
                mv.get("sensor_name"), mv.get("fan_name"),
@@ -625,7 +630,7 @@ async def component_tests(mod):
         check("profile ABS: hold fan target applied", k.fan_target, 48.0)
         check("profile ABS: baseline kept", env.get("fan_baseline"), "35")
         check("profile ABS: applied saved", env.get("fan_applied"), "48")
-        mv = k.macro_vars["_K1OS_CHAMBER"]
+        mv = k.macro_vars["_KCHAMBER"]
         check("profile ABS: soak vars synced",
               (mv.get("profile"), mv.get("fan_policy"), mv.get("fan_target_c"),
                mv.get("soak_target_c"), mv.get("soak_max_c"), mv.get("soak_timeout_s"),
@@ -642,7 +647,7 @@ async def component_tests(mod):
         # vent, then the start macro sets the profile target directly in
         # Klipper: a later profile change must still keep baseline 35
         await call(srv, "/server/k1os/chamber/vent", {"target": 25})
-        k.fan_target = 48.0  # what _K1OS_CHAMBER_START does in Klipper
+        k.fan_target = 48.0  # what _KCHAMBER_START does in Klipper
         st = await call(srv, "/server/k1os/chamber/profile", {"name": "PLA"})
         check("profile after start-macro target: baseline stays 35",
               (comp._baseline, comp.profile, k.fan_target), (35.0, "PLA", 30.0))
@@ -690,7 +695,7 @@ async def component_tests(mod):
         check_true("disable: restore sent SET_TEMPERATURE_FAN_TARGET TARGET=35",
                    any(g == "SET_TEMPERATURE_FAN_TARGET TEMPERATURE_FAN=chamber_fan TARGET=35"
                        for g in k.gcode[gcode_before:]))
-        mv = k.macro_vars["_K1OS_CHAMBER"]
+        mv = k.macro_vars["_KCHAMBER"]
         check("disable: macro vars enabled False", mv.get("enabled"), False)
         check_true("disable: macro vars profile kept", mv.get("profile") == "ABS")
         check_true("disable: status line says off",
@@ -738,12 +743,12 @@ async def component_tests(mod):
         await klippy_ready(srv2)
         check("reboot: ABS fan target re-applied", k2.fan_target, 48.0)
         check("reboot: baseline restored from env", comp2._baseline, 35.0)
-        mv = k2.macro_vars.get("_K1OS_CHAMBER", {})
+        mv = k2.macro_vars.get("_KCHAMBER", {})
         check("reboot: macro vars synced on ready",
               (mv.get("enabled"), mv.get("profile"), mv.get("soak_target_c")),
               (True, "ABS", 40.0))
         check_true("reboot: sync uses SET_GCODE_VARIABLE",
-                   "SET_GCODE_VARIABLE MACRO=_K1OS_CHAMBER VARIABLE=enabled VALUE=True"
+                   "SET_GCODE_VARIABLE MACRO=_KCHAMBER VARIABLE=enabled VALUE=True"
                    in "\n".join(k2.gcode))
 
         # Moonraker restart while Klipper keeps running with target 48
@@ -836,7 +841,7 @@ async def component_tests(mod):
                    "chamber fan policy failed" in (st.get("last_error") or ""))
         check("fan error: target unchanged", k.fan_target, 35.0)
         check("fan error: macro start hook is gated off (fan_ok False)",
-              k.macro_vars.get("_K1OS_CHAMBER", {}).get("fan_ok"), False)
+              k.macro_vars.get("_KCHAMBER", {}).get("fan_ok"), False)
         await srv.methods["k1os_chamber_status"]()
         check_true("fan error: console warning shown",
                    any("Chamber warning:" in r for r in k.responses))

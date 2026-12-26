@@ -556,7 +556,7 @@ class K1osChamber:
         same_as_baseline = abs(current - self._baseline) < 0.05
         same_as_applied = (self._applied is not None
                            and abs(current - self._applied) < 0.05)
-        # _K1OS_CHAMBER_START applies the profile's fan target directly in
+        # _KCHAMBER_START applies the profile's fan target directly in
         # Klipper so it takes effect during the start macro; recognise any
         # shipped profile target as ours as well.
         same_as_policy = any(
@@ -662,7 +662,7 @@ class K1osChamber:
                 logging.warning(f"k1os_chamber: could not build macro variables: {exc}")
             return False
         script = "\n".join(
-            f"SET_GCODE_VARIABLE MACRO=_K1OS_CHAMBER VARIABLE={key} VALUE={value}"
+            f"SET_GCODE_VARIABLE MACRO=_KCHAMBER VARIABLE={key} VALUE={value}"
             for key, value in values)
         try:
             await self.klippy_apis.run_gcode(script, None)
@@ -671,7 +671,7 @@ class K1osChamber:
             if not self._vars_warned:
                 self._vars_warned = True
                 logging.warning(
-                    "k1os_chamber: could not sync _K1OS_CHAMBER variables "
+                    "k1os_chamber: could not sync _KCHAMBER variables "
                     f"(is chamber.cfg included in k1os_kalico.cfg?): {exc}")
             return False
 
