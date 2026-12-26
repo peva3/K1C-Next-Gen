@@ -7,6 +7,7 @@
 | [INSTALL.md](INSTALL.md) | Backup, flashing, trial boot, both slots, going back to stock, recovery |
 | [K1C-PORT.md](K1C-PORT.md) | K1C Next Gen / K1C-NG: K1 vs K1C probe findings, upgrade and rebrand results, and the debug/recovery plan |
 | [K1C-UPGRADE.md](K1C-UPGRADE.md) | K1C-NG upgrade record: image hashes, local rootfs/rebrand tools, install and verification results |
+| [FPU-CLOCK-RESEARCH.md](FPU-CLOCK-RESEARCH.md) | Why the X2000 makes rare wrong double-precision results at 1200 MHz, evidence from other X2000 boards and our K1C test, and options for keeping the clock |
 | [BOOTLOADER.md](BOOTLOADER.md) | How the stock bootloader starts the printer, and an open one with a boot counter: what ran on the reference printer, how it was written and the way back |
 | [KALICO.md](KALICO.md) | The Klipper host (zklippy) and the MCU firmware: configuration conversion, probe and input shaper calibration, fans |
 | [CAMERA.md](CAMERA.md) | Camera settings, OrcaSlicer, timelapse |

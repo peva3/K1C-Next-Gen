@@ -218,6 +218,13 @@ was also flashed and passed 23/23 checks before the K1C-NG rebuild replaced it.
       conversion path rather than relying on stock config seeding.
 - [ ] Review generated docs/site branding for K1C-NG where appropriate while
       preserving upstream attribution.
+- [x] Research X2000 floating-point errors at 1200 MHz: documented that this
+      is a hardware timing/voltage/thermal marginality of the XBurst2 FPU on a
+      fixed 0.9 V rail, reproduced on our K1C (1 wrong result in 34,174 warm
+      two-thread rounds at 1200 MHz; clock restored and verified at 912 MHz),
+      cross-checked stock K1C/Kalico and NebulaOS X2000 data, and added
+      `docs/FPU-CLOCK-RESEARCH.md`. No safe software-only 1200 MHz workaround
+      found; keep 912 MHz (or consider 864 MHz for extra margin).
 - [ ] Update this TODO after every milestone.
 
 ## Open risks / questions

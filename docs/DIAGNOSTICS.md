@@ -110,7 +110,7 @@ The kernel therefore reprograms the PLL at boot: the board's device tree assigns
 ssh root@<ip> 'dmesg | grep "CPU clock"'
 ```
 
-What is known and what is not: integer tests pass at 1200 MHz; a kernel without MSA and a kernel that uses the FPU on one CPU only behave the same, so it is not the kernel's FPU context code; the errors are more frequent on a warm printer and right after a print. What exactly is marginal was not found, and neither was whether other K1s do the same: the stock firmware runs at 1200 MHz too and was not tested.
+What is known and what is not: integer tests pass at 1200 MHz; a kernel without MSA and a kernel that uses the FPU on one CPU only behave the same, so it is not the kernel's FPU context code; the errors are more frequent on a warm printer and right after a print. What exactly is marginal was not found. Other X2000 printers show the same speed dependence (stock K1C on 4.4.94 and the Nebula Pad), and our K1C produced one wrong result in 34,174 warm two-thread rounds at 1200 MHz on 2026-12-26, so the problem is the silicon/board at this clock rather than the kernel version. See [FPU-CLOCK-RESEARCH.md](FPU-CLOCK-RESEARCH.md) for the external evidence, our test, and why there is no known software-only way to keep 1200 MHz.
 
 To test a printer, build the tools with any MIPS cross compiler (`mipsel`, `-mips32r2 -mfp64 -mnan=2008 -static`, link `-lm -lpthread`) and run them for at least 25 minutes on a warm printer; a short run on a cold one gives zero at any clock and misleads:
 
