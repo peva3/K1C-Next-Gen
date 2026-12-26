@@ -352,9 +352,20 @@ integrated centrally:
       (`k1c-ng-v1.7.3-xImage` SHA-256 `cdeb1c1c515735c983c72fa9d9f41d365ec3195b06bb00b4e813bb093e3c8a4e`),
       release zip 57,719,310 B SHA-256
       `f38c14e9063b43bbd03a47d7027a57d935d1fd3ef595a5c63e1de025cad4a28f`.
-- [ ] Publish v1.7.3 GitHub release and deploy to K1C + K1 SE (both currently
-      v1.7.2 kept slot 1); verify upload through nginx, display modes, camera,
-      systemd, keep/reboot.
+- [x] Published v1.7.3 as Latest at
+      https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.3 (commit
+      `4b654b8`, tag `v1.7.3`; assets downloaded and hashes verified).
+- [x] Deployed v1.7.3 to both printers (kept slot 2, slot 1 v1.7.2 fallback):
+      K1C ST7701 21522 kHz, K1 SE GC9503 23220 kHz, camera `/dev/video0/1`,
+      systemd running 0 failed, UI/Klipper/Moonraker/nginx/camera active;
+      uploads through nginx returned HTTP 201 (~2 s) on both.
+- [x] Incident: K1 SE deployment reboot interrupted a just-started print
+      (`CK1C_plug_16x254mm.gcode`, byte 1067/0.003%, heating/homing, no layer).
+      After reboot Klipper reported `Can not update MCU 'mcu' config as it is
+      shutdown`; `FIRMWARE_RESTART` via Moonraker recovered it (ready, standby,
+      Moonraker warnings [] and failed []). An incomplete power-loss checkpoint
+      from that interrupted print is kept for the user's POWERLOSS_RESUME /
+      POWERLOSS_DISCARD choice.
 
 ### v1.7.2 (2026-12-26)
 
