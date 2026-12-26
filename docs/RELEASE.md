@@ -1,9 +1,9 @@
-# Datel OS releases
+# K1C-NG releases
 
 > **K1C-NG fork:** releases for `peva3/K1C-Next-Gen` are built and published
 > manually without GitHub Actions; see [K1C-RELEASE.md](K1C-RELEASE.md) for the
 > asset names, local build/tag process and updater rules. The rest of this
-> document describes the upstream Datel OS release pipeline and is kept for
+> document describes the upstream K1C-NG release pipeline and is kept for
 > attribution/reference.
 
 Development happens in the private repository `datel-os/k1-yocto`; the public repository [`datel-os/datel-os`](https://github.com/datel-os/datel-os) receives the code and the images at every release. A release is a tag `vX.Y.Z` in the private repository. The workflow `.github/workflows/release.yml` builds the image from it, checks the files, pushes the tagged commit with its history and the tag to the public repository's `main`, and creates the GitHub Release there with notes generated from the commits since the previous tag. All steps are done by `tools/release.sh`, so the same can be run by hand.
@@ -47,7 +47,7 @@ A release is published only after its files have started once on a real printer.
 The report is the job's log and the artifact `release-test-vX.Y.Z`. Exit status: 0 passed, 1 a check failed, 2 the test could not start, 3 the write failed, 4 the printer did not come back to its own system.
 
 **What it needs.**
-* The printer runs a Datel OS that was kept (`k1os-slot keep`). Only a kept system comes back by itself, so the test refuses anything else.
+* The printer runs a K1C-NG that was kept (`k1os-slot keep`). Only a kept system comes back by itself, so the test refuses anything else.
 * The other slot is the test's: every release overwrites it (`OVERWRITE_OTHER_SLOT=1`, which the workflow sets). After a passed test it holds the release, and taking the release into use is `k1os-slot release`, a restart and `k1os-slot keep` there.
 * The runner's own SSH key for the printer, `~zales/.ssh/k1-printer-test` on zlsnas, with its public half in `/usr/data/k1os/ssh/authorized_keys` on the printer.
 
@@ -96,14 +96,14 @@ The runner and a manual `./build.sh` on the same machine use one volume; bitbake
 2. Tag and push the tag:
 
 ```bash
-git tag -a v0.3.0 -m "Datel OS 0.3.0"
+git tag -a v0.3.0 -m "K1C-NG 0.3.0"
 ```
 
 ```bash
 git push origin v0.3.0
 ```
 
-3. Watch *Actions* → *Release firmware*. The job `build` builds the image, the job `publish` checks the files, mirrors the code and creates the Release `Datel OS v0.3.0` in the public repository. A tag with a hyphen (`v0.3.0-rc1`) becomes a *pre-release*; the version before the hyphen still has to match `DISTRO_VERSION`.
+3. Watch *Actions* → *Release firmware*. The job `build` builds the image, the job `publish` checks the files, mirrors the code and creates the Release `K1C-NG v0.3.0` in the public repository. A tag with a hyphen (`v0.3.0-rc1`) becomes a *pre-release*; the version before the hyphen still has to match `DISTRO_VERSION`.
 
 A release can be repeated by hand through *Actions* → *Release firmware* → *Run workflow* with the name of an existing tag; the files in the Release are overwritten and the notes regenerated.
 
@@ -120,16 +120,16 @@ TAG=v0.3.0 tools/release.sh check
 ```
 
 ```bash
-TAG=v0.3.0 tools/release.sh notes > /tmp/notes.md && gh release create v0.3.0 release/* --verify-tag --title "Datel OS v0.3.0" --notes-file /tmp/notes.md
+TAG=v0.3.0 tools/release.sh notes > /tmp/notes.md && gh release create v0.3.0 release/* --verify-tag --title "K1C-NG v0.3.0" --notes-file /tmp/notes.md
 ```
 
 `build` builds the image, copies the files from the Docker volume into `release/` (the directory is in `.gitignore`) and writes `SHA256SUMS`. `collect` only does the copying from whatever is in the deploy directory right now; useful when the build is already done.
 
 ## Installing on the printer
 
-Datel OS is written into the slot the printer is not running from: from stock (slot 1) into slot 2 (`mmcblk0p6` + `mmcblk0p8`), from a running Datel OS into the other slot according to `SLOT=`. The full procedure with backup, trial boot and recovery is in [INSTALL.md](INSTALL.md); this section is the short form with files from the Release.
+K1C-NG is written into the slot the printer is not running from: from stock (slot 1) into slot 2 (`mmcblk0p6` + `mmcblk0p8`), from a running K1C-NG into the other slot according to `SLOT=`. The full procedure with backup, trial boot and recovery is in [INSTALL.md](INSTALL.md); this section is the short form with files from the Release.
 
-**Prerequisite:** root over SSH on the printer with the key `~/.ssh/k1_printer_ecdsa`. On stock the key is copied once with `ssh-copy-id -i ~/.ssh/k1_printer_ecdsa.pub root@<ip>` (Creality gives the stock root password in its rooting guide; Datel OS keeps the same root password); Datel OS then takes the key over from `/usr/data/k1os/ssh/authorized_keys`. The printer must not be printing.
+**Prerequisite:** root over SSH on the printer with the key `~/.ssh/k1_printer_ecdsa`. On stock the key is copied once with `ssh-copy-id -i ~/.ssh/k1_printer_ecdsa.pub root@<ip>` (Creality gives the stock root password in its rooting guide; K1C-NG keeps the same root password); K1C-NG then takes the key over from `/usr/data/k1os/ssh/authorized_keys`. The printer must not be printing.
 
 1. Download the release files and verify the checksums:
 
@@ -147,14 +147,14 @@ IDLE=1 KERNEL=dl/datel-os-v0.3.0-xImage ROOTFS=dl/datel-os-v0.3.0-rootfs.squashf
 KERNEL=dl/datel-os-v0.3.0-xImage ROOTFS=dl/datel-os-v0.3.0-rootfs.squashfs PRINTER=root@192.168.1.102 tools/flash-slot2.sh --switch
 ```
 
-   From a running Datel OS into the other slot add `SLOT=1` or `SLOT=2` (the one the printer is not running from; the script checks this and refuses to write into the running one). Without `--write` the script only checks and writes nothing.
+   From a running K1C-NG into the other slot add `SLOT=1` or `SLOT=2` (the one the printer is not running from; the script checks this and refuses to write into the running one). Without `--write` the script only checks and writes nothing.
 
-3. Restart (from stock power off and on, from Datel OS a `reboot` is enough). The new system comes up in trial mode: the first thing after start points the marker in p1 at the other slot, so a hang or a power cycle brings the previous system back. Once you are happy, run `k1os-slot keep` on the printer; `k1os-slot status` shows where it runs from and where the next boot goes. A `keep` from before belongs to the slot it was said in (`boot-keep` holds that slot's name), so every new system starts as a trial.
+3. Restart (from stock power off and on, from K1C-NG a `reboot` is enough). The new system comes up in trial mode: the first thing after start points the marker in p1 at the other slot, so a hang or a power cycle brings the previous system back. Once you are happy, run `k1os-slot keep` on the printer; `k1os-slot status` shows where it runs from and where the next boot goes. A `keep` from before belongs to the slot it was said in (`boot-keep` holds that slot's name), so every new system starts as a trial.
 
-4. On the first start after a warm restart from stock into Datel OS the main MCU stays in shutdown and Klipper reports a configuration error; one `FIRMWARE_RESTART` sorts it out. Between two Datel OS slots this does not happen.
+4. On the first start after a warm restart from stock into K1C-NG the main MCU stays in shutdown and Klipper reports a configuration error; one `FIRMWARE_RESTART` sorts it out. Between two K1C-NG slots this does not happen.
 
-Datel OS loads its own firmware into all three MCUs on the first cold start (about 10 s); on the way back stock reflashes the MCU firmware itself. Details on probe calibration and input shaping are in [KALICO.md](KALICO.md).
+K1C-NG loads its own firmware into all three MCUs on the first cold start (about 10 s); on the way back stock reflashes the MCU firmware itself. Details on probe calibration and input shaping are in [KALICO.md](KALICO.md).
 
-**Datel OS in both slots.** Once you overwrite the second slot too, stock disappears from the printer and A/B serves Datel OS alone. Back up the stock partitions p1–p5 and p7 first (`ssh root@<ip> dd if=/dev/mmcblk0pN bs=1M > mmcblk0pN.bin`, about 330 MB, compare the MD5 with `md5sum /dev/mmcblk0pN` on the printer); the way back to stock is writing those files back from a running Datel OS. Datel OS drives the display itself since 1.0.0, for the panel of `lcm_id=3` only (see the README's limitations).
+**K1C-NG in both slots.** Once you overwrite the second slot too, stock disappears from the printer and A/B serves K1C-NG alone. Back up the stock partitions p1–p5 and p7 first (`ssh root@<ip> dd if=/dev/mmcblk0pN bs=1M > mmcblk0pN.bin`, about 330 MB, compare the MD5 with `md5sum /dev/mmcblk0pN` on the printer); the way back to stock is writing those files back from a running K1C-NG. K1C-NG drives the display itself since 1.0.0, for the panel of `lcm_id=3` only (see the README's limitations).
 
 **The `.ota.img` package** is the format installed by the stock Creality updater and by the future own updater (phase 5). The updater expects a file named like the directory inside it, so rename it to `CR4CU220812S11_ota_img_V9.X.Y.Z.img` before use (the exact name is in the release notes). The stock updater's script installed such a package on the reference printer on 23 November 2026 ([INSTALL.md](INSTALL.md#the-otaimg-package)); the touchscreen's way of starting it has not been tried, and `tools/flash-slot2.sh` remains the path the releases are tested by.

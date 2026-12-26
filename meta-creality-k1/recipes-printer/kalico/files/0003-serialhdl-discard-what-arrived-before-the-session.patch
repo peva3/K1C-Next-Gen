@@ -1,4 +1,4 @@
-From: Datel OS
+From: K1C-NG
 Subject: serialhdl: discard what the port received before the session starts
 
 connect_uart() runs stk500v2_leave() on every port it opens: the rate goes

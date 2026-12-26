@@ -1,4 +1,4 @@
-// Tries webrtc-player.js, the methods Datel OS gives Mainsail's WebRTC camera
+// Tries webrtc-player.js, the methods K1C-NG gives Mainsail's WebRTC camera
 // player, in Node: fetch, RTCPeerConnection and the timers are stand-ins, and
 // each check looks at what the player does when it is terminated, destroyed
 // or restarted with work in flight. Not part of the build (the build host has
@@ -11,7 +11,7 @@
 // "original" runs the release's own methods, which fail six of the checks:
 // those are what webrtc-player.js is for.
 //
-// MIT License, part of Datel OS.
+// MIT License, part of K1C-NG.
 import fs from 'node:fs'
 
 const mode = process.argv[2]

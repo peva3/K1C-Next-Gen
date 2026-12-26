@@ -26,15 +26,15 @@ those three assets, and checks each downloaded image against `SHA256SUMS`
 before writing the inactive slot. Keep those names exactly.
 
 A release never contains the bootloader, the RTOS or anything for the stock
-overlay partition `mmcblk0p9`. The rootfs is built from the public Datel OS
+overlay partition `mmcblk0p9`. The rootfs is built from the public K1C-NG
 v1.6.3 release rootfs (whose `zklippy`/`datel-ui` components are GPL-3.0; the
-upstream sources are published in the Datel OS v1.6.3 release) plus the K1C-NG
+upstream sources are published in the K1C-NG v1.6.3 release) plus the K1C-NG
 Linux 7.3.10 modules/kernel, K1C-NG branding and the feature overlay. The
 K1C-NG fork's own code is MIT; see [LICENSES.md](LICENSES.md).
 
 ## Building the images locally
 
-Prerequisites (private working copies, never committed): the public Datel OS
+Prerequisites (private working copies, never committed): the public K1C-NG
 v1.6.3 release rootfs, the Linux 7.3.10 modules archive from the kernel build,
 and the 7.3.10 `xImage`. `tools/rebrand-rootfs.py` reads
 `DISTRO_VERSION`/`DISTRO_CODENAME` from

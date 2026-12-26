@@ -1305,7 +1305,7 @@ class K1osSafety:
             return False
         if not self.klippy_ready or self.klippy_shutdown:
             return False
-        text = message if message.startswith("Datel OS:") else f"Datel OS: {message}"
+        text = message if message.startswith("K1C-NG:") else f"K1C-NG: {message}"
         text = _gcode_str(text)
         if len(text) > 380:
             text = text[:377].rstrip() + "..."

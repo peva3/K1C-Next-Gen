@@ -123,7 +123,7 @@ def selftest():
     assert new == OTA_SLOT1.ljust(OTA_LEN, b"\0")
     back, _ = swap_ota_content(new)
     assert back == OTA_SLOT2.ljust(OTA_LEN, b"\0")
-    # A slot 1 marker made by Datel OS ("ota:kernel\n\n") also swaps to slot 2.
+    # A slot 1 marker made by K1C-NG ("ota:kernel\n\n") also swaps to slot 2.
     new2, _ = swap_ota_content(OTA_SLOT1.ljust(OTA_LEN, b"\0"))
     assert new2 == OTA_SLOT2.ljust(OTA_LEN, b"\0")
     unknown, _ = swap_ota_content(b"garbage".ljust(OTA_LEN, b"\0"))

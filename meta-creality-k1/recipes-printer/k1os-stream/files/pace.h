@@ -21,7 +21,7 @@
  * Nothing here reads a clock or waits. The caller passes the time, so the
  * rules can be tried on made-up cameras: pace_test.c.
  *
- * MIT License, part of Datel OS. */
+ * MIT License, part of K1C-NG. */
 #ifndef K1OS_PACE_H
 #define K1OS_PACE_H
 

@@ -1,7 +1,7 @@
 # K1C-NG v1.7.0
 
 First public K1C-NG release for the **Creality K1C** (2023 generation,
-CR4CU220812S12). It is a fork of Datel OS 1.6.3 with Linux 7.3.10, K1C-NG
+CR4CU220812S12). It is a fork of K1C-NG 1.6.3 with Linux 7.3.10, K1C-NG
 branding, and the new feature set built on 2026-12-26.
 
 ## Download
@@ -20,7 +20,7 @@ load/entry `0x80f00000`).
 
 ## What is in this release
 
-- **OS:** K1C-NG (rebranded Datel OS 1.6.3), Linux 7.3.10, CDC-NCM USB
+- **OS:** K1C-NG (rebranded K1C-NG 1.6.3), Linux 7.3.10, CDC-NCM USB
   Ethernet support (K1C RTL8156 adapter), zklippy (Kalico host), open MCU
   firmware, touchscreen `k1cng-ui`, Mainsail/Moonraker/nginx, camera/WebRTC,
   timelapse, Twitch stream, metrics and A/B trial/keep updates.
@@ -104,12 +104,12 @@ swap, see `tools/usbboot/README.md` in the zip/repository.
 - OrcaSlicer and PrusaSlicer profiles were statically validated but not yet
   sliced in their GUIs/printed; Cura baseline is field-tested.
 - Full from-source Yocto image build still needs the private `zklippy` and
-  `datel-ui` repositories. K1C-NG rootfs is built from the public Datel OS
+  `datel-ui` repositories. K1C-NG rootfs is built from the public K1C-NG
   v1.6.3 release rootfs plus Linux 7.3.10 modules/kernel and the K1C-NG
   feature overlay; see `docs/K1C-RELEASE.md` and `docs/K1C-UPGRADE.md`.
 - Licensing: K1C-NG code is MIT. The rootfs includes GPL components from Datel
   OS 1.6.3; `zklippy` and `datel-ui` source for the binary versions in the
-  base rootfs are published with the upstream Datel OS v1.6.3 release
+  base rootfs are published with the upstream K1C-NG v1.6.3 release
   (`datel-os-v1.6.3-zklippy-src.tar.gz`, `datel-os-v1.6.3-datel-ui-src.tar.gz`
   at `https://github.com/datel-os/datel-os/releases/tag/v1.6.3`). No
   bootloader, RTOS or `mmcblk0p9` content is included.

@@ -17,7 +17,7 @@
  * Columns of samples.txt are named in its first line. Times are milliseconds
  * within the second sampled unless the name says otherwise.
  *
- * MIT License, part of Datel OS. */
+ * MIT License, part of K1C-NG. */
 #define _GNU_SOURCE
 #include <arpa/inet.h>
 #include <dirent.h>

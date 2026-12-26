@@ -1,4 +1,4 @@
-From: Datel OS
+From: K1C-NG
 Subject: load_cell: measure only while the samples are used
 
 LoadCell subscribed to its sensor when Klipper became ready and never let

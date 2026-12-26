@@ -1,4 +1,4 @@
-/* k1os-stream: graph panel. MIT License, part of Datel OS.
+/* k1os-stream: graph panel. MIT License, part of K1C-NG.
  *
  * A 320x128 panel: a legend row with the current nozzle (red) and bed
  * (blue) temperature and the top of the scale, the last 20 minutes of both

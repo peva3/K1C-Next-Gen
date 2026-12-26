@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put the Datel OS logo into the boot splash of the K1's RTOS image.
+"""Put the K1C-NG logo into the boot splash of the K1's RTOS image.
 
 The third core of the X2000 runs a closed FreeRTOS image (eMMC p3 for
 slot 1, p4 for slot 2) whose only visible job is the logo on the panel

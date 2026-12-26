@@ -1,5 +1,5 @@
 # k1os_stream: Mainsail controls and an automatic stream title for the Twitch
-# live stream of Datel OS (k1os-twitch.service).
+# live stream of K1C-NG (k1os-twitch.service).
 #
 # Remote methods (Klipper: action_call_remote_method), HTTP endpoint
 # /server/k1os/stream (GET status, POST settings) and a Klipper prompt dialog.
@@ -8,7 +8,7 @@
 # tokens (Device Code Grant, scope channel:manage:broadcast) live in
 # /usr/data/k1os/twitch-auth.json, mode 0600.
 #
-# MIT License, part of Datel OS.
+# MIT License, part of K1C-NG.
 from __future__ import annotations
 import asyncio
 import json

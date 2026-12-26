@@ -27,7 +27,7 @@ hardware probe findings and recovery notes are in [K1C-PORT.md](K1C-PORT.md).
 
 ## Local rootfs build (no Yocto / private repo needed)
 
-The start point was the public Datel OS v1.6.3 release rootfs (SHA-256
+The start point was the public K1C-NG v1.6.3 release rootfs (SHA-256
 `ab3381734c35398fc33ded854df75d9e8a255c1af97a8764537e04b4061d5eee`), which
 already contains the userspace and datel-ui binary, plus the Linux 7.3.10
 kernel/modules built from the fork's pinned `datel-os/k1-linux` commit
@@ -110,7 +110,7 @@ verified p1..p8 backups stay off-printer in the private workdir.
 `DISTRO_VERSION` was bumped to `1.7.0`; `tools/rebrand-rootfs.py` now stamps
 `/usr/lib/os-release`, `/etc/issue`, `/etc/issue.net` and `BUILD_ID` from
 `meta-creality-k1/conf/distro/k1os.conf`. The rootfs was rebuilt from the
-Datel OS v1.6.3 release rootfs + Linux 7.3.10 modules/kernel + K1C-NG rebrand
+K1C-NG v1.6.3 release rootfs + Linux 7.3.10 modules/kernel + K1C-NG rebrand
 + feature overlay, producing `k1c-ng-v1.7.0-rootfs.squashfs` (52,228,096 B,
 SHA-256 `5ffa6d3053cabe2046b6ea75ddab0d50046e033f8b506e055bba64a49d5f826b`,
 `PRETTY_NAME="K1C-NG 1.7.0 (helix)"`, `BUILD_ID=20261226`). The release
@@ -173,13 +173,13 @@ using `tools/flash-slot2.sh` with `SLOT=1` (not overwriting the running slot):
   favicons); MOTD, prompt, issue and os-release show K1C-NG.
 - Touch screen files renamed to `/usr/bin/k1cng-ui`,
   `/usr/libexec/k1cng-ui/k1cng-ui-vt`, `k1cng-ui.service`; visible binary
-  strings patched in place from Datel OS to K1C-NG. `k1os-camera` overlay and
+  strings patched in place from K1C-NG to K1C-NG. `k1os-camera` overlay and
   `k1os-metrics` (`k1cng_*`, `k1cng_os_info`) updated.
 - Mainsail theme is migrated on first boot when it still has the old shipped
-  Datel OS logo; Moonraker's Mainsail `printername` is migrated from `Datel`
+  K1C-NG logo; Moonraker's Mainsail `printername` is migrated from `Datel`
   to `K1C-NG` by `k1os-seed-webcam` (`name-seeded-k1c-ng`).
 - Internal `k1os` paths/services, `/usr/data/k1os`, upstream license/source
-  URLs, and migration-only match strings for old `Datel`/`Datel OS` defaults
+  URLs, and migration-only match strings for old `Datel`/`K1C-NG` defaults
   are intentionally retained. Upstream docs/site and `tools/release.sh` still
   describe upstream release naming; update them before publishing a K1C-NG
   release.

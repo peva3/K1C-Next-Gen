@@ -19,9 +19,9 @@ Stock firmware 1.3.3.46 loads Ingenic's SDK audio modules (`soc_aic.ko`, `soc_au
 
 On stock firmware, `aplay <file>` only works because `soc_icodec.ko` asserts `speaker_gpio1` (`PC20`) for the duration of the playback stream and deasserts it on close.
 
-## Datel OS Driver
+## K1C-NG Driver
 
-Datel OS drives `PC20` directly with upstream Linux's `gpio-leds` driver (`CONFIG_LEDS_GPIO=y`) inside the `leds` device tree node in `creality-k1.dts`:
+K1C-NG drives `PC20` directly with upstream Linux's `gpio-leds` driver (`CONFIG_LEDS_GPIO=y`) inside the `leds` device tree node in `creality-k1.dts`:
 
 ```dts
 buzzer {

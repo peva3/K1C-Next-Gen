@@ -1,4 +1,4 @@
-/* k1os-stream: the printer's own load. MIT License, part of Datel OS. */
+/* k1os-stream: the printer's own load. MIT License, part of K1C-NG. */
 #include <stdio.h>
 #include <string.h>
 

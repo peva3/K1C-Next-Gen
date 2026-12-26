@@ -770,7 +770,7 @@ async def test_component_normal() -> None:
         # Remote status prints one RESPOND with the summary.
         await comp.remote_status()
         check_true("component: remote status RESPOND",
-                   kl.gcodes[-1].startswith('RESPOND TYPE=echo MSG="Datel OS: SAFETY: OK') and
+                   kl.gcodes[-1].startswith('RESPOND TYPE=echo MSG="K1C-NG: SAFETY: OK') and
                    kl.gcodes[-1].count('"') == 2, kl.gcodes[-1])
         check("component: status still ok after describe", comp.status()["state"], "ok")
         # FAN_STATUS / FAN_HEALTH

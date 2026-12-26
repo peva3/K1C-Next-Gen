@@ -68,7 +68,7 @@ run status;  is "status says whose keep it is" "$(grep '^keep:' "$T/out")" "keep
 boot 8
 run trial; run confirm; is "the kept system still confirms itself" "$(marker)" ota:kernel2
 
-# a boot-keep without a name (Datel OS up to 0.8.1) keeps nothing here
+# a boot-keep without a name (K1C-NG up to 0.8.1) keeps nothing here
 fresh; : > "$T/boot-keep"; boot 7; set_marker ota:kernel
 run trial; run confirm; is "boot-keep without a name: a trial" "$(marker)" ota:kernel2
 run status; is "status of a nameless boot-keep" "$(grep '^keep:' "$T/out")" "keep:    no (trial; boot-keep names no slot)"

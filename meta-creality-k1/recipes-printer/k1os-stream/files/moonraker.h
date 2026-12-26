@@ -1,4 +1,4 @@
-/* k1os-stream: printer state from Moonraker. MIT License, part of Datel OS. */
+/* k1os-stream: printer state from Moonraker. MIT License, part of K1C-NG. */
 #ifndef MOONRAKER_H
 #define MOONRAKER_H
 

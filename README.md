@@ -1,21 +1,22 @@
-<img src="docs/logo.svg" width="96" align="right" alt="Datel OS">
+<img src="docs/logo.svg" width="96" align="right" alt="K1C-NG">
 
-# Datel OS
+# K1C-NG
 
-> **K1C Next Gen / K1C-NG fork:** experimental fork of Datel OS for the
-> Creality K1C (2023 generation, CR4CU220812S12). **K1C-NG 1.7.1 is released**
-> with Linux 7.3.10, K1C-NG branding, power-loss recovery, opt-in chamber
-> profiles, diagnostics, safety supervision, and Cura/OrcaSlicer/PrusaSlicer
-> profiles (see [docs/FEATURES.md](docs/FEATURES.md) and
+> **K1C Next Gen / K1C-NG fork:** experimental fork of the upstream
+> open-source firmware for the Creality K1/K1C (K1C board
+> CR4CU220812S12). **K1C-NG 1.7.1 is released** with Linux 7.3.10, K1C-NG
+> branding, power-loss recovery, opt-in chamber profiles, diagnostics, safety
+> supervision, and Cura/OrcaSlicer/PrusaSlicer profiles (see
+> [docs/FEATURES.md](docs/FEATURES.md) and
 > [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md)). Our K1C runs K1C-NG OS with
-> Linux 7.3.10 from kept slot 1; the previous K1C-NG feature image in slot 2
-> is the A/B fallback. See [TODO.md](TODO.md) and [docs/K1C-PORT.md](docs/K1C-PORT.md)
+> Linux 7.3.10 from kept slot 2; slot 1 holds the previous K1C-NG image as the
+> A/B fallback. See [TODO.md](TODO.md) and [docs/K1C-PORT.md](docs/K1C-PORT.md)
 > for probe findings, upgrade evidence, recovery plan and remaining checks).
 
-**Open firmware for the Creality K1/K1C.** K1C-NG is a fork of Datel OS: a
-current Linux kernel, Klipper with open firmware on every microcontroller, the
-touch screen, Mainsail, and a camera that streams from the printer's own video
-encoder.
+**Open firmware for the Creality K1/K1C.** K1C-NG is based on the upstream
+open firmware project: a current Linux kernel, Klipper with open firmware on
+every microcontroller, the touch screen, Mainsail, and a camera that streams
+from the printer's own video encoder.
 
 Upstream website: **[datel-os.github.io/datel-os](https://datel-os.github.io/datel-os/)** | K1C-NG downloads: **[Releases](https://github.com/peva3/K1C-Next-Gen/releases)** | Source: **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**
 
@@ -72,7 +73,7 @@ datel-ui on the K1's 800×480 panel:
 ## Before you install
 
 - A Creality K1 with mainboard CR4CU220812S11 or S12 on stock firmware 1.3.x, and root access over SSH (Creality's rooting guide gives the password).
-- Datel OS is tested on one printer. Read [the limitations](docs/LIMITATIONS.md) first; the most visible one: the screen works only with the panel the reference printer has (`lcm_id=3`); on another panel it stays dark after the boot logo, and Mainsail works as usual.
+- K1C-NG is tested on one printer. Read [the limitations](docs/LIMITATIONS.md) first; the most visible one: the screen works only with the panel the reference printer has (`lcm_id=3`); on another panel it stays dark after the boot logo, and Mainsail works as usual.
 - Back up the stock eMMC, see [docs/INSTALL.md](docs/INSTALL.md#back-up-the-emmc).
 
 ## Install
@@ -127,7 +128,7 @@ http://<printer-ip>/server/k1os/update/check` then `/server/k1os/update/install`
 (or `k1os-update install <xImage> <rootfs.squashfs>`). The update writes the
 inactive slot and starts as a trial; keep it after checking. See
 [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) for the full release/build process
-and [docs/INSTALL.md](docs/INSTALL.md) for the upstream Datel OS install
+and [docs/INSTALL.md](docs/INSTALL.md) for the upstream K1C-NG install
 details.
 
 ## More

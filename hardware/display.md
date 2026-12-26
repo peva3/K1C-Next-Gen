@@ -102,7 +102,7 @@ module drives it). SDK source: NebulaOS-KE/NebulaOS-kernel at 1dbe8469,
 `kernel/kernel-6.6/module_drivers/drivers/video/fbdev/ingenic/fb_stage/`.
 Clock: `X2000_CLK_LCD` in our CGU driver.
 
-## On the printer under Datel OS 0.10.0
+## On the printer under K1C-NG 0.10.0
 
 The RTOS on the third core puts up the boot logo and leaves the panel set up
 (stock loads its drivers with `lcd_is_inited=1`). On 28 Nov 2026, a day

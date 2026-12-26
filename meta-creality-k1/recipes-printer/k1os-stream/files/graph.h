@@ -1,5 +1,5 @@
 /* k1os-stream: graph panel (temperature history, progress bar) drawn into an
- * NV12 frame. MIT License, part of Datel OS. */
+ * NV12 frame. MIT License, part of K1C-NG. */
 #ifndef K1OS_GRAPH_H
 #define K1OS_GRAPH_H
 

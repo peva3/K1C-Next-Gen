@@ -5,7 +5,7 @@
  *
  *   cc -std=gnu11 -Wall -Wextra -O1 graph_test.c overlay.c -o graph_test && ./graph_test
  *
- * MIT License, part of Datel OS. */
+ * MIT License, part of K1C-NG. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

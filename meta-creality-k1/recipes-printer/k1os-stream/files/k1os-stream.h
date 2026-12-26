@@ -2,7 +2,7 @@
  * H.264 pictures (JPEG decode, status overlay and H.264 encode on the Helix
  * codec), which hands each picture to a function of its caller.
  *
- * MIT License, part of Datel OS. */
+ * MIT License, part of K1C-NG. */
 #ifndef K1OS_STREAM_H
 #define K1OS_STREAM_H
 

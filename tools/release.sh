@@ -1,5 +1,5 @@
 #!/bin/bash
-# One Datel OS release: build the image, collect the files the release ships,
+# One K1C-NG release: build the image, collect the files the release ships,
 # check them and write the release notes. .github/workflows/release.yml runs
 # the same steps on a tag; locally it is the manual fallback.
 #
@@ -208,7 +208,7 @@ notes() {
     local sha prev range
     sha=$(git -C "$HERE" rev-parse --short "$TAG^{commit}" 2>/dev/null || git -C "$HERE" rev-parse --short HEAD)
     prev=$(git -C "$HERE" describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
-    echo "Datel OS images for the Creality K1 (board $BOARD, Ingenic X2000), built from commit $sha."
+    echo "K1C-NG images for the Creality K1 (board $BOARD, Ingenic X2000), built from commit $sha."
     echo
     echo "| File | Contents |"
     echo "|---|---|"
@@ -219,7 +219,7 @@ notes() {
     echo "| \`$UI_SRC_NAME\` | the source of datel-ui $(ui_rev | cut -c1-12), the touch screen, as the system runs it (GPL-3.0; LVGL 9.3 is fetched from its release tarball) |"
     echo "| \`SHA256SUMS\` | checksums of all files |"
     echo
-    echo "Installation is described in [docs/INSTALL.md]($REPO_URL/blob/$TAG/docs/INSTALL.md). The package holds only the kernel and the system and is written into the inactive slot; the bootloader, the RTOS and partition \`mmcblk0p9\` are not touched. Datel OS boots in trial mode: until you run \`k1os-slot keep\`, a power cycle brings the previous system back."
+    echo "Installation is described in [docs/INSTALL.md]($REPO_URL/blob/$TAG/docs/INSTALL.md). The package holds only the kernel and the system and is written into the inactive slot; the bootloader, the RTOS and partition \`mmcblk0p9\` are not touched. K1C-NG boots in trial mode: until you run \`k1os-slot keep\`, a power cycle brings the previous system back."
     echo
     if [ -n "$prev" ]; then
         echo "## Changes since $prev"

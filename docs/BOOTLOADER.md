@@ -1,13 +1,13 @@
 # An open bootloader for the K1
 
-State on 23 November 2026: **it runs on the reference printer, from the eMMC.** The build of 17 November (`U-Boot 2013.07-k1-gd86790d2e`) was written to sectors 34 to 342 from the running Datel OS, without the test from RAM, because nobody was at the printer and its owner took the risk. Two restarts went through it: the SPL, U-Boot and `k1slot` started Datel OS from slot 2 in about 31 s each, as the stock SPL does.
+State on 23 November 2026: **it runs on the reference printer, from the eMMC.** The build of 17 November (`U-Boot 2013.07-k1-gd86790d2e`) was written to sectors 34 to 342 from the running K1C-NG, without the test from RAM, because nobody was at the printer and its owner took the risk. Two restarts went through it: the SPL, U-Boot and `k1slot` started K1C-NG from slot 2 in about 31 s each, as the stock SPL does.
 
 What those two starts showed:
-* the DDR init, the SPL reading U-Boot from the eMMC, U-Boot reading the marker and the kernel, `bootm` of Datel OS's 6.18 kernel with the command line `k1_boot` builds (both CPUs, the same memory, `lcm_id=3`);
+* the DDR init, the SPL reading U-Boot from the eMMC, U-Boot reading the marker and the kernel, `bootm` of K1C-NG's 6.18 kernel with the command line `k1_boot` builds (both CPUs, the same memory, `lcm_id=3`);
 * the first start saved the environment (`k1_env_saved=1`, `k1_trial=0`), the second read it back;
 * Klipper ready, and the checks of `tools/release-test-checks.py` passed on the system so started.
 
-**A start after a power-on**, the same evening: the printer was switched off and on, the kernel logged `reset status RSR=0x00000001 power-on`, and the bootloader started Datel OS from slot 1 as it had after the restarts. The three MCU bootloaders answered, as they do only after a power-on, and Klipper came up ready. So the DDR init works from cold on this board.
+**A start after a power-on**, the same evening: the printer was switched off and on, the kernel logged `reset status RSR=0x00000001 power-on`, and the bootloader started K1C-NG from slot 1 as it had after the restarts. The three MCU bootloaders answered, as they do only after a power-on, and Klipper came up ready. So the DDR init works from cold on this board.
 
 What is not shown:
 * the stock system (slot 1) started by this bootloader;
@@ -18,7 +18,7 @@ What is not shown:
 * The next start, with the services back: the journal says `k1os-slot: boot counter cleared`, the environment reads `k1_trial=0`, `k1_bootcount=0`. A system that comes up ends the count.
 * The fall back: the first block of slot 1's root filesystem zeroed, the counter armed, one restart asked. The kernel could not mount its root, panicked and restarted itself after its 10 s, three times; at the fourth start U-Boot wrote `ota:kernel2` into the marker and started slot 2. The printer answered from slot 2 79 s after the restart was asked, with `k1_fallback_from=1` and `k1_trial=0` in the environment. The block was then put back and slot 1 kept again.
 
-An older Datel OS (before this branch) can still not arm the counter: it has no `fw_setenv`, and `tools/flash-slot2.sh --switch` run against it arms nothing.
+An older K1C-NG (before this branch) can still not arm the counter: it has no `fw_setenv`, and `tools/flash-slot2.sh --switch` run against it arms nothing.
 
 **The watchdog**, the same evening. A kernel that hangs without a panic used to be counted only when somebody switched the printer off and on. U-Boot can now start the SoC's watchdog for a counted start, and such a kernel is reset and counted by itself:
 * `k1slot wdt 20; sleep 120` in U-Boot alone: the printer was reset about 21 s later. The watchdog's clock is the 24 MHz crystal divided by 512 and by 1024, 45 counts a second.
@@ -50,7 +50,7 @@ What it is for: the stock SPL has no boot counter, so a kernel that hangs before
 
 What was not found: mainline U-Boot knows neither the X2000 nor XBurst2 (only the T series, through OpenIPC); NebulaOS does not change the bootloader; the boards `k1mbv01/02/04` in Ingenic's tree are another company's board with an M200 chip, not the Creality K1.
 
-Datel OS's kernel came from the same repository up to 0.5.1. It is [zales/k1-linux](https://github.com/zales/k1-linux) now, which has no bootloader, so this recipe is the only thing that still fetches the SDK tree.
+K1C-NG's kernel came from the same repository up to 0.5.1. It is [zales/k1-linux](https://github.com/zales/k1-linux) now, which has no bootloader, so this recipe is the only thing that still fetches the SDK tree.
 
 **The stock bootloader of the K1 is the same tree.** The prompt `x2000_base#`, the line `Board: halley5 (Ingenic XBurst2 X2000-V12 SoC)`, built on `Apr 26 2023` with Ingenic's gcc 7.2.0. The `INGE` parameter header in sector 0 and in the SPL is byte for byte the output of `tools/ingenic-tools/spl_params_fixer_x2000_v12.c` (PLL 624 MHz, CPCCR 0x95073310). Creality added only two things to the SPL: reading the `sn_mac` partition and the `lcm_id` parameter (below).
 
@@ -81,7 +81,7 @@ setenv bootargs console=${k1_console} mem=${k1_mem} lcm_id=${k1_lcm} init=/linux
 bootm ${loadaddr}
 ```
 
-The kernel command line is the one the stock SPL passes (`console=ttyS2,115200n8 mem=256M@0x0 lcm_id=3 init=/linuxrc root=/dev/mmcblk0p7|8 rootwait rootfstype=squashfs ro`), so the stock kernel 4.4 and Datel OS's kernel start from it alike. Datel OS's `xImage` has the same header as stock's: an uncompressed image with load and entry address 0x80F00000 (read from the header of the 6.18.63 image of 17 November 2026). `k1_lcm_id=auto` takes the RTOS's value and, when that is 0, `k1_lcm_default` (3, this printer's panel); a fixed number in `k1_lcm_id` goes first. The result is in the run-time variable `k1_lcm`.
+The kernel command line is the one the stock SPL passes (`console=ttyS2,115200n8 mem=256M@0x0 lcm_id=3 init=/linuxrc root=/dev/mmcblk0p7|8 rootwait rootfstype=squashfs ro`), so the stock kernel 4.4 and K1C-NG's kernel start from it alike. K1C-NG's `xImage` has the same header as stock's: an uncompressed image with load and entry address 0x80F00000 (read from the header of the 6.18.63 image of 17 November 2026). `k1_lcm_id=auto` takes the RTOS's value and, when that is 0, `k1_lcm_default` (3, this printer's panel); a fixed number in `k1_lcm_id` goes first. The result is in the run-time variable `k1_lcm`.
 
 What it adds to stock:
 
@@ -91,16 +91,16 @@ What it adds to stock:
 - **A time limit for the RTOS.** Stock waits for the RTOS's signal for ever; our SPL goes on without it after 10 s.
 - **A slot that is being written is never started.** `tools/flash-slot2.sh` zeroes the first 4 KiB of a slot's kernel while it writes; `k1slot load` finds no image header there and loads the other slot.
 
-## The counter and Datel OS's trial boot
+## The counter and K1C-NG's trial boot
 
-Datel OS already boots as a trial without this bootloader ([INSTALL.md](INSTALL.md#trial-boot-and-keeping-a-slot)): its first service points the marker back at the other slot, and `k1os-slot keep` makes the new slot stay. That protects from the first service on. The counter covers what is before it, a kernel that never gets that far. The two do not depend on each other.
+K1C-NG already boots as a trial without this bootloader ([INSTALL.md](INSTALL.md#trial-boot-and-keeping-a-slot)): its first service points the marker back at the other slot, and `k1os-slot keep` makes the new slot stay. That protects from the first service on. The counter covers what is before it, a kernel that never gets that far. The two do not depend on each other.
 
 | Who | What it does with the counter |
 |---|---|
 | `tools/flash-slot2.sh --switch` | after pointing the marker at the new slot it runs `k1os-slot arm` on the printer: `k1_bootcount=0`, `k1_trial=1`. With `WATCHDOG=<seconds>` also `k1_wdt`, the watchdog's time for every counted start |
 | `k1os-slot arm [seconds]` | the same by hand, for the slot the marker names; without the seconds the watchdog is off (`k1_wdt=0`) |
 | U-Boot, every start with `k1_trial=1` | counts; at the fourth start of a slot that never confirmed it writes the other slot into the marker |
-| `k1os-slot confirm` (every Datel OS boot, once `/usr/data` is up) and `k1os-slot keep` | `k1_trial=0`, `k1_bootcount=0`. It writes only when one of them is set |
+| `k1os-slot confirm` (every K1C-NG boot, once `/usr/data` is up) and `k1os-slot keep` | `k1_trial=0`, `k1_bootcount=0`. It writes only when one of them is set |
 | `k1slot marker 1\|2` on the console | sets the marker and arms the counter |
 
 With the stock bootloader the environment area is zero, `fw_printenv` reports a bad CRC, and `k1os-slot` does all of the above by the marker alone; `k1os-slot status` says `u-boot:  stock (no environment)`. The script's test (`k1os-slot-test.sh`, run by the recipe on the build host) covers both cases with stand-ins for `fw_printenv` and `fw_setenv`.
@@ -135,7 +135,7 @@ The image from bitbake against the backup of the stock bootloader, build of 17 N
 - The DDR table (`supported_ddr_reg_values`; three chips, W97BV6MK, W63AH6NKB-BI, NK6CL256M16DKX-H1) has the same timing, mapping and sizes; stock's version of the structure is 28 bytes shorter (without the fields `phy_drvodt` and `phy_deskew`, which a newer SDK added with a "do not use" flag). Three values differed. `MR11` of LPDDR3: stock 0x02 (DQ ODT RZQ/2), the SDK 0 (off); the recipe sets stock's value, the one the board was tuned with. `DDRC_CTRL` bit 15 (`ACTPD`): stock leaves banks open in power-down, the SDK closes them first; the SDK's is kept. `DDRC_REFCNT` bit 1 for LPDDR3 (the refresh counter's divider): stock 1, the SDK 0 with the same constant 0xb6; a lower divider refreshes at least as often as stock, so the SDK's is kept. (Compared on 7 November 2026; the board files have not changed since.)
 - The SPL fits its 24 KiB and U-Boot its 384 KiB (the environment starts at 384 KiB); the recipe checks both and stops the build when one is exceeded.
 
-Not checked: everything at run time. That is the DDR init on this S12 board, reading the eMMC in the SPL and in U-Boot (the SDK's SDHCI driver runs with 1 or 4 bits by what the controller offers), the RTOS start and the value of `lcm_id`, `bootm` of Datel OS's kernel, saving the environment, and `fw_setenv` from Linux.
+Not checked: everything at run time. That is the DDR init on this S12 board, reading the eMMC in the SPL and in U-Boot (the SDK's SDHCI driver runs with 1 or 4 bits by what the controller offers), the RTOS start and the value of `lcm_id`, `bootm` of K1C-NG's kernel, saving the environment, and `fw_setenv` from Linux.
 
 ## The test from RAM over USB (writes nothing)
 
@@ -162,7 +162,7 @@ k1slot status          # the marker, the counter, lcm_id (without the RTOS: "not
 mmc info               # eMMC 7.3 GiB, bus width, speed
 k1slot select          # careful: saves the environment to the eMMC (k1_env_saved), the first write, see below
 k1slot load            # the slot's xImage to 0x81000000, its length, CRC
-bootm ${loadaddr}      # Datel OS has to come up as it does from the stock SPL
+bootm ${loadaddr}      # K1C-NG has to come up as it does from the stock SPL
 ```
 
 `k1slot select` and `saveenv` write 32 KiB at 0x6A400, in the empty part of the bootloader area. That is the first and only write the test makes, and zeros undo it (`dd if=/dev/zero of=/dev/mmcblk0 bs=512 seek=850 count=64`). To avoid even that, run only `k1slot status`, `k1slot load` and `bootm`; the kernel then gets no `bootargs`, so set them by hand first as `k1_boot` does.
@@ -173,7 +173,7 @@ If our stage 1 does not initialise the DDR on the S12: `sudo ./usbboot --uboot` 
 
 ## Writing it to the eMMC: what it would take (not decided)
 
-Only after the test from RAM went through, with `bootm` of Datel OS. It is written from the running Linux over SSH, with the console on J1 open in case it fails, and not while a print runs.
+Only after the test from RAM went through, with `bootm` of K1C-NG. It is written from the running Linux over SSH, with the console on J1 open in case it fails, and not while a print runs.
 
 1. The backup of the area 0–0xA3FFF is in `~/Documents/K1-zaloha-2026-11-05` (`mmcblk0-sectors-0-1488895.bin`; sectors 0–2047 are the whole first MiB).
 2. Write the SPL and U-Boot: `u-boot-k1-with-spl.bin` from sector 34 (`dd of=/dev/mmcblk0 bs=512 seek=34 conv=fsync`). The file is 158 072 bytes, 309 sectors, and ends at sector 342, far before the environment (850) and `ota` (2048).

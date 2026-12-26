@@ -3,7 +3,7 @@
  * is Zig (helix_codec.zig and what it imports, built into one object with
  * helix_c.zig) and runs the codec through /dev/helix.
  *
- * MIT License, part of Datel OS. */
+ * MIT License, part of K1C-NG. */
 #ifndef HELIX_CODEC_H
 #define HELIX_CODEC_H
 

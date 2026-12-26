@@ -6,7 +6,7 @@
 #   tools/release-test.sh           write, trial boot, checks, return
 #   tools/release-test.sh find      only look for the printer and say what it runs
 #
-# What it does, on a printer that runs a kept Datel OS:
+# What it does, on a printer that runs a kept K1C-NG:
 #   1. waits until the printer is there, idle and cool (a print in progress is
 #      waited for, never disturbed)
 #   2. writes the release's kernel and root filesystem into the slot that is
@@ -39,7 +39,7 @@
 # LOG_DIR        where the report goes (default release-test/)
 #
 # Exit: 0 passed; 1 a check failed (the printer is back on its own system);
-# 2 the test could not start (no printer, never idle, not a kept Datel OS);
+# 2 the test could not start (no printer, never idle, not a kept K1C-NG);
 # 3 the write failed (the other slot is marked empty, the printer never left
 # its system); 4 the printer did not come back to its own system.
 set -uo pipefail
@@ -79,7 +79,7 @@ scan() {
     return 0
 }
 
-# Sets PRINTER to a host that lets our key in and has Datel OS's slot tool
+# Sets PRINTER to a host that lets our key in and has K1C-NG's slot tool
 find_printer() {
     local ip
     if [ -n "$GIVEN_PRINTER" ]; then
@@ -121,8 +121,8 @@ wait_idle() {
             out=$(remote "$GATE" < /dev/null 2>&1) && { say "$PRINTER: $(echo "$out" | tail -n 1)"; return 0; }
             why="$PRINTER: $(echo "$out" | tail -n 1)"
         else
-            if [ -n "$GIVEN_PRINTER" ]; then why="no Datel OS answers at $GIVEN_PRINTER"
-            else why="no printer with Datel OS answers in $NET.0/24"; fi
+            if [ -n "$GIVEN_PRINTER" ]; then why="no K1C-NG answers at $GIVEN_PRINTER"
+            else why="no printer with K1C-NG answers in $NET.0/24"; fi
         fi
         [ "$why" = "$last" ] || { say "waiting: $why"; last="$why"; }
         [ $(( $(now) - start )) -lt "$1" ] || { say "gave up after $1 s: $why"; return 1; }
@@ -167,7 +167,7 @@ wait_klipper() {
 
 # ---- what is tested
 if [ "$MODE" = find ]; then
-    find_printer || die 2 "no printer with Datel OS answers${GIVEN_PRINTER:+ at $GIVEN_PRINTER}"
+    find_printer || die 2 "no printer with K1C-NG answers${GIVEN_PRINTER:+ at $GIVEN_PRINTER}"
     say "printer: $PRINTER"
     remote '/usr/libexec/k1os/slot status; . /etc/os-release; echo "VERSION=$VERSION BUILD_ID=$BUILD_ID"' < /dev/null
     remote "$GATE" < /dev/null
@@ -196,7 +196,7 @@ mkdir -p "$LOG_DIR"
 exec > >(tee "$LOG_DIR/release-test.log") 2>&1
 say "== release test of $WHAT"
 
-# ---- 1. the printer, idle, on a kept Datel OS
+# ---- 1. the printer, idle, on a kept K1C-NG
 wait_idle "$WAIT" || exit 2
 STATE=$(remote '
     case " $(cat /proc/cmdline) " in

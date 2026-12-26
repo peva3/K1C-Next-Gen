@@ -3,7 +3,7 @@ DESCRIPTION = "kernel.org's stable Linux 7.3 with what the K1/K1C board needs, f
 datel-os/k1-linux: the X2000 as a SoC of upstream's Ingenic platform, drivers for its \
 clocks, interrupt controller, timer and second CPU, upstream's drivers with the X2000 \
 added for its other devices, the board's device tree, and the driver for the Helix \
-codec (/dev/helix). K1C Next Gen tracks the K1C port on top of Datel OS."
+codec (/dev/helix). K1C Next Gen tracks the K1C port on top of K1C-NG."
 LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://COPYING;md5=6bc538ed5bd9a7fc9398086aedcd7e46"
 
@@ -13,7 +13,7 @@ inherit kernel
 # and each of them says what it was checked with on the printer; the commit
 # here is the one of pull request 41, kernel.org's stable 7.3.10
 # ("closer-to-vanilla": the K1 support on upstream's Ingenic platform).
-# K1C Next Gen upgrades Datel OS's 6.18.66 pin to this 7.3.10 kernel; the
+# K1C Next Gen upgrades K1C-NG's 6.18.66 pin to this 7.3.10 kernel; the
 # K1C probe found the stock K1C device tree byte-identical to the K1 reference,
 # so the same K1 device tree is used (see docs/K1C-PORT.md and TODO.md).
 SRC_URI = "git://github.com/datel-os/k1-linux.git;protocol=https;branch=main \

@@ -1,6 +1,6 @@
 # K1C Next Gen TODO
 
-Fork of [Datel OS](https://github.com/datel-os/datel-os) for the Creality K1C.
+Fork of [K1C-NG](https://github.com/datel-os/datel-os) for the Creality K1C.
 Current milestone: **K1C running K1C-NG 1.7.0 (Linux 7.3.10) from kept
 slot 1; v1.7.1 hotfix release fixes first-print chamber macro naming and
 load-cell tare calibration; download images/zip published.**
@@ -111,7 +111,7 @@ Last updated: 2026-12-26
       `cdc_ether`, `cdc_ncm`, `r8153_ecm`, `ax88179_178a`, `brcmutil`,
       `brcmfmac`, `brcmfmac-bca`, `brcmfmac-wcc`, `brcmfmac-cyw`.
 - [x] Solved local testable rootfs without private `zklippy`/`datel-ui` repos:
-      Datel OS 1.6.3 release rootfs + Linux 7.3.10 modules/kernel assembled
+      K1C-NG 1.6.3 release rootfs + Linux 7.3.10 modules/kernel assembled
       locally with PySquashfsImage + `sqfstar` (`tools/assemble-rootfs.py`),
       then rebranded with `tools/rebrand-rootfs.py`. Full Yocto build still
       needs private repos for a from-source image.
@@ -136,7 +136,7 @@ Last updated: 2026-12-26
 | Kernel | `xImage-k1c-nextgen-7.3.10`, 5,349,152 B, SHA-256 `770302361e573179d504fa59b950fffb6bac8675478039b51c42bc5ed249e75b` |
 | Kernel on eMMC | p5 padded MD5 `9771eb8160eaab8ceba85117969f6929`; U-Boot `Linux-7.3.10`, load/entry `0x80f00000` |
 | Rootfs (final K1C-NG) | `k1c-ng-7.3.10-rootfs.squashfs`, 52,436,992 B, SHA-256 `16baf44cccf3d9537bbb3afd8efd66bbc5334801940f3fa2faffd889b83ba5a4`, padded MD5 `1c27f40015f56973a94607e2ffcd1a8e` |
-| Rootfs base | Datel OS v1.6.3 release rootfs SHA-256 `ab3381734c35398fc33ded854df75d9e8a255c1af97a8764537e04b4061d5eee` + 7.3.10 modules + K1C-NG rebrand |
+| Rootfs base | K1C-NG v1.6.3 release rootfs SHA-256 `ab3381734c35398fc33ded854df75d9e8a255c1af97a8764537e04b4061d5eee` + 7.3.10 modules + K1C-NG rebrand |
 | Kernel config | SHA-256 `590121ba9cfb27207a4c148c0980491420e2bf1e4418f882b39aa33dfee1c10e` |
 | Stock fallback | slot 2 p6/p8 untouched (1.3.5.22, kernel 4.4.94) |
 
@@ -181,7 +181,7 @@ was also flashed and passed 23/23 checks before the K1C-NG rebuild replaced it.
   K1C-NG; SSH banner/hostname verified.
 - Touchscreen binary/unit/script renamed to `/usr/bin/k1cng-ui`,
   `/usr/libexec/k1cng-ui/k1cng-ui-vt`, `k1cng-ui.service`; embedded
-  "Datel OS" strings patched in place to "K1C-NG" (same-length binary patch)
+  "K1C-NG" strings patched in place to "K1C-NG" (same-length binary patch)
   and lower-case `datel-ui` identifiers to `k1cng-ui`; unit active and
   connected to Moonraker (`k1cng-ui.log`), old unit inactive.
 - `k1os-camera` overlay string and `k1os-metrics` metric prefix/help updated:
@@ -202,7 +202,7 @@ was also flashed and passed 23/23 checks before the K1C-NG rebuild replaced it.
 - Internal/technical names intentionally kept for compatibility: `k1os`
   paths/services/data dir `/usr/data/k1os`, `k1os/ui` config path, upstream
   Datel source/license URLs and git repos, and migration match strings
-  (`Datel OS` / `Datel`) in `datadir-setup`/`seed-webcam` used to detect old
+  (`K1C-NG` / `Datel`) in `datadir-setup`/`seed-webcam` used to detect old
   defaults. `tools/release.sh`/site still describe upstream release flow;
   K1C-NG releases use the manual local workflow documented in
   `docs/K1C-RELEASE.md` (no GitHub Actions).
@@ -388,7 +388,7 @@ integrated centrally:
 - [ ] Follow-up: defer `k1os_update` while the initial-setup G-code sequence
       is running (it only checks print state and interrupted SHAPER_CALIBRATE
       during the K1C self-check); also tidy the minor `safety.log` missing
-      ready-line-after-reconnect and `Datel OS:` prefix leftovers in safety/fan
+      ready-line-after-reconnect and `K1C-NG:` prefix leftovers in safety/fan
       console responses.
 
 ## Phase 5 - Remaining work / follow-ups
@@ -457,7 +457,7 @@ integrated centrally:
   communication are verified, print-readiness is not.
 - Full from-source Yocto image build still needs private `zklippy` /
   `k1-datel-ui` repos; current image is a locally assembled/rebranded rootfs
-  based on the Datel OS 1.6.3 release plus Linux 7.3.10 kernel/modules.
+  based on the K1C-NG 1.6.3 release plus Linux 7.3.10 kernel/modules.
 - 7.3.10 upstream known issues (from k1-linux README): USB controller soft
   reset hangs ~1/45 boots, CPU capped at 912 MHz (FP errors above), no CPU
   hotplug/suspend, 2-4 spurious interrupts per boot. Verify whether any affect

@@ -29,7 +29,7 @@ for f in /etc/k1os/moonraker.d/*.conf; do
     fi
 done
 
-# Timelapse frames moved out of the watched output folder (Datel OS up to
+# Timelapse frames moved out of the watched output folder (K1C-NG up to
 # 1.3.0 kept them in timelapse/frames/): every frame there was a file list
 # event for Moonraker.
 M=$D/printer_data/config/moonraker.conf
@@ -45,7 +45,7 @@ if [ -d /usr/data/printer_data/gcodes ] && [ ! -L $D/printer_data/gcodes ] && [ 
     rmdir $D/printer_data/gcodes && ln -s /usr/data/printer_data/gcodes $D/printer_data/gcodes
 fi
 
-# Mainsail's theme: the K1C-NG logo and favicon. Replace the shipped Datel OS
+# Mainsail's theme: the K1C-NG logo and favicon. Replace the shipped K1C-NG
 # theme once on upgrade; a theme the user changed is left alone.
 if [ -d /usr/share/k1c-ng/theme ]; then
     if [ ! -d $D/printer_data/config/.theme ]; then

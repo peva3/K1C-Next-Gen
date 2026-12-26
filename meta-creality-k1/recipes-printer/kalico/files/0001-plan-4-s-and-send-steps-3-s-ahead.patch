@@ -1,4 +1,4 @@
-From: Datel OS
+From: K1C-NG
 Subject: toolhead, motion_queuing: plan 4 s and send steps 3 s ahead
 
 The background flush keeps steps only 0.45 to 0.70 s ahead of the MCU's

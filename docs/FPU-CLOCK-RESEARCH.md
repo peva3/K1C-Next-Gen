@@ -42,7 +42,7 @@ November entries in [NOTES.md](NOTES.md). On the reference K1:
   [KalicoCrew/kalico#1111](https://github.com/KalicoCrew/kalico/issues/1111)
   reports random mid-print `stepcompress ... Invalid sequence` shutdowns on a
   stock K1C. So stock firmware is not immune and this is not introduced by
-  Datel OS or by the 7.3 kernel.
+  K1C-NG or by the 7.3 kernel.
 - **NebulaOS (Ender-3 V3 KE / Nebula Pad, also X2000):** commits
   [`0f3d00fa`](https://github.com/NebulaOS-KE/NebulaOS-kernel/commit/0f3d00fa)
   and
@@ -164,7 +164,7 @@ What can be done? In order of practicality:
 
 ## Sources
 
-- [Datel OS DIAGNOSTICS: CPU clock and floating point](DIAGNOSTICS.md#cpu-clock-and-floating-point)
+- [K1C-NG DIAGNOSTICS: CPU clock and floating point](DIAGNOSTICS.md#cpu-clock-and-floating-point)
 - [Kalico issue #1111 (stock K1C)](https://github.com/KalicoCrew/kalico/issues/1111)
 - [NebulaOS kernel commit 0f3d00fa](https://github.com/NebulaOS-KE/NebulaOS-kernel/commit/0f3d00fa)
 - [NebulaOS kernel commit 86702d82](https://github.com/NebulaOS-KE/NebulaOS-kernel/commit/86702d82)

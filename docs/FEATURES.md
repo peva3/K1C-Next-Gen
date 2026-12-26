@@ -1,6 +1,6 @@
 # K1C-NG feature guide (2026-12-26)
 
-New capabilities added on top of Datel OS 1.6.3 and the Linux 7.3.10 upgrade.
+New capabilities added on top of K1C-NG 1.6.3 and the Linux 7.3.10 upgrade.
 Each package has a fuller README in its recipe directory and under
 `/usr/share/doc/<package>/` on the printer. All are Moonraker components plus
 Klipper macros and small stdlib-only command-line tools; none requires extra

@@ -14,7 +14,7 @@ Learned from the bootloader backup and by reading the live stock system; nothing
 
 **Wi-Fi pins (live stock, `hardware/stock-gpio-live.txt`)**
 
-| Signal | Stock | Datel OS |
+| Signal | Stock | K1C-NG |
 |---|---|---|
 | Power PA01 | output, 0 (on) | regulator active low, always on |
 | WL_REG_ON PE02 | output, 1 | `wlan-reg-on-gpios`, the driver sets 1 |
@@ -31,11 +31,11 @@ Learned from the bootloader backup and by reading the live stock system; nothing
 
 ## 7 November 2026: first starts
 
-Datel OS started from slot 2 on the first try: kernel 6.6.157-rt79, eMMC, Wi-Fi with the stock MAC, trial mode returning the marker to stock. What failed afterwards and the fixes:
+K1C-NG started from slot 2 on the first try: kernel 6.6.157-rt79, eMMC, Wi-Fi with the stock MAC, trial mode returning the marker to stock. What failed afterwards and the fixes:
 
 | What failed | Cause | Fix |
 |---|---|---|
-| SSH refused the key | poky starts sshd with `sshd_config_readonly`; sshd takes the first value of a keyword | the Datel OS block is at the top of both files (`openssh_%.bbappend`) |
+| SSH refused the key | poky starts sshd with `sshd_config_readonly`; sshd takes the first value of a keyword | the K1C-NG block is at the top of both files (`openssh_%.bbappend`) |
 | Different IP | systemd-networkd identifies itself with a generated ID, not the MAC | `[DHCPv4] ClientIdentifier=mac` |
 | nginx did not run | `listen [::]:80`, the kernel has no IPv6 | line removed |
 | Moonraker crashed on import | `streaming-form-data` imports `smart_open` | recipe `python3-smart-open` |
@@ -48,14 +48,14 @@ Datel OS started from slot 2 on the first try: kernel 6.6.157-rt79, eMMC, Wi-Fi 
 
 ## 8 November 2026: Kalico in both slots
 
-Slot 1 was overwritten with Datel OS as well; stock is gone from the reference printer and its partitions are in the backup. Slot 1 booted and Klipper was ready without `FIRMWARE_RESTART`, which was only needed after a warm restart from stock.
+Slot 1 was overwritten with K1C-NG as well; stock is gone from the reference printer and its partitions are in the backup. Slot 1 booted and Klipper was ready without `FIRMWARE_RESTART`, which was only needed after a warm restart from stock.
 
 ## 8 November 2026: Helix video codec
 
 Stock Creality recorded its timelapse with the X2000's Helix block: its Klipper called `capture 0` at each layer change, `cam_app` pushed the MJPEG frame through the hardware and `ffmpeg -vcodec copy` wrapped the result into MP4. The NebulaOS kernel tree carries the vendor driver in `module_drivers/`, compiled out.
 
 - Enabled with a 32 MiB DMA pool at 0x0e000000; Linux RAM drops from 243 to 216 MiB. `helix-venc` registers as `/dev/video1`; the UVC camera moves to video0 and 2 to 4.
-- Rate control: the vendor offers a prebuilt `librc.a_shipped` or a netlink server that neither NebulaOS nor stock ships. Datel OS adds a third Kconfig choice without rate control (fixed QP), later with the QP taken from V4L2 controls so that userspace can regulate the bitrate.
+- Rate control: the vendor offers a prebuilt `librc.a_shipped` or a netlink server that neither NebulaOS nor stock ships. K1C-NG adds a third Kconfig choice without rate control (fixed QP), later with the QP taken from V4L2 controls so that userspace can regulate the bitrate.
 - The first job ever sent to the Helix, a JPEG decode, stopped the whole SoC without a panic. Clocks and memory were in order (`power_helix` is a power gate on `div_ahb0` at 300 MHz; there is no separate VPU clock). The hang did not reproduce on the kernel with patch `0003`, in thousands of frames since, with the hardware watchdog armed (`/dev/watchdog0`). Its cause is unknown, so the timelapse render decodes JPEG in software by default and `HELIX_JPEG=1` enables the hardware decoder.
 - Measured: JPEG decode 10 ms and H.264 encode 10 ms a frame at 1280×720, both waiting on the hardware; software JPEG decode 49 ms. 12 frames at QP 28 give 35 KB of H.264 (Main 3.1); the same frames as MJPEG in an MP4 are 2.1 MB. A render through Moonraker takes 2.7 s.
 - The V4L2 M2M core runs one job at a time per device: three timelapse renders during a running stream finished at their usual speed while the stream kept its frame rate.
@@ -79,7 +79,7 @@ Stock Creality recorded its timelapse with the X2000's Helix block: its Klipper 
 ## 9 November 2026: boot time
 
 - Measured on v0.3.1 from the journal (`systemd-analyze` is not in the image; `systemctl show` gives the same stamps). Seconds from the kernel start, the stock bootloader before it is not measured (J1 console): root mounted 1.3, systemd 2.6, `basic.target` 11.6, `k1os-wifi` 12.5 (wlan0 existed from 9.3), Wi-Fi associated 16.2 and DHCP 16.9, Klipper start 13.8 with "Start printer" at 25.8, Moonraker start 17.3 with the HTTP server up at 45.6, Klippy ready in Mainsail at 47.
-- Two findings. `sshd_check_keys` generated an RSA host key into `/var/run/ssh` on every boot, 42 s of one core from 12 s to 54 s, right under the two Python start-ups: poky's `sshd_config_readonly` ends with `HostKey /var/run/ssh/...` lines that the Datel OS block in front of it does not override (HostKey is cumulative). Moonraker blocks its event loop for 7 to 9 s between the component post-inits and `start_server`, since 7 November afternoon (restarts that morning took 9 s end to end, since then 19 to 21 s); the stall is not in the `component_init` of `timelapse` or `k1os_stream`, both are non-blocking, and still needs a stack dump during a restart to name it.
+- Two findings. `sshd_check_keys` generated an RSA host key into `/var/run/ssh` on every boot, 42 s of one core from 12 s to 54 s, right under the two Python start-ups: poky's `sshd_config_readonly` ends with `HostKey /var/run/ssh/...` lines that the K1C-NG block in front of it does not override (HostKey is cumulative). Moonraker blocks its event loop for 7 to 9 s between the component post-inits and `start_server`, since 7 November afternoon (restarts that morning took 9 s end to end, since then 19 to 21 s); the stall is not in the `component_init` of `timelapse` or `k1os_stream`, both are non-blocking, and still needs a stack dump during a restart to name it.
 - Changes: the bbappend drops the `/var/run/ssh` HostKey lines and `k1os-datadir.service` is ordered before `sshdgenkeys.service`, so sshd finds the persistent keys and generates nothing. `k1os-datadir.service` and `k1os-wifi.service` run with `DefaultDependencies=no` right after `usr-data.mount` and the wlan0 device instead of after `basic.target`. `moonraker.service` no longer waits for `network-online.target` (6.6 s of `systemd-networkd-wait-online`); it listens on 0.0.0.0 and its own start-up is longer than the Wi-Fi association.
 - Result on the first boot with the changes (10 November, a warm `reboot` into slot 2): `sshdgenkeys` took 1.3 s and `/var/run/ssh` stays empty; Moonraker went from service start to a listening HTTP server in 20.4 s instead of 28.3 s and logged no `EVENT LOOP BLOCKED` at start-up (post-inits to `start_server` 3.2 s instead of 9.2 s; whether the freed core or the file-listing patch in the same build did that is not separated); Moonraker starts 2.3 s after `basic.target` instead of 5.7 s and listens 22.7 s after it instead of 34.0 s. No failed units, no ordering cycle, Klipper ready.
 - The absolute times of that boot do not compare with the cold boot above: after a warm reboot the MCUs run their application, `k1os-mcu-update` waits for the bootloaders from 5.1 s to 30.5 s and, being `Before=sysinit.target`, holds `basic.target` until 30.9 s (11.6 s after power-on). Moonraker listened at 53.6 s, Klippy was ready at 61.4 s. The earlier Wi-Fi start cannot show there either, `k1os-datadir.service` is ordered after the update. A cold-boot measurement of the new image is still missing.
@@ -152,7 +152,7 @@ A kernel without PREEMPT_RT (6.6.162) stopped without a message within two secon
 
 ## 17 November 2026: the journal filled /run
 
-- After 39 hours of uptime on Datel OS 0.7.0, `systemctl daemon-reload` refused to run: "not enough space available on /run/systemd/. Currently, 6.0M are free, but a safety buffer of 16.0M is enforced." `/run` is the tmpfs that systemd mounts at 20 % of the RAM, 43,040 KiB. The journal in `/run/log/journal` held 35.4 MiB of it in six files, everything else 0.5 MiB. So no unit file or drop-in could be loaded until the next boot.
+- After 39 hours of uptime on K1C-NG 0.7.0, `systemctl daemon-reload` refused to run: "not enough space available on /run/systemd/. Currently, 6.0M are free, but a safety buffer of 16.0M is enforced." `/run` is the tmpfs that systemd mounts at 20 % of the RAM, 43,040 KiB. The journal in `/run/log/journal` held 35.4 MiB of it in six files, everything else 0.5 MiB. So no unit file or drop-in could be loaded until the next boot.
 - Nothing in the layer set the journal's size. poky's `systemd-conf` installs `/usr/lib/systemd/journald.conf.d/00-systemd-conf.conf` with `RuntimeMaxUse=64M`, more than all of `/run`. journald then makes each file 8 MiB (an eighth of the limit) and stops only at its default keep-free of 5 % of the file system, 2.1 MiB: "Runtime Journal (...) is 8.0M, max 39.9M, 31.9M free" at boot. Without poky's line journald would have kept to 10 % of `/run`, 4.2 MiB.
 - What goes in: about 1,500 lines an hour at rest and up to 2,700 an hour in the prints of 16 November, 0.6 to 1 MiB of journal files an hour. At rest nearly all of them are two lines every 5 s: k1os-stream's statistics and, since 16 November 02:13 CET, `klipper_mcu`'s "Got error -1 in write: (11)Resource temporarily unavailable". Why the second is there is in the next section.
 - Reading all of it is not free: an SSH session that ran `journalctl -b` over those 35 MiB into `grep` used 17.7 s of CPU.

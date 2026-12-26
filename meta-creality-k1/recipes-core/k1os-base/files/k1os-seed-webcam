@@ -48,7 +48,7 @@ def seed_first():
 
 def seed_name():
     # Mainsail shows the printer's name in its title bar; set it once, the UI
-    # keeps it editable. On upgrade from Datel OS, rename the old default.
+    # keeps it editable. On upgrade from K1C-NG, rename the old default.
     item = req("/server/database/item?namespace=mainsail&key=general")
     general = item.get("value")
     if not isinstance(general, dict):

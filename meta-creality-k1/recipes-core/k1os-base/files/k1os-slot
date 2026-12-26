@@ -2,7 +2,7 @@
 # Boot slot marker in mmcblk0p1, read by the stock SPL on every power-up:
 #   "ota:kernel"  -> slot 1 (kernel p5, rootfs p7)
 #   "ota:kernel2" -> slot 2 (kernel p6, rootfs p8)
-# The SPL has no boot counter and no fallback, so Datel OS boots as a trial:
+# The SPL has no boot counter and no fallback, so K1C-NG boots as a trial:
 #   trial    first thing at boot: point the marker at the other slot, so a
 #            hang or a power cycle from here on brings the other system back.
 #            Not when the other slot holds no system (see below): then the
@@ -21,7 +21,7 @@
 # shared by both slots, so a file that only had to exist was also true for
 # the system written into the other slot afterwards: that one confirmed
 # itself on its first boot, before anyone had seen it run. A boot-keep
-# without a name (written by Datel OS up to 0.8.1) keeps no slot of this
+# without a name (written by K1C-NG up to 0.8.1) keeps no slot of this
 # system; the older system that wrote it still reads it as its own.
 #
 # A slot that is being written holds no system: tools/flash-slot2.sh zeroes
@@ -38,12 +38,12 @@
 # that area zero, fw_printenv then reports a bad CRC, and everything here
 # works by the marker alone, as before.
 #   arm [s]  count the boots of the slot the marker names (k1_trial=1). For a
-#            slot that holds Datel OS only: stock never confirms, so a counter
+#            slot that holds K1C-NG only: stock never confirms, so a counter
 #            armed for it would send the printer back after k1_bootlimit boots.
 #            With a number of seconds the bootloader also starts the watchdog
 #            for every counted boot (k1_wdt), so that a kernel which hangs
 #            without a panic is reset and counted too. Only for a slot whose
-#            kernel takes a running watchdog over: Datel OS's kernels before
+#            kernel takes a running watchdog over: K1C-NG's kernels before
 #            k1-linux's "leave a watchdog the boot loader started as it is"
 #            are reset by it within a second, three times, and the printer
 #            falls back. Without a number, and for an older bootloader that

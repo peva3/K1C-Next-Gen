@@ -4,7 +4,7 @@
  *
  *   cc -std=gnu11 -Wall -Wextra -O1 pace_test.c -o pace_test && ./pace_test
  *
- * MIT License, part of Datel OS. */
+ * MIT License, part of K1C-NG. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

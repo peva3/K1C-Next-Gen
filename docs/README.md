@@ -1,4 +1,4 @@
-# Datel OS documentation
+# K1C-NG documentation
 
 ## Documents
 

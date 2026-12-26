@@ -1,6 +1,6 @@
 # Diagnostics and staying alive
 
-What Datel OS does so that a printer in trouble recovers by itself and leaves a trace of what happened. The background is in [NOTES.md](NOTES.md), 10 November 2026.
+What K1C-NG does so that a printer in trouble recovers by itself and leaves a trace of what happened. The background is in [NOTES.md](NOTES.md), 10 November 2026.
 
 ## Hardware watchdog
 

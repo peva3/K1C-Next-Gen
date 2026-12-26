@@ -1,4 +1,4 @@
-# Datel OS: what each version brought
+# K1C-NG: what each version brought
 
 The notes the README carried up to version 1.0.0, newest last, with what was tried on the reference printer before each release. The release notes on GitHub list the commits.
 
@@ -34,17 +34,17 @@ What ran on the reference printer for the versions before it, on 17 November 202
 ## 1.0.1
 
 Version 1.0.1 is 1.0.0 with the start of the system on the screen:
-* **The kernel's messages on the panel** while the system starts, under two Datel OS birds (one per CPU, where other machines show penguins), between the boot logo and GuppyScreen (k1-linux pull request 35). The serial console stays the system console.
+* **The kernel's messages on the panel** while the system starts, under two K1C-NG birds (one per CPU, where other machines show penguins), between the boot logo and GuppyScreen (k1-linux pull request 35). The serial console stays the system console.
 * **No cursor or login prompt under GuppyScreen.** The console's blinking cursor showed through the UI; tty1 is now in graphics mode while GuppyScreen runs, and there is no login on it.
-* `tools/rtos-splash.py`, which puts the Datel OS logo into the RTOS's boot picture by hand, keeps each picture's format.
-* The README says what Datel OS is, what it does and how to install it; the rest moved into `docs/`. The website is at <https://datel-os.github.io/datel-os/>.
+* `tools/rtos-splash.py`, which puts the K1C-NG logo into the RTOS's boot picture by hand, keeps each picture's format.
+* The README says what K1C-NG is, what it does and how to install it; the rest moved into `docs/`. The website is at <https://datel-os.github.io/datel-os/>.
 
 What ran before this release, on 28 November 2026: the image of these sources, the version number and the documentation apart, in both slots of the reference printer: a trial boot with the bootloader's watchdog at 30 s, the 23 release checks passed, and kept. On the screen: the boot logo, the kernel's messages under the birds, then GuppyScreen without a cursor. **No print has run with the screen on.**
 
 ## 1.1.0
 
-Version 1.1.0 is 1.0.1 with Datel OS's own touch screen and the board's buzzer:
-* **datel-ui in place of GuppyScreen.** The screen is now Datel OS's own (datel-os/k1-datel-ui, Zig on LVGL 9.3): the print in progress one touch away, files with thumbnails, control, guided filament loading, calibration, Wi-Fi and settings. Its source comes with every release, as zklippy's does.
+Version 1.1.0 is 1.0.1 with K1C-NG's own touch screen and the board's buzzer:
+* **datel-ui in place of GuppyScreen.** The screen is now K1C-NG's own (datel-os/k1-datel-ui, Zig on LVGL 9.3): the print in progress one touch away, files with thumbnails, control, guided filament loading, calibration, Wi-Fi and settings. Its source comes with every release, as zklippy's does.
 * **The buzzer.** The board's piezo buzzer on PC20 (k1-linux pull request 37) sounds when a print finishes or fails; `M300`, `BEEP` and `BUZZER_*` work in macros, `k1os-beep` over SSH ([docs/BUZZER.md](BUZZER.md)). A printer configured by an earlier version needs one include line for the macros.
 * The release runner fetches each private repository with its own read-only key.
 
@@ -56,7 +56,7 @@ Version 1.2.0 is 1.1.0 with updates from the touch screen:
 * **System update on the screen.** Settings > System update shows the running version and the latest release, downloads the kernel and the system, checks them against the release's `SHA256SUMS` and writes them into the slot that is not running (Moonraker component `k1os_update`, writer `k1os-update`). Restart, and the new system starts as a trial; the screen asks whether to keep it. Nothing is downloaded or written during a print, and a system that is itself on trial does not install. From this version on, the next ones can be installed without a computer ([docs/INSTALL.md](INSTALL.md#updating-from-the-screen)).
 * `k1os-slot switch` points the next boot at the other slot and leaves the keep as it is, so a failed trial returns to the kept system for good.
 
-What ran before this release, on 29 November 2026: the update path itself, from the 1.1.0 system with the component added for the test and the version made to read 1.0.1: the release v1.1.0 downloaded, checked and written into slot 2 from the screen in about 50 s, both partitions equal to `SHA256SUMS`, a trial start with the 23 release checks passed, and a restart back to the kept slot. Then the image of these sources in slot 2: a trial boot with the bootloader's watchdog at 30 s, the 23 release checks passed, the screen asked on its own whether to keep Datel OS 1.2.0, and Keep on the screen kept it; System update said it is up to date. **No print has run with the screen on**, and the update from the screen has not yet installed a release newer than the one running: the first that can show it is the next one.
+What ran before this release, on 29 November 2026: the update path itself, from the 1.1.0 system with the component added for the test and the version made to read 1.0.1: the release v1.1.0 downloaded, checked and written into slot 2 from the screen in about 50 s, both partitions equal to `SHA256SUMS`, a trial start with the 23 release checks passed, and a restart back to the kept slot. Then the image of these sources in slot 2: a trial boot with the bootloader's watchdog at 30 s, the 23 release checks passed, the screen asked on its own whether to keep K1C-NG 1.2.0, and Keep on the screen kept it; System update said it is up to date. **No print has run with the screen on**, and the update from the screen has not yet installed a release newer than the one running: the first that can show it is the next one.
 
 ## 1.3.0
 

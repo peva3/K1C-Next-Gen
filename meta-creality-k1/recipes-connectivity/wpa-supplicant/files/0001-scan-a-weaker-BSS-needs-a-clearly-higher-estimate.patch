@@ -1,4 +1,4 @@
-From: Datel OS
+From: K1C-NG
 Subject: scan: a BSS heard far worse needs a clearly higher throughput estimate
 
 wpa_scan_result_compar() sorts the scan results that the choice of a BSS

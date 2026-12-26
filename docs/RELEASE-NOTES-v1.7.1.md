@@ -57,5 +57,5 @@ Stock install, limitations, backups and recovery are unchanged from
 [v1.7.0](https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.0); see
 `README.md`, `docs/KALICO.md`, `docs/FEATURES.md`, `docs/K1C-RELEASE.md` and
 `docs/LIMITATIONS.md`. K1C-NG code is MIT; rootfs includes GPL components from
-Datel OS 1.6.3 (sources with the upstream v1.6.3 release); no bootloader, RTOS
+K1C-NG 1.6.3 (sources with the upstream v1.6.3 release); no bootloader, RTOS
 or `mmcblk0p9` content is included.

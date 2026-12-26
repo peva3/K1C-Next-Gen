@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assemble a K1C Next Gen / K1C-NG rootfs locally:
-Datel OS 1.6.3 release rootfs + Linux 7.3.10 kernel/modules (no root/Linux required).
+K1C-NG 1.6.3 release rootfs + Linux 7.3.10 kernel/modules (no root/Linux required).
 This is the local build workaround until a full Yocto image build is available.
 
 Reads the upstream rootfs squashfs with PySquashfsImage, writes an exact tar

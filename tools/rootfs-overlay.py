@@ -2,7 +2,7 @@
 """Overlay new K1C-NG feature files into a rootfs squashfs.
 
 The local rootfs workflow is:
-  assemble-rootfs.py  -> Datel OS release rootfs + Linux 7.3.10
+  assemble-rootfs.py  -> K1C-NG release rootfs + Linux 7.3.10
   rebrand-rootfs.py   -> K1C-NG branding
   rootfs-overlay.py   -> feature recipes/files from this repository
 

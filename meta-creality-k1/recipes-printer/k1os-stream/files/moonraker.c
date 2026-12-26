@@ -1,4 +1,4 @@
-/* k1os-stream: Moonraker poller. MIT License, part of Datel OS.
+/* k1os-stream: Moonraker poller. MIT License, part of K1C-NG.
  * One HTTP GET per second on a thread, with a small JSON scanner that only
  * looks up the handful of fields the overlay shows. */
 #define _GNU_SOURCE

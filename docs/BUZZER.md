@@ -1,6 +1,6 @@
 # On-Board Buzzer
 
-Datel OS drives the Creality K1's on-board active piezo buzzer (`PC20`) through Linux's `gpio-leds` driver (`/sys/class/leds/buzzer/brightness`). Because the K1 mainboard uses a fixed-pitch DC buzzer rather than an analog speaker, notifications use distinct beep rhythms.
+K1C-NG drives the Creality K1's on-board active piezo buzzer (`PC20`) through Linux's `gpio-leds` driver (`/sys/class/leds/buzzer/brightness`). Because the K1 mainboard uses a fixed-pitch DC buzzer rather than an analog speaker, notifications use distinct beep rhythms.
 
 The buzzer line is held low at boot (`default-state = "off"`).
 
@@ -22,7 +22,7 @@ enabled: false
 
 ## Klipper Macros
 
-The macros are in `/usr/share/k1os/buzzer.cfg`. A printer whose Klipper configuration is made by this version or a later one includes it from `k1os_kalico.cfg` by itself. The configuration is written once, on the first start of Datel OS, so a printer that ran an earlier version needs the line once, in `k1os_kalico.cfg` next to the `slot.cfg` include, followed by `FIRMWARE_RESTART`:
+The macros are in `/usr/share/k1os/buzzer.cfg`. A printer whose Klipper configuration is made by this version or a later one includes it from `k1os_kalico.cfg` by itself. The configuration is written once, on the first start of K1C-NG, so a printer that ran an earlier version needs the line once, in `k1os_kalico.cfg` next to the `slot.cfg` include, followed by `FIRMWARE_RESTART`:
 
 ```ini
 [include /usr/share/k1os/buzzer.cfg]

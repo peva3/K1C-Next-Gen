@@ -1,11 +1,11 @@
 # k1os_buzzer: notifications and M300 beeps on the K1's on-board buzzer
-# (gpio-leds, /sys/class/leds/buzzer) for Datel OS.
+# (gpio-leds, /sys/class/leds/buzzer) for K1C-NG.
 #
 # Drives /usr/bin/k1os-beep for named notification patterns and M300 durations,
 # and watches print_stats transitions so finished and failed prints beep
 # automatically without modifying user macros.
 #
-# MIT License, part of Datel OS.
+# MIT License, part of K1C-NG.
 from __future__ import annotations
 
 import asyncio

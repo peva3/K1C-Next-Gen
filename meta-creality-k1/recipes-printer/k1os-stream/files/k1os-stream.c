@@ -8,7 +8,7 @@
  * descriptor or straight from a V4L2 MJPEG capture device. The codec is run
  * by helix_codec.h, which is Zig.
  *
- * MIT License, part of Datel OS. */
+ * MIT License, part of K1C-NG. */
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>

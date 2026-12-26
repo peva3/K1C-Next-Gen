@@ -1,4 +1,4 @@
-/* k1os-stream: text overlay. MIT License, part of Datel OS.
+/* k1os-stream: text overlay. MIT License, part of K1C-NG.
  * The glyphs are Spleen (BSD-2-Clause, see LICENSE.spleen), converted by
  * bdf2c.py; glyph 95 is the degree sign (U+00B0), written as UTF-8 in text. */
 #include <string.h>

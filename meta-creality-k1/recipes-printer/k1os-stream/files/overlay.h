@@ -1,4 +1,4 @@
-/* k1os-stream: text overlay drawn into an NV12 frame. MIT License, part of Datel OS. */
+/* k1os-stream: text overlay drawn into an NV12 frame. MIT License, part of K1C-NG. */
 #ifndef OVERLAY_H
 #define OVERLAY_H
 

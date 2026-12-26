@@ -1,4 +1,4 @@
-From: Datel OS
+From: K1C-NG
 Subject: machine: poll systemd for service states every 10 s, not every 2
 
 The systemd_cli provider starts "systemctl show" every other second to

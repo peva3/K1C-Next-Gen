@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Write a Datel OS release into the slot that is not running, on the printer
+# Write a K1C-NG release into the slot that is not running, on the printer
 # itself: the counterpart of tools/flash-slot2.sh for an update from the touch
 # screen or Mainsail (Moonraker component k1os_update), and over SSH.
 #
@@ -23,7 +23,7 @@
 #
 # The paths can be set from outside for k1os-update-test.py.
 #
-# MIT License, part of Datel OS.
+# MIT License, part of K1C-NG.
 import os
 import subprocess
 import sys

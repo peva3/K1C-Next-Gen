@@ -19,7 +19,7 @@ Written from the observed protocol (also used by Creality's own updater):
 
 The bootloader's window after power-on is often over by the time the host
 has booted. A running Klipper application is therefore asked instead: its
-data dictionary carries BOARD_FW_VERSION (the Datel OS builds from version
+data dictionary carries BOARD_FW_VERSION (the K1C-NG builds from version
 224/228/223 on), and when that differs from the image to install, or is
 missing (an older or Creality's own firmware), the application gets
 Klipper's "reset" command, after which the bootloader listens again.

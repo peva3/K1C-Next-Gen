@@ -1,5 +1,5 @@
 /* k1os-stream: the printer's own load for the statistics panel.
- * MIT License, part of Datel OS. */
+ * MIT License, part of K1C-NG. */
 #ifndef K1OS_SYSSTAT_H
 #define K1OS_SYSSTAT_H
 

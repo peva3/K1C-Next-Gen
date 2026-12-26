@@ -1,5 +1,5 @@
 #!/bin/bash
-# Write Datel OS into the slot that is not running, over SSH. Slot 2 is
+# Write K1C-NG into the slot that is not running, over SSH. Slot 2 is
 # kernel2 = mmcblk0p6 + rootfs2 = mmcblk0p8 (written while slot 1 runs); slot 1
 # is kernel = mmcblk0p5 + rootfs = mmcblk0p7 (written while slot 2 runs).
 # Nothing else on the eMMC is touched.
@@ -19,11 +19,11 @@
 #
 # WATCHDOG=<seconds> with --switch: with the open bootloader, a kernel of the
 # new slot that hangs without a panic is reset after that long and counted.
-# Only for an image whose kernel takes a running watchdog over (Datel OS's
+# Only for an image whose kernel takes a running watchdog over (K1C-NG's
 # kernels from k1-linux's "leave a watchdog the boot loader started as it is"
 # on); an older one is reset by it within a second.
 #
-# Datel OS boots as a trial: its first step points the marker back at the
+# K1C-NG boots as a trial: its first step points the marker back at the
 # slot it was written from, so a power cycle returns to the previous system
 # until you run "k1os-slot keep" on the new one. That holds for every new
 # system: boot-keep names the slot that was kept, and a keep that names the
@@ -31,7 +31,7 @@
 #
 # While a slot is written it holds no system, and says so: the first 4 KiB of
 # its kernel and of its rootfs are zeroed before the write and put in last,
-# after the rest was read back. Datel OS's trial boot never points the marker
+# after the rest was read back. K1C-NG's trial boot never points the marker
 # at a slot whose kernel or rootfs starts with a zero block, so a write that
 # broke off cannot become the next boot.
 set -euo pipefail
@@ -40,7 +40,7 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 PRINTER="${PRINTER:-root@192.168.1.104}"
 KEY="${KEY:-$HOME/.ssh/k1_printer_ecdsa}"
 PUBKEY="${PUBKEY:-$KEY.pub}"
-# Stock and Datel OS have different host keys and may swap IP leases, so the
+# Stock and K1C-NG have different host keys and may swap IP leases, so the
 # host-key cache is not used; the printer is authenticated by our own key.
 SSH=(ssh -i "$KEY" -o BatchMode=yes -o ConnectTimeout=10 \
     -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "$PRINTER")
@@ -73,7 +73,7 @@ pad4k() {
 
 [ -f "$KERNEL" ] || die "missing $KERNEL"
 [ -f "$ROOTFS" ] || die "missing $ROOTFS"
-[ -f "$PUBKEY" ] || die "missing $PUBKEY (Datel OS allows SSH login with a key only)"
+[ -f "$PUBKEY" ] || die "missing $PUBKEY (K1C-NG allows SSH login with a key only)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 pad4k "$KERNEL" "$TMP/kernel"; pad4k "$ROOTFS" "$TMP/rootfs"
 KS=$(sizeof "$TMP/kernel"); RS=$(sizeof "$TMP/rootfs")
@@ -160,7 +160,7 @@ check)
             echo "could not mark slot $SLOT as empty again" >&2
         die "slot $SLOT does not read back as written; it is marked as holding no system"
     fi
-    echo "== SSH key for Datel OS (/usr/data/k1os/ssh/authorized_keys)"
+    echo "== SSH key for K1C-NG (/usr/data/k1os/ssh/authorized_keys)"
     "${SSH[@]}" 'mkdir -p /usr/data/k1os/ssh && chmod 700 /usr/data/k1os/ssh && k=$(cat) &&
       { grep -qxF "$k" /usr/data/k1os/ssh/authorized_keys 2>/dev/null || echo "$k" >> /usr/data/k1os/ssh/authorized_keys; } &&
       chmod 600 /usr/data/k1os/ssh/authorized_keys && sync && wc -l < /usr/data/k1os/ssh/authorized_keys' < "$PUBKEY"
@@ -175,7 +175,7 @@ check)
       dd if=/dev/mmcblk0p1 bs=512 count=1 2>/dev/null | tr -d '\000' | head -n 1
       # With the open bootloader: count the boots of the new slot, so that a
       # kernel that never starts is left after k1_bootlimit of them. Says
-      # nothing with the stock bootloader, on stock, or on an older Datel OS.
+      # nothing with the stock bootloader, on stock, or on an older K1C-NG.
       # WATCHDOG=<seconds> also has the bootloader start the watchdog for
       # those boots; only for an image whose kernel takes it over.
       command -v k1os-slot >/dev/null 2>&1 && k1os-slot arm ${WATCHDOG:-0} 2>/dev/null || true"

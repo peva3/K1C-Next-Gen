@@ -2,7 +2,7 @@ SUMMARY = "moonraker-timelapse: layer change timelapse for Moonraker and Mainsai
 DESCRIPTION = "The timelapse component of mainsail-crew (macro version 1.15): the \
 TIMELAPSE_TAKE_FRAME macro fetches a camera snapshot at every layer change, or a \
 hyperlapse timer does, and the frames are rendered into an MP4 at the end of the \
-print. On Datel OS the render step calls timelapse-render from k1os-helix, which \
+print. On K1C-NG the render step calls timelapse-render from k1os-helix, which \
 uses the X2000 hardware codec instead of ffmpeg's software x264."
 HOMEPAGE = "https://github.com/mainsail-crew/moonraker-timelapse"
 LICENSE = "GPL-3.0-only"

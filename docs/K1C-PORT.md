@@ -11,7 +11,7 @@ completed upgrade/rebrand record. See the Upgrade result section below and
 
 - The K1C's stock live device tree (`/sys/firmware/fdt`, 27,553 bytes,
   SHA-256 `2abe042e85edd466e3a1368e4d61cac62e2e4645a70e6bc11d35579dc777da00`)
-  is **byte-for-byte identical** to Datel OS's reference K1 stock DTB
+  is **byte-for-byte identical** to K1C-NG's reference K1 stock DTB
   (`hardware/k1-stock.dtb`). The mainboard is reported as
   `CR4CU220812S12` (S12), the same board revision as the reference K1.
 - Live pinmux, GPIO use, vendor module parameters, I2C/USB/display/touch/Wi-Fi
@@ -47,7 +47,7 @@ All probes on the K1C were read-only:
   p1 marker reads `ota:kernel2`; p5 and p6 both begin with U-Boot image magic
   `27 05 19 56` and contain `Linux-4.4.94`; p7 and p8 both begin with
   SquashFS magic `hsqs`;
-- compared against the upstream Datel OS reference files under `hardware/`
+- compared against the upstream K1C-NG reference files under `hardware/`
   and the upstream datasheet/notes in `docs/HARDWARE.md` and
   `docs/BOOTLOADER.md`.
 
@@ -74,11 +74,11 @@ summary is below.
 | eMMC contents | p5 and p6 both hold stock 4.4.94 `xImage`-style U-Boot kernels; p7 and p8 both hold SquashFS stock root filesystems; p9 is stock ext4 overlay; p10 is ext4 `/usr/data` |
 | Devices/addresses | X2000 platform addresses match: CGU 0x10000000, OST 0x12000000, INTC 0x12300000, MSC 0x13450000, OTG 0x13500000, Helix 0x13200000, PWM 0x134c0000, etc. |
 | Klipper MCU hosts | main MCU on ttyS7, nozzle on ttyS1, leveling on ttyS9, all 230400 baud; stock K1C config uses `[mcu rpi]` host MCU and `bl24c16f` on rpi i2c.2 |
-| Datel OS kernel compatibility | K1 7.3.10 uses the same board compatible `creality,k1`, `ingenic,x2000`; no K1C-specific DTS change is indicated by the probe |
+| K1C-NG kernel compatibility | K1 7.3.10 uses the same board compatible `creality,k1`, `ingenic,x2000`; no K1C-specific DTS change is indicated by the probe |
 
 ### K1C-specific differences found
 
-| Area | K1 reference (upstream Datel OS) | Our K1C |
+| Area | K1 reference (upstream K1C-NG) | Our K1C |
 |---|---|---|
 | Running stock slot | slot 1 normally (`ota:kernel1`); first Datel install targets slot 2 | **slot 2** (`ota:kernel2`, root `p8`); first Datel test must target slot 1 (`p5`/`p7`) |
 | Stock firmware | 1.3.x (reference tested 1.3.3.46 etc.) | 1.3.5.22 (previous OTA image 1.3.3.46 is also on `/usr/data/creality/upgrade`) |
@@ -92,16 +92,16 @@ summary is below.
 | `/etc/ota_info` | `ota_board_name=CR4CU220812S11` (package name) | same `CR4CU220812S11` OTA package name; p2 board is S12 |
 
 The K1C's stock rootfs and userland are Creality's Buildroot 2020.02.1 system
-with the K1C Klipper configs; Datel OS's userland will need a K1C config
+with the K1C Klipper configs; K1C-NG's userland will need a K1C config
 seed/copy path when it starts handling the MCU firmware and printer config in
 a later phase. That is deliberately not part of the first kernel-only step.
 
 ## Why slot 2 matters for the first flash
 
-Upstream Datel OS's `tools/flash-slot2.sh` and docs assume stock runs from
+Upstream K1C-NG's `tools/flash-slot2.sh` and docs assume stock runs from
 slot 1, so the first install goes to slot 2. Our printer reports
 `/proc/cmdline` `root=/dev/mmcblk0p8` and p1 marker `ota:kernel2`, so slot 2
-is the **running** stock system. To test Datel OS on this K1C we must instead
+is the **running** stock system. To test K1C-NG on this K1C we must instead
 write its kernel and rootfs into **slot 1** (`p5` and `p7`), then point the
 marker at `ota:kernel`. Never write the running slot (`p6`/`p8` here until we
 actually boot slot 1, after which slot 2 becomes the stock fallback).
@@ -131,7 +131,7 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
    (p6/p8). Keep the marker-swap command ready to switch p1 between
    `ota:kernel` (slot 1) and `ota:kernel2` (slot 2).
 3. **Trial boot protects from systemd onward.** With stock SPL there is no
-   boot counter. Datel OS's trial service writes the fallback marker back to
+   boot counter. K1C-NG's trial service writes the fallback marker back to
    slot 2 before mounting filesystems; if the kernel/rootfs fails after the
    first services start (or after a power cycle), stock slot 2 should boot
    again. A kernel that hangs before the first service **will not** fall back
@@ -140,7 +140,7 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
    mainboard there is a micro-USB port and BOOT/RESET buttons on the top edge.
    Holding BOOT while connecting/resetting exposes the Ingenic mask-ROM USB
    device (`a108:eaef`). Use the Ingenic USB boot tool (`tools/usbboot` here,
-   upstream repo `ballaswag/ingenic-usbboot`, or the Datel OS tool) from a
+   upstream repo `ballaswag/ingenic-usbboot`, or the K1C-NG tool) from a
    computer to load U-Boot over USB and swap the p1 marker (`--swap-ota` /
    equivalent), or read/write partitions. This was used once on an S12 board
    to recover from a bad first 6.18 kernel. Keep a second computer and USB
@@ -153,7 +153,7 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
    boot failures. Even if network and display are dead, serial tells us where
    it stopped. Kernel `CONFIG_CMDLINE` also includes `earlycon`.
 6. **Keep debug logs readable.** `CONFIG_PSTORE_RAM` is built in (ramoops)
-   and Datel OS keeps a kernel log across restart; `docs/DIAGNOSTICS.md`
+   and K1C-NG keeps a kernel log across restart; `docs/DIAGNOSTICS.md`
    describes the watchdog, journal across reboot, health line and flight
    recorder. Also note our stock USB Ethernet `cdc_ncm` module floods dmesg;
    on stock, filter it or grab early dmesg right after boot. On a test kernel
@@ -161,7 +161,7 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
 7. **Do not rely on the open bootloader yet.** Upstream has an open U-Boot
    branch with a boot counter, but it is not installed on our K1C and is only
    tested on one printer. Keep the stock SPL untouched for now.
-8. **First boot expectations.** The Datel OS rootfs for 7.3.10 must carry
+8. **First boot expectations.** The K1C-NG rootfs for 7.3.10 must carry
    matching kernel modules (`brcmfmac` etc.) and regulatory.db built in. After
    a cold start (MCU firmware reflashes only on cold start; verify K1C MCU
    firmware behavior separately), Datel's stock-config conversion/K1C tools
@@ -210,7 +210,7 @@ and modules explicitly.
 - **Slot 2 (`p6`/`p8`)**: stock 1.3.5.22, kernel 4.4.94 untouched as fallback;
   trial-boot fallback was verified before keep (reboot returned to stock slot
   2, marker `ota:kernel2`).
-- Local image build: Datel OS v1.6.3 release rootfs (SHA-256 `ab338173...`) +
+- Local image build: K1C-NG v1.6.3 release rootfs (SHA-256 `ab338173...`) +
   7.3.10 kernel/modules via `tools/assemble-rootfs.py`, then rebranded via
   `tools/rebrand-rootfs.py` before flashing slot 1 from stock slot 2. An
   earlier un-rebranded 7.3.10 image also passed 23/23 checks.
@@ -240,7 +240,7 @@ and modules explicitly.
 
 ### K1C-NG rebrand
 
-The OS and web UI were renamed from Datel OS to **K1C-NG**:
+The OS and web UI were renamed from K1C-NG to **K1C-NG**:
 
 - distro `DISTRO_NAME`/hostname `K1C-NG`, `HOME_URL`
   `https://github.com/peva3/K1C-Next-Gen`; `/etc/os-release` shows
@@ -252,13 +252,13 @@ The OS and web UI were renamed from Datel OS to **K1C-NG**:
   `K1C-NG` via new `seed_name` step and marker `name-seeded-k1c-ng`.
 - touch UI binary/service/script renamed to `k1cng-ui` (`/usr/bin/k1cng-ui`,
   `/usr/libexec/k1cng-ui/k1cng-ui-vt`, `k1cng-ui.service`); its embedded
-  visible strings were patched in place from Datel OS to K1C-NG and lowercase
+  visible strings were patched in place from K1C-NG to K1C-NG and lowercase
   identifiers to `k1cng-ui`. `k1os-camera` overlay string and `k1os-metrics`
   (`k1cng_*` Prometheus names, `k1cng_os_info`) updated too.
-- all user-visible `Datel OS` service descriptions, Klipper/Moonraker console
+- all user-visible `K1C-NG` service descriptions, Klipper/Moonraker console
   messages, macro descriptions and config comments updated; upstream license
   comments/source URLs preserved where required. Migration-only match strings
-  for `Datel`/`Datel OS` remain in `datadir-setup` and `seed-webcam` so old
+  for `Datel`/`K1C-NG` remain in `datadir-setup` and `seed-webcam` so old
   shipped defaults can be detected, and internal `k1os` identifiers/data paths
   were kept for compatibility.
 - in-UI updater now checks `peva3/K1C-Next-Gen` for `k1c-ng-{tag}-*` assets;
@@ -278,7 +278,7 @@ The OS and web UI were renamed from Datel OS to **K1C-NG**:
   capped at 912 MHz, no CPU hotplug/suspend, 2-4 spurious interrupts per boot.
 - Full from-source Yocto build still requires access to the private
   `zklippy`/`k1-datel-ui` repositories; current image is assembled from the
-  Datel OS 1.6.3 release rootfs plus our kernel/modules and rebrand.
+  K1C-NG 1.6.3 release rootfs plus our kernel/modules and rebrand.
 - p9/p10 were not backed up; p10 is large user data. Stock OTA images remain
   on `/usr/data/creality/upgrade`.
 - GitHub Actions were removed from the fork to avoid billing; future builds

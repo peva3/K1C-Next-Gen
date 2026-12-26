@@ -22,7 +22,7 @@
  * counted start can also get the watchdog: "k1slot load" starts it with k1_wdt
  * seconds right before the kernel is entered. k1_wdt is 0, off, unless
  * whoever arms the counter sets it (k1os-slot arm <seconds>): a kernel has to
- * know how to take a running watchdog over, and Datel OS's kernels before
+ * know how to take a running watchdog over, and K1C-NG's kernels before
  * k1-linux's "leave a watchdog the boot loader started as it is" are reset
  * by it within a second. A kernel
  * that gets nowhere is reset and counted; one that comes up takes the
