@@ -4,21 +4,25 @@ Date: 2026-12-26
 
 We probed a second printer, a **Creality K1 SE** (`K1 SE;CR4CU220812S12`),
 read-only first, then installed K1C-NG v1.7.1 into the inactive slot after
-verifying compatibility and backing up the stock eMMC.
+verifying compatibility and backing up the stock eMMC. v1.7.2 adds the
+GC9503CV display driver and is installed on the K1 SE as well; see the
+verification section below.
 
 ## Verdict
 
-- **Core platform: compatible.** The K1 SE runs K1C-NG v1.7.1 (Linux 7.3.10)
-  from kept slot 1; Klipper, Moonraker, Wi-Fi, camera, all three MCUs, G28
-  homing and headless operation work. Stock 1.3.5.22 remains intact in slot 2
-  as fallback.
-- **Display/touchscreen: not compatible with the current image.** The K1 SE
-  uses a **GC9503CV panel (`lcm_id=1`)**, while K1C-NG's kernel/device tree
-  only supports the **ST7701 (`lcm_id=3`)** panel of the K1/K1C. The kernel
-  has no GC9503 driver or `lcm_id=1` panel node, so the touchscreen is expected
-  to stay dark/blank and unusable. Treat the K1 SE as a **headless** K1C-NG
-  printer (Mainsail, SSH, OrcaSlicer/Moonraker) until support for that panel is
-  added.
+- **Core platform: compatible.** The K1 SE runs K1C-NG (Linux 7.3.10) with
+  Klipper, Moonraker, Wi-Fi, camera, all three MCUs, G28 homing and the
+  touchscreen UI working. Stock 1.3.5.22 stays in slot 2 as the original
+  fallback until an A/B update uses that slot.
+- **Display/touchscreen: supported from v1.7.2.** The K1 SE uses a
+  **GC9503CV 480x800 panel (`lcm_id=1`)**; the v1.7.2 kernel detects
+  `lcm_id=1` on the kernel command line and selects the GC9503CV init
+  sequence, reset/power timing, 23.22 MHz / 540x860 mode and active-low HSYNC
+  flags recovered from Creality's stock `lcd_gc9503cv_ue_480_800.ko` module.
+  K1/K1C `lcm_id=3` keeps the ST7701 path unchanged. On our K1 SE the kernel
+  reports the GC9503 mode, `k1cng-ui` reaches `ready`, the framebuffer contains
+  the rendered UI and the backlight is on. Earlier v1.7.1 images were
+  headless on K1 SE.
 
 ## Hardware comparison (K1C vs K1 SE)
 
@@ -29,8 +33,8 @@ verifying compatibility and backing up the stock eMMC.
 | Stock DTB | 27,553 B SHA-256 `2abe042e85edd466e3a1368e4d61cac62e2e4645a70e6bc11d35579dc777da00` — byte-identical to K1C and `hardware/k1-stock.dtb` | works (`creality,k1`, `ingenic,x2000`) |
 | Stock OS / kernel | 1.3.5.22, kernel `4.4.94 #62` (same BSP build as K1C) | works |
 | Partitions | Same layout: p1/p2 1 MiB, p3/p4 4 MiB, p5/p6 8 MiB, p7/p8 300 MiB, p9 100 MiB, p10 `/usr/data`; stock booted slot 2 | works |
-| Display | GC9503CV `lcd_gc9503cv_ue_480_800`, `lcm_id=1`; backlight/power pins differ | **incompatible: no driver in current kernel/DTS** |
-| Touch | Goodix GT911 on i2c4 0x14 (same controller; no usable display) | controller present |
+| Display | GC9503CV `lcd_gc9503cv_ue_480_800`, `lcm_id=1`; same 3-wire 9-bit SPI GPIOs CS PA02/SCL PC27/SDA PC28, reset PB29, panel power PC21, backlight PC22 | works from v1.7.2 kernel patch (`lcm_id=1` GC9503CV mode/init; tested on our K1 SE) |
+| Touch | Goodix GT911 on i2c4 0x14 (same controller as K1C) | event devices present; taps not yet tested |
 | Wi-Fi | AP6212A / CYW43438 SDIO (`wlan0`), 2.4 GHz | works |
 | Ethernet | No USB Ethernet dongle present; Wi-Fi only | N/A on this unit (kernel has `cdc_ncm` for RTL8156) |
 | Camera | Same CCX2F3299 UVC camera; snapshots live | works |
@@ -78,13 +82,13 @@ max 320 °C; bed max 115 °C; chamber/fan1/fan2 absent; `START_PRINT` active.
   **-0.1 g**, and **6.3 g** after the kept reboot). Controlled `G28` homing
   succeeded on both the trial and kept boots (`homed_axes: xyz`), with all MCUs
   at `bytes_invalid=0`.
-- Fresh-install bug found: `k1os-seed-webcam.service` failed on a brand-new
-  Moonraker database because `seed_name` queried the missing
-  `mainsail/general` key and timed out on a 404. Cameras were registered, but
-  systemd reported one failed unit. Creating
-  `mainsail/general={"printername":"K1C-NG"}` and restarting the service
-  cleared it; this needs a proper fix in `k1os-seed-webcam` for future fresh
-  installs.
+- Fresh-install bug found and fixed: `k1os-seed-webcam.service` failed on a
+  brand-new Moonraker database because `seed_name` queried the missing
+  `mainsail/general` key and treated the 404 as a failure. `k1os-seed-webcam`
+  now treats only that 404 as an empty general record, creates the key with
+  `printername = K1C-NG`, and v1.7.2 includes the fix (the workaround on this
+  K1 SE was creating `mainsail/general={"printername":"K1C-NG"}` and
+  restarting the service).
 - Final state: slot 1 kept (`p5`/`p7`, marker `ota:kernel`, `keep: yes`),
   persistent after reboot; OS `K1C-NG 1.7.1 (helix)`, Linux 7.3.10; systemd
   running with 0 failed units; `release-test-checks.py` **23/23 passed** on
@@ -94,16 +98,51 @@ max 320 °C; bed max 115 °C; chamber/fan1/fan2 absent; `START_PRINT` active.
   `SAFETY_STATUS` (chamber absent), `CHAMBER_STATUS` (off), `POWERLOSS_STATUS`
   and `FAN_STATUS` respond correctly; `/usr/data` has ~4.5 GB free.
 
+## v1.7.2 display verification
+
+- Kernel change: `0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch`
+  adds the GC9503CV descriptor (init list from the stock module, reset
+  sequence, 480x800 mode at 50 Hz / 23.22 MHz) and selects it at probe time
+  when `lcm_id=1` is on the kernel command line. The built kernel is
+  Linux 7.3.10 with the same config/ABI as the CI kernel
+  (`k1c-ng-v1.7.2-xImage`, SHA-256
+  `cdeb1c1c515735c983c72fa9d9f41d365ec3195b06bb00b4e813bb093e3c8a4e`).
+- The new kernel was written into the K1 SE's inactive slot 2 with the v1.7.1
+  rootfs as a trial (while kept slot 1 stayed as fallback) and kept after
+  verification:
+  - `/sys/kernel/debug/dri/0/state` reports
+    `mode: "480x800": 50 23220 480 500 520 540 800 820 840 860 0x48 0x6`,
+    matching the GC9503CV `lcdc_data` (not the ST7701 21522 kHz/510/844 mode),
+    and connector `DPI-1` connected/enabled;
+  - `/dev/fb0` and both input event devices exist; backlight brightness is 1;
+  - `k1cng-ui` reaches `subscribing -> ready` against Moonraker; the
+    framebuffer contains the rendered first-start/trial UI (480x800, 218
+    distinct colours sampled) rather than a blank screen;
+  - systemd running with 0 failed units, Klipper ready, Moonraker active,
+    camera active, all three MCUs communicating.
+- v1.7.1's original K1 SE slot 2 stock fallback was overwritten by this
+  update; the verified stock p1..p8 backup remains off-printer. The final
+  v1.7.2 rootfs was then installed into slot 1 (`p5`/`p7`), trial-booted,
+  kept, and rebooted: the K1 SE now runs v1.7.2 from kept slot 1 while slot 2
+  keeps the earlier GC9503-test kernel + v1.7.1 rootfs as A/B fallback.
+- With v1.7.2 booted, the touchscreen sends G-code: the on-screen
+  self-check started `G28`, `BED_MESH_CALIBRATE` and `SHAPER_CALIBRATE` through
+  `k1cng-ui`, confirming the GC9503 display and GT911 touch input are usable.
+- On one v1.7.2 boot the USB camera enumerated but `uvcvideo` failed its probe
+  control with error -5; the same camera model (`a108:2231`) and `/dev/video*`
+  work on the K1C and worked on earlier K1 SE boots. This looks like the
+  known intermittent dwc2/USB startup issue; retest after a reboot.
+
 ## Caveats
 
-- The K1 SE physical screen and touchscreen UI are expected to be dark/unusable;
-  this was not physically observed over SSH, but the kernel has no GC9503
-  (`lcm_id=1`) support. Headless operation is verified.
-- No print, heating, bed mesh, resonance motion, power-loss resume or safety
-  cutout test was run on the K1 SE; only G28 homing and ambient/idle sanity
-  checks.
-- Stock fallback slot 2 was verified byte-identical to backup but not booted.
-- No USB Ethernet dongle was attached; Wi-Fi only on this K1 SE.
-- To return the K1 SE to stock: `k1os-slot release` on K1C-NG, then reboot (or
-  use the USB mask-ROM marker swap if a future trial slot hangs before systemd).
-  Stock reflashes its own MCU firmware on a cold start.
+- No print or power-loss resume was run on the K1 SE; the touchscreen
+  self-check (`G28`, 25-point bed mesh, `SHAPER_CALIBRATE`, extruder PID) was
+  started from the GC9503 display, and idle sanity checks passed.
+- K1 SE has no enclosure: no chamber thermistor/fan1/fan2/chamber heater; the
+  chamber feature stays disabled and safety skips the absent sensor.
+- No USB Ethernet dongle is present on this K1 SE; Wi-Fi only.
+- The GC9503 display and GT911 touch input are verified by the on-screen
+  self-check driving G-code; the other five stock panel types remain
+  untested.
+- To return the K1 SE to stock: restore the p6/p8 backup or use USB mask-ROM
+  recovery; stock reflashes its own MCU firmware on a cold start.

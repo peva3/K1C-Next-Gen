@@ -3,12 +3,13 @@
 # K1C-NG
 
 > **K1C Next Gen / K1C-NG fork:** experimental fork of the upstream
-> open-source firmware for the Creality K1/K1C (K1C board
-> CR4CU220812S12). **K1C-NG 1.7.1 is released** with Linux 7.3.10, K1C-NG
-> branding, power-loss recovery, opt-in chamber profiles, diagnostics, safety
-> supervision, and Cura/OrcaSlicer/PrusaSlicer profiles (see
-> [docs/FEATURES.md](docs/FEATURES.md) and
-> [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md)). Our K1C runs K1C-NG OS with
+> open-source firmware for the Creality K1C/K1 SE (S12 board, Ingenic X2000).
+> **K1C-NG 1.7.2 is released** with Linux 7.3.10, K1C-NG branding, power-loss
+> recovery, opt-in chamber profiles, diagnostics, safety supervision,
+> Cura/OrcaSlicer/PrusaSlicer profiles and **K1 SE display support**
+> (`lcm_id=1` GC9503CV alongside the K1/K1C `lcm_id=3` ST7701 panel). See
+> [docs/FEATURES.md](docs/FEATURES.md), [docs/K1SE-PORT.md](docs/K1SE-PORT.md)
+> and [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md). Our K1C runs K1C-NG OS with
 > Linux 7.3.10 from kept slot 2; slot 1 holds the previous K1C-NG image as the
 > A/B fallback. See [TODO.md](TODO.md) and [docs/K1C-PORT.md](docs/K1C-PORT.md)
 > for probe findings, upgrade evidence, recovery plan and remaining checks).
@@ -73,7 +74,7 @@ datel-ui on the K1's 800×480 panel:
 ## Before you install
 
 - A Creality K1 with mainboard CR4CU220812S11 or S12 on stock firmware 1.3.x, and root access over SSH (Creality's rooting guide gives the password).
-- K1C-NG is tested on one printer. Read [the limitations](docs/LIMITATIONS.md) first; the most visible one: the screen works only with the panel the reference printer has (`lcm_id=3`); on another panel it stays dark after the boot logo, and Mainsail works as usual.
+- K1C-NG is tested on a K1C and a K1 SE. Read [the limitations](docs/LIMITATIONS.md) first: the touchscreen supports the two known panels (`lcm_id=3` ST7701 on K1/K1C and, since v1.7.2, `lcm_id=1` GC9503CV on K1 SE); on another panel it stays dark after the boot logo and Mainsail works as usual.
 - Back up the stock eMMC, see [docs/INSTALL.md](docs/INSTALL.md#back-up-the-emmc).
 
 ## Install
@@ -106,9 +107,9 @@ stock eMMC.
 
    ```bash
    # stock running slot 1 (root=/dev/mmcblk0p7): target slot 2
-   SLOT=2 KERNEL=k1c-ng-v1.7.1-xImage ROOTFS=k1c-ng-v1.7.1-rootfs.squashfs \
+   SLOT=2 KERNEL=k1c-ng-v1.7.2-xImage ROOTFS=k1c-ng-v1.7.2-rootfs.squashfs \
      PRINTER=root@<printer-ip> tools/flash-slot2.sh --write
-   SLOT=2 KERNEL=k1c-ng-v1.7.1-xImage ROOTFS=k1c-ng-v1.7.1-rootfs.squashfs \
+   SLOT=2 KERNEL=k1c-ng-v1.7.2-xImage ROOTFS=k1c-ng-v1.7.2-rootfs.squashfs \
      PRINTER=root@<printer-ip> tools/flash-slot2.sh --switch
    # if stock runs slot 2 instead, use SLOT=1 and the same two commands
    ```

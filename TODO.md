@@ -1,9 +1,9 @@
 # K1C Next Gen TODO
 
-Fork of [K1C-NG](https://github.com/datel-os/datel-os) for the Creality K1C.
-Current milestone: **K1C running K1C-NG 1.7.0 (Linux 7.3.10) from kept
-slot 1; v1.7.1 hotfix release fixes first-print chamber macro naming and
-load-cell tare calibration; download images/zip published.**
+Fork of [K1C-NG](https://github.com/datel-os/datel-os) for the Creality K1C
+and K1 SE.
+Current milestone: **K1C-NG 1.7.2 released (Linux 7.3.10) with K1 SE
+GC9503CV display support; K1C and K1 SE running 1.7.x from kept A/B slots.**
 
 Last updated: 2026-12-26
 
@@ -11,14 +11,19 @@ Last updated: 2026-12-26
 
 - Fork: `peva3/K1C-Next-Gen` (public fork of `datel-os/datel-os`).
 - Printer: K1C (2023), board `CR4CU220812S12`, X2000.
-  **Now running K1C-NG 1.7.0 (helix), Linux 7.3.10 from kept slot 1**
-  (`p5`/`p7`, marker `ota:kernel`, root `/dev/mmcblk0p7`, `keep: yes`),
-  installed from the published GitHub release through the in-UI/Moonraker
-  updater. Slot 2 (`p6`/`p8`) holds the previous 2026-12-26 feature image
-  (1.6.3 + feature packages) as the A/B fallback. The original stock 1.3.5.22
-  slot 2 was overwritten by the A/B feature update; its verified p1..p8
-  backups remain off-printer in the private workdir (stock OTA images are
-  still on p10).
+  **Running K1C-NG 1.7.2 (helix), Linux 7.3.10 from kept slot 1**
+  (`p5`/`p7`, marker `ota:kernel`, root `/dev/mmcblk0p7`, `keep: yes`).
+  Trial-boot checks passed 23/23 and the reboot kept the slot with ST7701
+  `lcm_id=3` mode (`21522` kHz) and live camera. Slot 2 (`p6`/`p8`) holds
+  v1.7.1 as the A/B fallback. The original stock 1.3.5.22 slot 2 was
+  overwritten by earlier A/B updates; its verified p1..p8 backups remain
+  off-printer in the private workdir (stock OTA images are still on p10).
+- Second printer: Creality K1 SE (open frame, no chamber; board
+  `CR4CU220812S12`, GC9503CV `lcm_id=1` display), running **K1C-NG 1.7.2**
+  with the GC9503CV kernel from kept slot 1 (`p5`/`p7`); display and touch
+  input verified (on-screen self-check drives G28/mesh/shaper G-code). Slot 2
+  holds the earlier GC9503-test v1.7.1 image as A/B fallback. Stock p1..p8
+  backups are kept off-printer. See `docs/K1SE-PORT.md`.
 - Key hardware finding: K1C stock FDT is byte-identical to Datel's K1 reference
   DTB (`hardware/k1-stock.dtb`); pinmux, GPIO consumers, vendor module params,
   and SoC peripherals match the K1. K1C differences are model config and
@@ -326,6 +331,34 @@ integrated centrally:
   `LOAD_CELL_ZERO` present, existing per-printer tare preserved, Klipper
   ready. Slot 1 holds v1.7.0 as A/B fallback.
 
+### v1.7.2 (2026-12-26)
+
+- [x] Built patched Linux 7.3.10 kernel for K1 SE display support in the local
+      QEMU TCG VM (`vm-build/run`), with same config/ABI as v1.7.1; only
+      `panel-sitronix-st7701.c` changed (GC9503CV init/mode/reset selected by
+      `lcm_id=1`). Kernel `k1c-ng-v1.7.2-xImage` 5,347,808 B SHA-256
+      `cdeb1c1c515735c983c72fa9d9f41d365ec3195b06bb00b4e813bb093e3c8a4e`.
+- [x] Built v1.7.2 rootfs from v1.7.1 base + repo overlay: `k1c-ng-v1.7.2-rootfs.squashfs`
+      52,637,696 B SHA-256
+      `a4f2de7508673275a4ad39791ed02ba37f7a06e32ef8e1a30c9bdedb9f644f4f`;
+      reports `K1C-NG 1.7.2 (helix)`, `VERSION_ID=1.7.2`, `BUILD_ID=20261226`.
+- [x] Published K1C-NG v1.7.2 release with `k1c-ng-v1.7.2-xImage`,
+      `k1c-ng-v1.7.2-rootfs.squashfs`, `SHA256SUMS`,
+      `k1c-ng-v1.7.2-release.zip` (57,989,411 B SHA-256
+      `77f09c08aa125fc74b3c27a02f15dc92b30e68105ff1e20581bfcb769d174807`),
+      release notes `docs/RELEASE-NOTES-v1.7.2.md`.
+- [x] K1 SE trial boot of v1.7.2 (slot 1): GC9503 mode
+      `480x800` 50 Hz/23220 kHz, connector connected, framebuffer renders UI,
+      `k1cng-ui` ready, systemd running 0 failed, 23/23 release checks passed
+      on the trial boot. Kept and rebooted v1.7.2 in slot 1; slot 2 holds the
+      previous GC9503-test v1.7.1 image as A/B fallback. Touch input verified
+      by on-screen self-check driving G28, mesh and shaper G-code.
+- [x] Rebuilt v1.7.2 release assets with the GC9503 patch and seed-webcam
+      fix; published to GitHub releases (tag `v1.7.2`).
+- [x] Updated K1C to v1.7.2 via the updater: trial boot slot 1 passed 23/23
+      release checks (camera live), kept and rebooted; ST7701 mode unchanged
+      (`21522` kHz) and slot 2 keeps v1.7.1 as fallback.
+
 ## Phase 7 - Post-release setup checks and second printer (2026-12-26)
 
 - [x] Investigate the K1C initial-setup first homing failure that succeeded on
@@ -376,15 +409,19 @@ integrated centrally:
       (panel unsupported). See `docs/K1SE-PORT.md`.
 - [x] Updated docs/TODO for the K1 SE probe/install and homing investigation
       (`docs/K1SE-PORT.md`, `LIMITATIONS.md`, README docs index).
-- [ ] Fix fresh-install v1.7.1 issues in the repo for a future release:
-      avoid seeding reference-K1 tare counts (or auto-zero safely before
-      homing/initial setup), and make `k1os-seed-webcam` handle a missing
-      `mainsail/general` key gracefully (fresh Moonraker DB currently logs a
-      404/timeout and leaves `k1os-seed-webcam.service` failed until the key
-      is created). K1 SE and K1C both required the tare workaround.
-- [ ] Optional K1 SE display support if wanted: add GC9503CV `lcm_id=1`
-      panel driver/device tree and touchscreen UI validation; currently only
-      the ST7701 `lcm_id=3` panel is supported (screen dark, headless works).
+- [x] Fresh-install Moonraker seeding fix in v1.7.2: `k1os-seed-webcam`
+      catches HTTP 404 for a missing `mainsail/general` key, creates it with
+      `printername=K1C-NG`, so `k1os-seed-webcam.service` no longer fails on a
+      brand-new database. Still open: make fresh-install tare seeding safe
+      without manual `LOAD_CELL_ZERO` (auto-zero or no reference-K1 counts).
+- [x] K1 SE display support in v1.7.2: reverse-engineered stock
+      `lcd_gc9503cv_ue_480_800.ko` (init list, reset/power timing,
+      `lcdc_data` mode/flags), added runtime `lcm_id=1` selection in
+      `panel-sitronix-st7701.c`, kept `lcm_id=3` ST7701 for K1/K1C; built
+      the patched 7.3.10 kernel in the QEMU TCG build environment, trial
+      booted K1 SE, verified GC9503 mode `480x800`/50 Hz/23220 kHz,
+      rendered framebuffer UI, `k1cng-ui` ready, 23/23 release checks,
+      kept and deployed v1.7.2. See `docs/K1SE-PORT.md`.
 - [ ] Follow-up: defer `k1os_update` while the initial-setup G-code sequence
       is running (it only checks print state and interrupted SHAPER_CALIBRATE
       during the K1C self-check); also tidy the minor `safety.log` missing

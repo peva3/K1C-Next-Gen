@@ -4,7 +4,7 @@ A webcam stored in Moonraker's database stays editable in the UI, unlike one
 defined in moonraker.conf. Each step runs once, marked by its own file, so a
 camera the user deleted or changed later stays that way; a step added in a
 newer release still runs once on a printer that has the older ones."""
-import json, os, sys, time, urllib.request
+import json, os, sys, time, urllib.error, urllib.request
 
 BASE = "http://127.0.0.1:7125"
 MARKER = "/usr/data/k1os/webcam-seeded"
@@ -49,8 +49,14 @@ def seed_first():
 def seed_name():
     # Mainsail shows the printer's name in its title bar; set it once, the UI
     # keeps it editable. On upgrade from K1C-NG, rename the old default.
-    item = req("/server/database/item?namespace=mainsail&key=general")
-    general = item.get("value")
+    # A fresh Moonraker database has no mainsail/general key yet (GET 404).
+    try:
+        item = req("/server/database/item?namespace=mainsail&key=general")
+        general = item.get("value")
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        general = {}
     if not isinstance(general, dict):
         general = {}
     if general.get("printername") in (None, "", "Datel"):

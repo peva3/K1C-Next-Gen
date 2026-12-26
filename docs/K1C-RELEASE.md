@@ -13,7 +13,7 @@ For a release tag `vX.Y.Z` (for example `v1.7.0`):
 
 | Asset | Purpose |
 |---|---|
-| `k1c-ng-vX.Y.Z-xImage` | Linux 7.3.10 kernel for the K1C, written to `mmcblk0p5` (slot 1) or `mmcblk0p6` (slot 2) |
+| `k1c-ng-vX.Y.Z-xImage` | Linux 7.3.10 kernel for the K1C and K1 SE (v1.7.2+ selects ST7701 `lcm_id=3` or GC9503CV `lcm_id=1`), written to `mmcblk0p5` (slot 1) or `mmcblk0p6` (slot 2) |
 | `k1c-ng-vX.Y.Z-rootfs.squashfs` | K1C-NG root filesystem (rootfs), written to `mmcblk0p7` (slot 1) or `mmcblk0p8` (slot 2) |
 | `SHA256SUMS` | SHA-256 checksums of the kernel and rootfs; the in-UI updater downloads and checks this file |
 | `k1c-ng-vX.Y.Z-release.zip` | convenience bundle of the two images, `SHA256SUMS`, an install README and the flash/recovery tools |

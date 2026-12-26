@@ -17,7 +17,8 @@ inherit kernel
 # K1C probe found the stock K1C device tree byte-identical to the K1 reference,
 # so the same K1 device tree is used (see docs/K1C-PORT.md and TODO.md).
 SRC_URI = "git://github.com/datel-os/k1-linux.git;protocol=https;branch=main \
-           file://k1c-extra.cfg"
+           file://k1c-extra.cfg \
+           file://0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch"
 SRCREV = "259bd3bf660f5e5d85326658b4ecf74f28131b31"
 S = "${WORKDIR}/git"
 
