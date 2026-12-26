@@ -16,7 +16,8 @@ inherit kernel
 # K1C Next Gen upgrades Datel OS's 6.18.66 pin to this 7.3.10 kernel; the
 # K1C probe found the stock K1C device tree byte-identical to the K1 reference,
 # so the same K1 device tree is used (see docs/K1C-PORT.md and TODO.md).
-SRC_URI = "git://github.com/datel-os/k1-linux.git;protocol=https;branch=main"
+SRC_URI = "git://github.com/datel-os/k1-linux.git;protocol=https;branch=main \
+           file://k1c-extra.cfg"
 SRCREV = "259bd3bf660f5e5d85326658b4ecf74f28131b31"
 S = "${WORKDIR}/git"
 
@@ -50,6 +51,8 @@ do_configure:prepend() {
     cp ${S}/arch/mips/configs/k1_defconfig ${WORKDIR}/defconfig
     printf '%s\n' 'CONFIG_EXTRA_FIRMWARE="regulatory.db regulatory.db.p7s"' \
         'CONFIG_EXTRA_FIRMWARE_DIR="k1os-firmware"' >> ${WORKDIR}/defconfig
+    # K1C Next Gen: USB CDC-NCM for the K1C's RTL8156 USB Ethernet adapter.
+    cat ${WORKDIR}/k1c-extra.cfg >> ${WORKDIR}/defconfig
     rm -f ${B}/.config
 }
 
@@ -66,6 +69,7 @@ do_configure:prepend() {
 do_configure:append() {
     for opt in CONFIG_MACH_INGENIC_SOC=y CONFIG_X2000_CREALITY_K1=y CONFIG_BUILTIN_DTB=y \
                CONFIG_SQUASHFS_XZ=y CONFIG_BRCMFMAC=m \
+               CONFIG_USB_NET_CDC_NCM=m CONFIG_USB_NET_CDCETHER=m \
                'CONFIG_EXTRA_FIRMWARE="regulatory.db regulatory.db.p7s"' 'CONFIG_EXTRA_FIRMWARE_DIR="k1os-firmware"' \
                CONFIG_USB_VIDEO_CLASS=y CONFIG_K1OS_HELIX=y \
                CONFIG_ZRAM=y CONFIG_LRU_GEN=y CONFIG_LRU_GEN_ENABLED=y CONFIG_SCHEDSTATS=y \
