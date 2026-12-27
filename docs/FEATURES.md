@@ -150,6 +150,10 @@ state this limitation honestly; no RPM is invented. Details, evidence and
 future options (port pulse-counter/FanTachometer to zklippy, MCU autonomous
 watchdog, external tach hardware) are in [FAN-FEEDBACK.md](FAN-FEEDBACK.md).
 
+## Filament runout sensors
+
+Both printers have two filament switches: `filament_sensor` (mainboard `PC15`) and `filament_sensor_2` (nozzle MCU `PA10`). `k1os-kalico-config` adds `debounce_delay: 1.0` to both when no value is set, preserving user values, so brief electrical glitches do not fire `runout event detected` and pause a healthy print. Both sensors use `pause_on_runout: true` by default (the nozzle sensor pauses on real runout). If the mainboard switch keeps false-triggering, disable only its pause/runout action (`pause_on_runout: false`, remove `runout_gcode`) and leave `filament_sensor_2` active; check/replace the PC15 wiring. See [KALICO.md](KALICO.md#what-the-configuration-conversion-does) and [INSTALL.md](INSTALL.md#first-start-checklist-and-known-first-boot-fixes).
+
 ## Building and testing the image locally
 
 The feature rootfs is built from the K1C-NG base rootfs with

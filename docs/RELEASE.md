@@ -1,6 +1,6 @@
-# Releasing K1C-NG
+﻿# Releasing K1C-NG
 
-This is the release guide for **peva3/K1C-Next-Gen**. Releases are produced manually from a clean checkout of `main` and published with the GitHub CLI — there are **no GitHub Actions workflows** in this repository. For the detailed local rootfs build and overlay commands, see [K1C-RELEASE.md](K1C-RELEASE.md).
+This is the release guide for **peva3/K1C-Next-Gen**. Releases are produced manually from a clean checkout of `main` and published with the GitHub CLI â€” there are **no GitHub Actions workflows** in this repository. For the detailed local rootfs build and overlay commands, see [K1C-RELEASE.md](K1C-RELEASE.md).
 
 ## Release assets
 
@@ -12,8 +12,8 @@ Every release tag `vX.Y.Z` publishes these assets:
 | `k1c-ng-vX.Y.Z-rootfs.squashfs` | Root filesystem for `mmcblk0p7`/`p8`: Klipper/Kalico (`zklippy`), wait-free Mainsail/Moonraker, K1C-NG touch UI, camera/Helix, power-loss recovery, chamber profiles, diagnostics, safety supervisor, slicer profiles and K1C-NG branding. |
 | `SHA256SUMS` | SHA-256 sums for the xImage and rootfs; used by the in-UI updater. |
 | `k1c-ng-vX.Y.Z-release.zip` | The xImage, rootfs, `SHA256SUMS`, `README-INSTALL.md`, `tools/flash-slot2.sh` and `tools/usbboot/` in one download for stock installs. |
-| `k1c-ng-vX.Y.Z-zklippy-src.tar.gz` | Corresponding GPL-3.0 source for the zklippy binary in the image (from v1.7.4 onward; earlier releases reference the base release source). |
-| `k1c-ng-vX.Y.Z-k1cng-ui-src.tar.gz` | Corresponding GPL-3.0 source for the touchscreen binary (`k1cng-ui`) in the image (from v1.7.4 onward; earlier releases reference the base release source). |
+| `k1c-ng-vX.Y.Z-zklippy-src.tar.gz` | Corresponding GPL-3.0 source for the zklippy binary in the image (from v1.7.5 onward; earlier releases reference the base release source). |
+| `k1c-ng-vX.Y.Z-k1cng-ui-src.tar.gz` | Corresponding GPL-3.0 source for the touchscreen binary (`k1cng-ui`) in the image (from v1.7.5 onward; earlier releases reference the base release source). |
 
 The rootfs is read-only SquashFS with a shared writable `/usr/data` (p10). Never include a bootloader (SPL/U-Boot), the RTOS `zero.bin`, or partition `mmcblk0p9` content in any release asset. The updater only accepts the `xImage`, rootfs and `SHA256SUMS` names above; the zip and source archives are ignored by the updater.
 
@@ -21,7 +21,7 @@ The rootfs is read-only SquashFS with a shared writable `/usr/data` (p10). Never
 
 - Bump `DISTRO_VERSION` in `meta-creality-k1/conf/distro/k1os.conf` (and optionally `DISTRO_CODENAME`). The same version must be used in tags, release asset names, README examples, `README-INSTALL.md` and release notes.
 - Tags are annotated `vX.Y.Z` and must point at the commit that builds the assets.
-- Patch releases (v1.7.3, v1.7.4, ...) are appropriate for targeted fixes that keep the same kernel and base rootfs; bump the minor version when the kernel, rootfs build recipe, or feature set changes substantially.
+- Patch releases (v1.7.3, v1.7.5, ...) are appropriate for targeted fixes that keep the same kernel and base rootfs; bump the minor version when the kernel, rootfs build recipe, or feature set changes substantially.
 
 ## Build locally
 
@@ -90,8 +90,8 @@ gh release create vX.Y.Z -R peva3/K1C-Next-Gen \
 - Run a trial install on real hardware before marking a release as recommended: write the inactive slot, reboot into the trial, verify version, systemd (`0 failed`), UI, Klipper ready, Moonraker warnings/failed components empty, camera, display mode (`lcm_id=3` 21522 kHz on K1C, `lcm_id=1` 23220 kHz on K1 SE), and an upload through nginx returns HTTP 201.
 - Retest the upload path and safety supervisor on both printer models after any change to Moonraker/nginx or safety code.
 - Keep the previous release in the other slot as the A/B fallback; only run `k1os-slot keep` after the trial passes. A failed trial can be returned to the previous slot by power-cycling before keep.
-- No release replaces the stock bootloader or partition p9; the eMMC `p1`–`p8` stock backup should stay off-printer.
+- No release replaces the stock bootloader or partition p9; the eMMC `p1`â€“`p8` stock backup should stay off-printer.
 
 ## Licensing
 
-K1C-NG's own files are MIT. Releases must preserve GPL-3.0 source availability for zklippy and the touch UI. From v1.7.4 onward attach `k1c-ng-vX.Y.Z-zklippy-src.tar.gz` and `k1c-ng-vX.Y.Z-k1cng-ui-src.tar.gz` to the GitHub release and list them in [LICENSES.md](LICENSES.md) and the release notes.
+K1C-NG's own files are MIT. Releases must preserve GPL-3.0 source availability for zklippy and the touch UI. From v1.7.5 onward attach `k1c-ng-vX.Y.Z-zklippy-src.tar.gz` and `k1c-ng-vX.Y.Z-k1cng-ui-src.tar.gz` to the GitHub release and list them in [LICENSES.md](LICENSES.md) and the release notes.

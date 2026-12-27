@@ -303,12 +303,59 @@ def add_mcu_baud_include(path):
     print("k1os-kalico-config: %s now includes %s" % (path, MCU_BAUD_INCLUDE))
 
 
+# Mainboard PC15 and nozzle-board PA10 filament switches can glitch briefly
+# while filament is present; Klipper's filament_switch_sensor defaults to no
+# debounce (debounce_delay: 0), so a short pulse fires a runout event and pauses
+# the print (or fires at 0% during START_PRINT). Set a 1 s debounce on the two
+# stock sensors when the user has not chosen a value. Never overwrite an
+# existing debounce_delay (including the pause_on_runout: false workaround).
+FILAMENT_SENSOR_SECTIONS = (
+    "filament_switch_sensor filament_sensor",
+    "filament_switch_sensor filament_sensor_2",
+)
+FILAMENT_SENSOR_DEBOUNCE = "1.0"
+
+
+def add_filament_sensor_debounce(path):
+    if not os.path.exists(path):
+        return
+    text = open(path).read()
+    out, changed = [], False
+    for name, lines in sections(text):
+        if name in FILAMENT_SENSOR_SECTIONS:
+            opts = {}
+            for l in lines[1:]:
+                if l.lstrip().startswith("#") or ":" not in l:
+                    continue
+                k, _, _v = l.partition(":")
+                opts[k.strip()] = True
+            if "debounce_delay" not in opts:
+                trailing = []
+                while lines and not lines[-1].strip():
+                    trailing.insert(0, lines.pop())
+                lines = lines + ["debounce_delay: %s\n" % FILAMENT_SENSOR_DEBOUNCE] + trailing
+                changed = True
+                print("k1os-kalico-config: set %s debounce_delay=%s"
+                      % (name, FILAMENT_SENSOR_DEBOUNCE))
+        out.extend(lines)
+    if not changed:
+        return
+    new = "".join(out)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(new)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
 def main():
     if os.path.exists(MARK):
         split_tare(os.path.join(CFG, "printer.cfg"))
         add_later_includes(os.path.join(CFG, "k1os_kalico.cfg"))
         add_chamber_hooks(os.path.join(CFG, "k1os_kalico.cfg"))
         add_mcu_baud_include(os.path.join(CFG, "printer.cfg"))
+        add_filament_sensor_debounce(os.path.join(CFG, "printer.cfg"))
         return 0
     if not os.path.exists(os.path.join(CFG, "printer.cfg")):
         print("k1os-kalico-config: no printer.cfg yet", file=sys.stderr)
@@ -339,6 +386,7 @@ def main():
             sub_file(os.path.join(CFG, f), [(r"printer\.custom_macro\.", "printer['gcode_macro _K1OS_PARAMS'].")])
     add_chamber_hooks(os.path.join(CFG, "k1os_kalico.cfg"))
     add_mcu_baud_include(os.path.join(CFG, "printer.cfg"))
+    add_filament_sensor_debounce(os.path.join(CFG, "printer.cfg"))
     open(MARK, "w").write(bak + "\n")
     print("k1os-kalico-config: converted, backup in " + bak)
     return 0

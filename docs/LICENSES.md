@@ -1,4 +1,4 @@
-# Licensing
+﻿# Licensing
 
 K1C-NG's own code, recipes, scripts, documentation and artwork are under the MIT license ([LICENSE](../LICENSE)). The image contains third-party software under its own licenses; every recipe in `meta-creality-k1` names its license and the exact source commit or URL used to build it.
 
@@ -6,9 +6,9 @@ K1C-NG's own code, recipes, scripts, documentation and artwork are under the MIT
 |---|---|---|
 | Linux 7.3.10 with K1/K1C/K1 SE support (built-in panel driver and DT) | GPL-2.0 | Kernel source and exact commit are recorded in `meta-creality-k1/recipes-kernel/linux/linux-x2000_7.3.bb`; the K1C-NG GC9503 patch is in `meta-creality-k1/recipes-kernel/linux/files/`. X2000 support is derived from the public NebulaOS kernel work where mainline lacks it, as noted at the top of individual files. |
 | Kalico (example configs/docs) and open MCU firmware | GPL-3.0 | Kalico `pellcorp/kalico` (commit in `meta-creality-k1/recipes-printer/kalico/kalico_git.bb`); MCU firmware source commit in `meta-creality-k1/recipes-printer/k1-mcu-firmware/k1-mcu-firmware_git.bb` |
-| zklippy, Kalico's host ported to Zig | GPL-3.0 | Source archive attached to each K1C-NG release from v1.7.4 onward: `k1c-ng-vX.Y.Z-zklippy-src.tar.gz` (corresponds to the zklippy binary in the rootfs; the binary is unchanged from the base 1.6.3 image while the host source commit stays listed in `meta-creality-k1/recipes-printer/zklippy/zklippy_git.bb`). Earlier releases reference the base release's source archive. |
+| zklippy, Kalico's host ported to Zig | GPL-3.0 | Source archive attached to each K1C-NG release from v1.7.5 onward: `k1c-ng-vX.Y.Z-zklippy-src.tar.gz` (corresponds to the zklippy binary in the rootfs; the binary is unchanged from the base 1.6.3 image while the host source commit stays listed in `meta-creality-k1/recipes-printer/zklippy/zklippy_git.bb`). Earlier releases reference the base release's source archive. |
 | Moonraker, Mainsail, moonraker-timelapse | GPL-3.0 | Upstream projects; source commits are recorded in their recipes under `meta-creality-k1/recipes-printer/` |
-| k1cng-ui (K1C-NG touch screen; LVGL 9.3, Montserrat, Material Symbols inside) | GPL-3.0 (LVGL MIT, Montserrat OFL-1.1, Material Symbols Apache-2.0) | Source archive attached to each K1C-NG release from v1.7.4 onward: `k1c-ng-vX.Y.Z-k1cng-ui-src.tar.gz` (K1C-NG's renamed/rebranded build of the touch UI binary; exact source commit in `meta-creality-k1/recipes-printer/datel-ui/datel-ui_git.bb`). Earlier releases reference the base release's source archive. |
+| k1cng-ui (K1C-NG touch screen; LVGL 9.3, Montserrat, Material Symbols inside) | GPL-3.0 (LVGL MIT, Montserrat OFL-1.1, Material Symbols Apache-2.0) | Source archive attached to each K1C-NG release from v1.7.5 onward: `k1c-ng-vX.Y.Z-k1cng-ui-src.tar.gz` (K1C-NG's renamed/rebranded build of the touch UI binary; exact source commit in `meta-creality-k1/recipes-printer/datel-ui/datel-ui_git.bb`). Earlier releases reference the base release's source archive. |
 | Mbed TLS 3.6.2 (DTLS handshake for WebRTC inside `k1os-camera`) | Apache-2.0 | Upstream Mbed TLS project |
 | Zig 0.17.1 (build tool only) | MIT | ziglang.org |
 | Spleen bitmap font | BSD-2-Clause | fcambus/spleen |

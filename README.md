@@ -1,10 +1,10 @@
-<img src="docs/logo.svg" width="96" align="right" alt="K1C-NG">
+﻿<img src="docs/logo.svg" width="96" align="right" alt="K1C-NG">
 
 # K1C-NG
 
-**Independent open firmware for the Creality K1C and K1 SE.** K1C-NG replaces the stock system with a current Linux kernel, Klipper on open MCU firmware, the touch screen, Mainsail/Moonraker and a hardware-encoded camera — while keeping an A/B slot to fall back to the previous system.
+**Independent open firmware for the Creality K1C and K1 SE.** K1C-NG replaces the stock system with a current Linux kernel, Klipper on open MCU firmware, the touch screen, Mainsail/Moonraker and a hardware-encoded camera â€” while keeping an A/B slot to fall back to the previous system.
 
-**Latest release: [v1.7.4](https://github.com/peva3/K1C-Next-Gen/releases/latest)** · Linux 7.3.10 · K1C + K1 SE · MIT and GPL
+**Latest release: [v1.7.5](https://github.com/peva3/K1C-Next-Gen/releases/latest)** Â· Linux 7.3.10 Â· K1C + K1 SE Â· MIT and GPL
 
 K1C-NG is developed and released at **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**. The project notes the base codebase it started from in [docs/LICENSES.md](docs/LICENSES.md) and in the source files of the image; day-to-day development, downloads, issues and documentation live here.
 
@@ -18,8 +18,8 @@ K1C-NG is developed and released at **[peva3/K1C-Next-Gen](https://github.com/pe
 - **Power-loss recovery**: checkpoints the active print to `/usr/data/k1os/powerloss` every 10 seconds and offers manual `POWERLOSS_RESUME` at the next complete layer after a power loss (auto-resume off by default).
 - **Safety supervisor** (`k1os_safety`): monitors chamber and MCU temperatures, heater overshoot/undershoot, sensor faults, Klipper disconnects and MCU serial errors; logs, beeps, prints console messages and runs a configurable critical action (`heaters_off` by default). Heater-off cool-down during the start sequence is ignored.
 - **Opt-in chamber and material profiles** (`k1os-chamber`): default **off** so open-frame K1 SE printers are unaffected; when enabled, provides PLA/PETG/TPU/ABS/ASA/PA/PC guidance, chamber fan policy, venting and bounded heat-soak support for the K1C's passive enclosure.
-- **Mechanical diagnostics** (`k1os-diag`): resonance CSV analysis with SVG plots, bed-mesh checks, status summary and load-cell zero (`LOAD_CELL_ZERO`). Zklippy-supported features only — Python Klipper extras are not loaded.
-- **Slicer profiles**: ready-to-import Cura, OrcaSlicer and PrusaSlicer profiles under `/usr/share/k1c-ng/slicer-profiles/` (also in [`profiles/`](profiles/)). The Cura PLA 0.20 baseline is a field-tested profile (225 °C, bed 45/55 °C, 150 mm/s, 0.8 mm retraction) verified on stock K1C and K1 SE hardware.
+- **Mechanical diagnostics** (`k1os-diag`): resonance CSV analysis with SVG plots, bed-mesh checks, status summary and load-cell zero (`LOAD_CELL_ZERO`). Zklippy-supported features only â€” Python Klipper extras are not loaded.
+- **Slicer profiles**: ready-to-import Cura, OrcaSlicer and PrusaSlicer profiles under `/usr/share/k1c-ng/slicer-profiles/` (also in [`profiles/`](profiles/)). The Cura PLA 0.20 baseline is a field-tested profile (225 Â°C, bed 45/55 Â°C, 150 mm/s, 0.8 mm retraction) verified on stock K1C and K1 SE hardware.
 - **Reliable large uploads**: nginx and Moonraker let Cura object processing continue in the background, so a 37 MB G-code upload returns HTTP 201 in seconds instead of timing out at 60 seconds.
 - **Safe A/B updates**: two system slots; a new release starts as a trial and a power cycle returns to the previous slot until you keep it. Updater checks GitHub releases in this repository.
 - **Stays up**: hardware watchdog, zram compressed swap, journal retained across reboots and a flight recorder of the moments before Klipper stops.
@@ -28,25 +28,25 @@ K1C-NG is developed and released at **[peva3/K1C-Next-Gen](https://github.com/pe
 
 | Printer | Board | Display (`lcm_id`) | Status |
 |---|---|---|---|
-| Creality K1C (2023) | CR4CU220812S12, Ingenic X2000, 214 MB RAM | ST7701 480×800 (`lcm_id=3`) | Supported and tested on our K1C |
-| Creality K1 SE | CR4CU220812S12, Ingenic X2000, open frame (no chamber/fans) | GC9503CV 480×800 (`lcm_id=1`) | Supported from v1.7.2; display and GT911 touch verified |
+| Creality K1C (2023) | CR4CU220812S12, Ingenic X2000, 214 MB RAM | ST7701 480Ã—800 (`lcm_id=3`) | Supported and tested on our K1C |
+| Creality K1 SE | CR4CU220812S12, Ingenic X2000, open frame (no chamber/fans) | GC9503CV 480Ã—800 (`lcm_id=1`) | Supported from v1.7.2; display and GT911 touch verified |
 | Other K1/K1C revisions | S11/S12, other panels | Only `lcm_id=1` and `lcm_id=3` are driven | Review [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before flashing |
 
-K1C and K1 SE share the same mainboard family, partition layout, three MCUs, load cells, ADXL345, camera and 220×220×250 mm CoreXY mechanics. The K1C adds an enclosed chamber with passive heating, chamber/exhaust fans and a chamber thermistor; K1 SE has no chamber hardware and K1C-NG's chamber feature remains disabled by default there.
+K1C and K1 SE share the same mainboard family, partition layout, three MCUs, load cells, ADXL345, camera and 220Ã—220Ã—250 mm CoreXY mechanics. The K1C adds an enclosed chamber with passive heating, chamber/exhaust fans and a chamber thermistor; K1 SE has no chamber hardware and K1C-NG's chamber feature remains disabled by default there.
 
 ## Quick start
 
-1. **Read** [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and [docs/INSTALL.md](docs/INSTALL.md). Back up the stock eMMC (`p1`–`p8`) off-printer and verify MD5s before writing anything.
+1. **Read** [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and [docs/INSTALL.md](docs/INSTALL.md). Back up the stock eMMC (`p1`â€“`p8`) off-printer and verify MD5s before writing anything.
 2. **Download** a release from [Releases](https://github.com/peva3/K1C-Next-Gen/releases):
-   - `k1c-ng-v1.7.4-xImage` — kernel for slot 1 (`mmcblk0p5`) or slot 2 (`mmcblk0p6`)
-   - `k1c-ng-v1.7.4-rootfs.squashfs` — root filesystem for slot 1 (`mmcblk0p7`) or slot 2 (`mmcblk0p8`)
-   - `k1c-ng-v1.7.4-release.zip` — both images plus `SHA256SUMS`, install notes, flashing script and USB recovery helper
-   - `SHA256SUMS` — checksums used by the updater
+   - `k1c-ng-v1.7.5-xImage` â€” kernel for slot 1 (`mmcblk0p5`) or slot 2 (`mmcblk0p6`)
+   - `k1c-ng-v1.7.5-rootfs.squashfs` â€” root filesystem for slot 1 (`mmcblk0p7`) or slot 2 (`mmcblk0p8`)
+   - `k1c-ng-v1.7.5-release.zip` â€” both images plus `SHA256SUMS`, install notes, flashing script and USB recovery helper
+   - `SHA256SUMS` â€” checksums used by the updater
 3. **Check which slot stock boots**: `grep -o 'root=/dev/mmcblk0p[0-9]*' /proc/cmdline` on stock. `p7` = slot 1, `p8` = slot 2. Stock K1C 1.3.5.22 and K1 SE usually boot slot 2, so write **slot 1**.
 4. **Flash the inactive slot** over SSH with `tools/flash-slot2.sh` (`SLOT=1`, `IDLE=1` on stock, `--write` then `--switch`); see [docs/INSTALL.md](docs/INSTALL.md) for full commands and the newer updater path.
 5. **Cold power-cycle** the printer so the open MCU firmware is loaded. K1C-NG starts as a trial; open `http://<printer-ip>/` or use the screen, check it works, then run `SLOT_KEEP` / `k1os-slot keep`. Before keep, power-cycling returns to the previous slot.
 
-Already running K1C-NG? Keep the running slot first (`k1os-slot keep`), then update from **Settings → System update** or `POST /server/k1os/update/check` followed by `/server/k1os/update/install` on port 7125. The updater downloads `k1c-ng-<tag>-xImage`, `k1c-ng-<tag>-rootfs.squashfs` and `SHA256SUMS` from this repository, verifies them, writes the inactive slot and sets up a trial boot.
+Already running K1C-NG? Keep the running slot first (`k1os-slot keep`), then update from **Settings â†’ System update** or `POST /server/k1os/update/check` followed by `/server/k1os/update/install` on port 7125. The updater downloads `k1c-ng-<tag>-xImage`, `k1c-ng-<tag>-rootfs.squashfs` and `SHA256SUMS` from this repository, verifies them, writes the inactive slot and sets up a trial boot.
 
 ## Documentation
 
@@ -73,7 +73,7 @@ Already running K1C-NG? Keep the running slot first (`k1os-slot keep`), then upd
 
 ## Building and releases
 
-K1C-NG releases are built manually and published with `gh` — there are no GitHub Actions workflows. The kernel is built from the pinned Linux 7.3.10 source plus K1C-NG's GC9503 panel patch; the rootfs is assembled from a verified base K1C-NG 1.6.3 rootfs, rebranded, and overlaid with this repository's feature files. The exact local build, test and release steps are in [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) and [docs/RELEASE.md](docs/RELEASE.md). GPL source archives for the binary components from the base image are attached to the releases alongside the images where required.
+K1C-NG releases are built manually and published with `gh` â€” there are no GitHub Actions workflows. The kernel is built from the pinned Linux 7.3.10 source plus K1C-NG's GC9503 panel patch; the rootfs is assembled from a verified base K1C-NG 1.6.3 rootfs, rebranded, and overlaid with this repository's feature files. The exact local build, test and release steps are in [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) and [docs/RELEASE.md](docs/RELEASE.md). GPL source archives for the binary components from the base image are attached to the releases alongside the images where required.
 
 ## License
 

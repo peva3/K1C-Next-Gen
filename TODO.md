@@ -322,6 +322,28 @@ integrated centrally:
   `LOAD_CELL_ZERO` present, existing per-printer tare preserved, Klipper
   ready. Slot 1 holds v1.7.0 as A/B fallback.
 
+### v1.7.5 (2026-12-27)
+
+- [x] Diagnosed random K1C pauses: mainboard `PC15` filament switch
+      (`filament_sensor`) false-fired `runout event detected` while filament
+      was loaded, pausing a mid-print run and a restarted print at 0% during
+      `START_PRINT`; not clog/mechanics/safety. `filament_sensor_2` never fired.
+- [x] K1C workaround applied live: backup `printer.cfg.bak-filament-20261227-025851`,
+      `filament_sensor` `pause_on_runout: false` + removed `runout_gcode`,
+      `filament_sensor_2` kept active with `debounce_delay: 0.5`; canceled
+      paused print, discarded checkpoint, restarted Klipper and verified ready.
+- [x] Repo fix: `k1os-kalico-config` now adds `debounce_delay: 1.0` to both
+      stock filament sensors if unset (idempotent, preserves existing values,
+      runs both on conversion and every startup); docs updated in INSTALL,
+      KALICO, FEATURES. Format/idempotency/regression fixture tests passed.
+- [x] Built v1.7.5 rootfs (`k1c-ng-v1.7.5-rootfs.squashfs`, 52,228,096 B
+      SHA-256 `0e058c990a6440e635f42ffc17b3364f6720f968de2169d6eeca7cc2cc0926dd`;
+      `K1C-NG 1.7.5 (helix)`), unchanged kernel, release zip 57,598,030 B
+      SHA-256 `22a5630a867de590d396587d3693ebcc3d2b93ee251ee372778400e05a7e499b`;
+      GPL source archives `k1c-ng-v1.7.5-zklippy-src.tar.gz` and
+      `k1c-ng-v1.7.5-k1cng-ui-src.tar.gz` attached.
+- [ ] Publish v1.7.5 GitHub release; optionally update K1 SE/K1C later.
+
 ### v1.7.4 (2026-12-26)
 
 - [x] Diagnosed K1 SE "Extrude below minimum temp" failure on a test print:
