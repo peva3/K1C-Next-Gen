@@ -1,19 +1,19 @@
 # K1C-NG TODO
 
 Project: **[K1C-NG](https://github.com/peva3/K1C-Next-Gen)** for the Creality K1C and K1 SE.
-Current milestone: **K1C-NG 1.7.4 released (Linux 7.3.10) with K1 SE GC9503CV
-display support, non-blocking uploads and the safety overshoot cool-down fix;
-K1C and K1 SE both running 1.7.4 from kept slot 1.**
+Current milestone: **K1C-NG 1.7.5 released (Linux 7.3.10): filament runout
+debounce fix, safety overshoot and upload fixes, K1 SE GC9503CV support;
+K1C on 1.7.5 kept slot 2, K1 SE on 1.7.4 kept slot 1.**
 
-Last updated: 2026-12-26
+Last updated: 2026-12-27
 
 ## Status snapshot
 
 - Repository: `peva3/K1C-Next-Gen` (independent K1C-NG project; see `README.md`).
-- K1C (2023, board `CR4CU220812S12`, X2000): **K1C-NG 1.7.4 (helix), Linux
-  7.3.10, kept slot 1** (`p5`/`p7`, marker `ota:kernel`, root
-  `/dev/mmcblk0p7`, `keep: yes`); ST7701 `lcm_id=3` display (`21522` kHz),
-  `/dev/video0/1` camera live, systemd running 0 failed. Slot 2 holds v1.7.3
+- K1C (2023, board `CR4CU220812S12`, X2000): **K1C-NG 1.7.5 (helix), Linux
+  7.3.10, kept slot 2** (`p6`/`p8`, marker `ota:kernel2`, root
+  `/dev/mmcblk0p8`, `keep: yes`); ST7701 `lcm_id=3` display (`21522` kHz),
+  `/dev/video0/1` camera live, systemd running 0 failed. Slot 1 holds v1.7.4
   as the A/B fallback. Original stock backups p1..p8 are kept off-printer.
 - K1 SE (open frame, no chamber; board `CR4CU220812S12`, GC9503CV `lcm_id=1`):
   **K1C-NG 1.7.4 (helix), Linux 7.3.10, kept slot 1** (`p5`/`p7`), display and
@@ -29,8 +29,9 @@ Last updated: 2026-12-26
   `259bd3bf660f5e5d85326658b4ecf74f28131b31`) plus `k1c-extra.cfg`
   (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`) and the K1 SE
   GC9503 panel patch; machine prefers `7.3%`.
-- Releases: v1.7.4 is current; see `docs/RELEASE-NOTES-v1.7.4.md` and
-  `docs/K1C-RELEASE.md`. No GitHub Actions workflows (releases are manual).
+- Releases: v1.7.5 is current; see `docs/RELEASE-NOTES-v1.7.5.md`,
+  `docs/K1C-RELEASE.md` and `docs/CFS-SUPPORT.md`. No GitHub Actions workflows
+  (releases are manual).
 
 ## Phase 0 - Fork and repo setup
 
@@ -342,7 +343,23 @@ integrated centrally:
       SHA-256 `22a5630a867de590d396587d3693ebcc3d2b93ee251ee372778400e05a7e499b`;
       GPL source archives `k1c-ng-v1.7.5-zklippy-src.tar.gz` and
       `k1c-ng-v1.7.5-k1cng-ui-src.tar.gz` attached.
-- [x] Published v1.7.5 as Latest at https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.5 (commit `2abda99`, tag `v1.7.5`) with xImage, rootfs, SHA256SUMS, release zip and GPL source archives. K1C has the manual PC15 workaround live; K1 SE/K1C can update to v1.7.5 when idle.
+- [x] Published v1.7.5 as Latest at
+      https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.5
+      (commit `2abda99`, tag `v1.7.5`) with xImage, rootfs, SHA256SUMS,
+      release zip and GPL source archives.
+- [x] Updated K1C 192.168.1.120 to v1.7.5 via the updater (slot 2, slot 1
+      v1.7.4 fallback): trial boot verified 1.7.5 helix p8, systemd 0 failed,
+      UI/Klipper/Moonraker/nginx/camera active, ST7701 21522 kHz, camera
+      `/dev/video0/1`; filament migration verified (`filament_sensor` kept
+      `pause_on_runout: false`/PC15, added `debounce_delay: 1.0`;
+      `filament_sensor_2` true/PA10/debounce 0.5); upload HTTP 201 2.16 s;
+      `k1os-slot keep` + reboot confirmed kept slot 2; safety action
+      `heaters_off`, alerts none. K1 SE 192.168.1.231 remains v1.7.4 kept
+      slot 1.
+- [x] Added CFS support scope/research document `docs/CFS-SUPPORT.md` and
+      linked it from `docs/README.md` (RS485 protocol, stock `BOX_START_PRINT`
+      print-start dependency, zklippy/CH341 gaps, architecture options, phased
+      plan, safety and community references).
 
 ### v1.7.4 (2026-12-26)
 
