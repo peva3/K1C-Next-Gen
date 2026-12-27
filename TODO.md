@@ -342,7 +342,7 @@ integrated centrally:
       SHA-256 `22a5630a867de590d396587d3693ebcc3d2b93ee251ee372778400e05a7e499b`;
       GPL source archives `k1c-ng-v1.7.5-zklippy-src.tar.gz` and
       `k1c-ng-v1.7.5-k1cng-ui-src.tar.gz` attached.
-- [ ] Publish v1.7.5 GitHub release; optionally update K1 SE/K1C later.
+- [x] Published v1.7.5 as Latest at https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.5 (commit `2abda99`, tag `v1.7.5`) with xImage, rootfs, SHA256SUMS, release zip and GPL source archives. K1C has the manual PC15 workaround live; K1 SE/K1C can update to v1.7.5 when idle.
 
 ### v1.7.4 (2026-12-26)
 
