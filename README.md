@@ -24,6 +24,33 @@ K1C-NG is developed and released at **[peva3/K1C-Next-Gen](https://github.com/pe
 - **Safe A/B updates**: two system slots; a new release starts as a trial and a power cycle returns to the previous slot until you keep it. Updater checks GitHub releases in this repository.
 - **Stays up**: hardware watchdog, zram compressed swap, journal retained across reboots and a flight recorder of the moments before Klipper stops.
 
+## The screen
+
+`k1cng-ui` on the K1C and K1 SE's 800×480 touchscreen: the print in progress one touch away, files with thumbnails, control, guided filament loading, calibration, settings and system updates.
+
+<table>
+<tr>
+<td><img src="site/screenshots/home-printing.png" width="400" alt="K1C-NG touchscreen home while printing"><br>Home while printing</td>
+<td><img src="site/screenshots/home.png" width="400" alt="K1C-NG touchscreen home ready to print"><br>Home, ready to print</td>
+</tr>
+<tr>
+<td><img src="site/screenshots/print.png" width="400" alt="Print: the files"><br>Print: the files</td>
+<td><img src="site/screenshots/control.png" width="400" alt="Control"><br>Control</td>
+</tr>
+<tr>
+<td><img src="site/screenshots/filament.png" width="400" alt="Filament"><br>Filament</td>
+<td><img src="site/screenshots/settings.png" width="400" alt="Settings"><br>Settings</td>
+</tr>
+<tr>
+<td><img src="site/screenshots/temperature.png" width="400" alt="Setting a temperature"><br>Setting a temperature</td>
+<td><img src="site/screenshots/setup.png" width="400" alt="First-start guide: the self-check"><br>First-start guide: the self-check</td>
+</tr>
+<tr>
+<td><img src="site/screenshots/update.png" width="400" alt="System update"><br>System update</td>
+<td></td>
+</tr>
+</table>
+
 ## Supported hardware
 
 | Printer | Board | Display (`lcm_id`) | Status |
