@@ -1,4 +1,4 @@
-﻿# K1C-NG release build record
+# K1C-NG release build record
 
 K1C-NG is released from **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**. There are no GitHub Actions workflows in this repository; releases are built locally and published manually with `gh`. For the general release policy and asset naming, see [RELEASE.md](RELEASE.md).
 
@@ -10,17 +10,17 @@ As of **v1.7.5** (Linux 7.3.10):
 |---|---|---|
 | `k1c-ng-v1.7.5-xImage` | 5,347,808 B | `cdeb1c1c515735c983c72fa9d9f41d365ec3195b06bb00b4e813bb093e3c8a4e` |
 | `k1c-ng-v1.7.5-rootfs.squashfs` | 52,228,096 B | `0e058c990a6440e635f42ffc17b3364f6720f968de2169d6eeca7cc2cc0926dd` |
-| `SHA256SUMS` | 183 B | â€” |
+| `SHA256SUMS` | 183 B | — |
 | `k1c-ng-v1.7.5-release.zip` | 57,598,030 B | `22a5630a867de590d396587d3693ebcc3d2b93ee251ee372778400e05a7e499b` |
 
 The v1.7.5 rootfs reports `K1C-NG 1.7.5 (helix)` and includes the v1.7.3 non-blocking upload fixes and the v1.7.5 safety overshoot cool-down guard. The kernel is unchanged from v1.7.2/v1.7.3 and supports K1C (`lcm_id=3`, ST7701) and K1 SE (`lcm_id=1`, GC9503CV) at runtime. Release URL: <https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.5>. GPL source archives are attached to the release as `k1c-ng-v1.7.5-zklippy-src.tar.gz` and `k1c-ng-v1.7.5-k1cng-ui-src.tar.gz`.
 
 ## What goes into a release
 
-- `k1c-ng-vX.Y.Z-xImage` â€” kernel image for the inactive slot (`p5`/`p6`). Built from Linux 7.3.10 plus `k1c-extra.cfg` and the K1 SE GC9503 panel patch; module ABI matches the modules in the rootfs.
-- `k1c-ng-vX.Y.Z-rootfs.squashfs` â€” K1C-NG root filesystem with Klipper/Kalico (`zklippy`), open MCU firmware payload, Mainsail/Moonraker, `k1cng-ui`, camera/stream/Helix, profiles and the `k1os-*` features. Read-only SquashFS for `p7`/`p8`; the shared writable data lives on `p10`.
-- `SHA256SUMS` â€” checksums for the updater (`k1os_update` downloads these names).
-- `k1c-ng-vX.Y.Z-release.zip` â€” xImage, rootfs, `SHA256SUMS`, `README-INSTALL.md`, `tools/flash-slot2.sh`, `tools/usbboot/README.md`, `tools/usbboot/usbboot.py`.
+- `k1c-ng-vX.Y.Z-xImage` — kernel image for the inactive slot (`p5`/`p6`). Built from Linux 7.3.10 plus `k1c-extra.cfg` and the K1 SE GC9503 panel patch; module ABI matches the modules in the rootfs.
+- `k1c-ng-vX.Y.Z-rootfs.squashfs` — K1C-NG root filesystem with Klipper/Kalico (`zklippy`), open MCU firmware payload, Mainsail/Moonraker, `k1cng-ui`, camera/stream/Helix, profiles and the `k1os-*` features. Read-only SquashFS for `p7`/`p8`; the shared writable data lives on `p10`.
+- `SHA256SUMS` — checksums for the updater (`k1os_update` downloads these names).
+- `k1c-ng-vX.Y.Z-release.zip` — xImage, rootfs, `SHA256SUMS`, `README-INSTALL.md`, `tools/flash-slot2.sh`, `tools/usbboot/README.md`, `tools/usbboot/usbboot.py`.
 - Source archives for the GPL-3.0 binaries whose build trees are private: `k1c-ng-vX.Y.Z-zklippy-src.tar.gz` and `k1c-ng-vX.Y.Z-k1cng-ui-src.tar.gz` (roll forward the same archives on patch releases where the binaries are unchanged).
 
 Never include the stock bootloader (SPL/U-Boot), RTOS `zero.bin`, or anything for `mmcblk0p9` in a release.
@@ -79,8 +79,8 @@ Create `k1c-ng-vX.Y.Z-release.zip` containing those two images, `SHA256SUMS`, `R
 
 ## Version history and diagnostics captured during releases
 
-- **v1.7.0 / v1.7.1** â€” Linux 7.3.10 kernel and K1C-NG feature image; v1.7.1 fixed chamber macro names (`_KCHAMBER`, because Klipper splits command names at digits) and added `LOAD_CELL_ZERO`/per-printer load-cell tare.
-- **v1.7.2** â€” added K1 SE GC9503CV panel support and the Moonraker fresh-install `mainsail/general` seeding fix; K1C and K1 SE both verified on kept slot.
-- **v1.7.3** â€” nginx 600 s API/upload timeouts and non-blocking Moonraker upload metadata; large Cura uploads now return 201 quickly while object processing completes in the background.
-- **v1.7.5** â€” safety overshoot detection now ignores heater-off cool-down (power â‰¤ `overshoot_min_power` and not rising by `overshoot_min_rise`) while still catching a stuck-on heater; fixed the false `TURN_OFF_HEATERS` during `START_PRINT` probing cool-down.
+- **v1.7.0 / v1.7.1** — Linux 7.3.10 kernel and K1C-NG feature image; v1.7.1 fixed chamber macro names (`_KCHAMBER`, because Klipper splits command names at digits) and added `LOAD_CELL_ZERO`/per-printer load-cell tare.
+- **v1.7.2** — added K1 SE GC9503CV panel support and the Moonraker fresh-install `mainsail/general` seeding fix; K1C and K1 SE both verified on kept slot.
+- **v1.7.3** — nginx 600 s API/upload timeouts and non-blocking Moonraker upload metadata; large Cura uploads now return 201 quickly while object processing completes in the background.
+- **v1.7.5** — safety overshoot detection now ignores heater-off cool-down (power ≤ `overshoot_min_power` and not rising by `overshoot_min_rise`) while still catching a stuck-on heater; fixed the false `TURN_OFF_HEATERS` during `START_PRINT` probing cool-down.
 - **Release checks:** use `tools/release-test-checks.py` on a trial boot and a manual kept-boot check (systemd, Klipper/Moonraker state, MCU invalid/retransmit, G-code commands, camera snapshots, display mode, nginx upload). See [K1SE-PORT.md](K1SE-PORT.md) and [K1C-PORT.md](K1C-PORT.md) for hardware-specific verification evidence.

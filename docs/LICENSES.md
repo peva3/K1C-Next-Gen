@@ -1,4 +1,4 @@
-﻿# Licensing
+# Licensing
 
 K1C-NG's own code, recipes, scripts, documentation and artwork are under the MIT license ([LICENSE](../LICENSE)). The image contains third-party software under its own licenses; every recipe in `meta-creality-k1` names its license and the exact source commit or URL used to build it.
 

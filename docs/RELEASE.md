@@ -1,6 +1,6 @@
-﻿# Releasing K1C-NG
+# Releasing K1C-NG
 
-This is the release guide for **peva3/K1C-Next-Gen**. Releases are produced manually from a clean checkout of `main` and published with the GitHub CLI â€” there are **no GitHub Actions workflows** in this repository. For the detailed local rootfs build and overlay commands, see [K1C-RELEASE.md](K1C-RELEASE.md).
+This is the release guide for **peva3/K1C-Next-Gen**. Releases are produced manually from a clean checkout of `main` and published with the GitHub CLI — there are **no GitHub Actions workflows** in this repository. For the detailed local rootfs build and overlay commands, see [K1C-RELEASE.md](K1C-RELEASE.md).
 
 ## Release assets
 
@@ -90,7 +90,7 @@ gh release create vX.Y.Z -R peva3/K1C-Next-Gen \
 - Run a trial install on real hardware before marking a release as recommended: write the inactive slot, reboot into the trial, verify version, systemd (`0 failed`), UI, Klipper ready, Moonraker warnings/failed components empty, camera, display mode (`lcm_id=3` 21522 kHz on K1C, `lcm_id=1` 23220 kHz on K1 SE), and an upload through nginx returns HTTP 201.
 - Retest the upload path and safety supervisor on both printer models after any change to Moonraker/nginx or safety code.
 - Keep the previous release in the other slot as the A/B fallback; only run `k1os-slot keep` after the trial passes. A failed trial can be returned to the previous slot by power-cycling before keep.
-- No release replaces the stock bootloader or partition p9; the eMMC `p1`â€“`p8` stock backup should stay off-printer.
+- No release replaces the stock bootloader or partition p9; the eMMC `p1`–`p8` stock backup should stay off-printer.
 
 ## Licensing
 

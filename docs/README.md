@@ -1,4 +1,4 @@
-﻿# K1C-NG documentation
+# K1C-NG documentation
 
 Start here if you are installing K1C-NG, updating a printer, or looking for a specific maintenance command. The project repository is **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**.
 

@@ -1,4 +1,4 @@
-﻿# Installing K1C-NG on a K1C or K1 SE
+# Installing K1C-NG on a K1C or K1 SE
 
 K1C-NG runs on the Creality K1C (2023, mainboard `CR4CU220812S12`) and the Creality K1 SE (same board family). It supports both known display panels: ST7701 `lcm_id=3` on K1/K1C and GC9503CV `lcm_id=1` on K1 SE. Always keep the other system slot intact and backed up.
 
@@ -9,7 +9,7 @@ K1C-NG runs on the Creality K1C (2023, mainboard `CR4CU220812S12`) and the Creal
 You need:
 
 - A working stock K1C or K1 SE on firmware 1.3.x, reachable over SSH as `root`. Creality's published root password applies; enable key login before flashing if you can.
-- A USB keyboard/mouse not required â€” the touchscreen works once K1C-NG boots on `lcm_id=1` or `lcm_id=3`.
+- A USB keyboard/mouse not required — the touchscreen works once K1C-NG boots on `lcm_id=1` or `lcm_id=3`.
 - Free space on `/usr/data` (about 4 GB for update downloads and staging; final release assets are ~60 MB plus the images).
 - The release files from [our Releases](https://github.com/peva3/K1C-Next-Gen/releases):
 
@@ -28,13 +28,13 @@ The printer has two system slots and a shared `/usr/data` partition:
 | Partition | Contents |
 |---|---|
 | `p1` | Boot marker (`ota:kernel` = slot 1, `ota:kernel2` = slot 2) |
-| `p2`â€“`p4` | Boot metadata / RTOS partitions (including `zero.bin`) |
+| `p2`–`p4` | Boot metadata / RTOS partitions (including `zero.bin`) |
 | `p5`, `p6` | Kernel slots 1 and 2 (8 MiB each) |
 | `p7`, `p8` | Root filesystem slots 1 and 2 (300 MiB each, SquashFS) |
 | `p9` | Stock overlay (not used or written by K1C-NG) |
 | `p10` | `/usr/data` shared writable partition |
 
-Back up at least `p1`â€“`p8` off-printer and compare each MD5 with `md5sum` on the printer. A simple backup from a machine with SSH access:
+Back up at least `p1`–`p8` off-printer and compare each MD5 with `md5sum` on the printer. A simple backup from a machine with SSH access:
 
 ```bash
 mkdir -p k1c-stock-backup
@@ -55,8 +55,8 @@ Check which slot stock is running:
 ssh root@<printer-ip> "grep -o 'root=/dev/mmcblk0p[0-9]*' /proc/cmdline"
 ```
 
-- `root=/dev/mmcblk0p7` = slot 1 running â†’ write **slot 2** (`SLOT=2`)
-- `root=/dev/mmcblk0p8` = slot 2 running â†’ write **slot 1** (`SLOT=1`)
+- `root=/dev/mmcblk0p7` = slot 1 running → write **slot 2** (`SLOT=2`)
+- `root=/dev/mmcblk0p8` = slot 2 running → write **slot 1** (`SLOT=1`)
 
 Stock K1C 1.3.5.22 and K1 SE units commonly boot slot 2, so the typical command is `SLOT=1`. The flashing script refuses to write the running slot and verifies read-back MD5 before touching the boot marker.
 
@@ -92,7 +92,7 @@ ssh root@<printer-ip> k1os-slot status
 
 - **MCU shutdown after a warm reboot:** if Klipper reports `Can not update MCU 'mcu' config as it is shutdown`, run `FIRMWARE_RESTART` in Mainsail/console or restart `klipper.service`; this is a known warm-reboot state, not a bad flash.
 - **Load-cell force error on first homing:** if the first `G28` aborts with `current absolute force of ... exceeds force_safety_limit`, the seeded tare does not match this printer. With the bed empty run `LOAD_CELL_ZERO` in the console (or `LOAD_CELL_CALIBRATE TARE=true SAVE=true` then `SAVE_CONFIG`). Do not print until `LOAD_CELL_READ` shows near-zero force.
-- **First-start self-check:** the guided check homes, probes a 25-point mesh, calibrates input shaping and heater PID. It can take ~10â€“25 minutes, especially the bed `PID_CALIBRATE ... METHOD=quick` step. Do not start a print while it is still running â€” Klipper queues new commands behind the self-check request and the print start may look like it did nothing. Wait for the guide to finish, or restart `klipper.service` to abort it before starting a print.
+- **First-start self-check:** the guided check homes, probes a 25-point mesh, calibrates input shaping and heater PID. It can take ~10–25 minutes, especially the bed `PID_CALIBRATE ... METHOD=quick` step. Do not start a print while it is still running — Klipper queues new commands behind the self-check request and the print start may look like it did nothing. Wait for the guide to finish, or restart `klipper.service` to abort it before starting a print.
 - **Random pause / `Filament Sensor filament_sensor: runout event detected`:** the mainboard `PC15` runout switch can glitch while filament is present and Klipper's default is no debounce. K1C-NG sets `debounce_delay: 1.0` on both filament switches automatically (existing values preserved). If `filament_sensor` still false-triggers, set `pause_on_runout: false` and remove its `runout_gcode` in `/usr/data/k1os/printer_data/config/printer.cfg` while keeping `filament_sensor_2` (`nozzle_mcu:PA10`) active, then inspect/replace the PC15 switch/wiring; restart `klipper.service` after editing.
 - **K1 SE:** no chamber thermistor, chamber fan or auxiliary fans; `k1os-chamber` stays disabled by default and `k1os_safety` skips the absent chamber sensor. Use the **K1 SE** panel automatically (`lcm_id=1`).
 - **Camera on a fresh boot:** occasionally the USB camera fails its first probe and no `/dev/video*` appears. Reboot the printer; if it persists, check `dmesg | grep -i uvc` and `systemctl status k1os-camera`.
@@ -108,7 +108,7 @@ curl -s -X POST http://<printer-ip>/server/k1os/update/check
 curl -s -X POST http://<printer-ip>/server/k1os/update/install
 ```
 
-Or use **Settings â†’ System update** on the touchscreen / Mainsail. The updater downloads the latest release assets from `peva3/K1C-Next-Gen`, checks `SHA256SUMS`, writes the inactive slot, verifies read-back and sets the next boot to the updated slot as a trial. Reboot, verify the new version, then run `k1os-slot keep` once more.
+Or use **Settings → System update** on the touchscreen / Mainsail. The updater downloads the latest release assets from `peva3/K1C-Next-Gen`, checks `SHA256SUMS`, writes the inactive slot, verifies read-back and sets the next boot to the updated slot as a trial. Reboot, verify the new version, then run `k1os-slot keep` once more.
 
 Manual update over SSH:
 
