@@ -17,6 +17,8 @@ cp -R "$SRC/." "$TMP/"
 touch "$TMP/.nojekyll"   # serve the files as they are
 cd "$TMP"
 git init -q -b gh-pages
+git config user.name "K1C-NG"
+git config user.email "peva3@users.noreply.github.com"
 git add -A
 git commit -q -m "Website from K1C-NG $(git -C "$HERE" rev-parse --short HEAD)"
 git ls-files
