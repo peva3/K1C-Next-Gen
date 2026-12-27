@@ -2,141 +2,79 @@
 
 # K1C-NG
 
-> **K1C Next Gen / K1C-NG fork:** experimental fork of the upstream
-> open-source firmware for the Creality K1C/K1 SE (S12 board, Ingenic X2000).
-> **K1C-NG 1.7.4 is released** with Linux 7.3.10, K1C-NG branding, power-loss
-> recovery, opt-in chamber profiles, diagnostics, safety supervision,
-> Cura/OrcaSlicer/PrusaSlicer profiles, **K1 SE display support**
-> (`lcm_id=1` GC9503CV alongside the K1/K1C `lcm_id=3` ST7701 panel),
-> non-blocking large uploads and a safety-overshoot cool-down fix. See
-> [docs/FEATURES.md](docs/FEATURES.md), [docs/K1SE-PORT.md](docs/K1SE-PORT.md)
-> and [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md). Our K1C and K1 SE both run
-> K1C-NG OS with Linux 7.3.10 from kept slot 2, with the previous K1C-NG image
-> in slot 1 as the A/B fallback. See [TODO.md](TODO.md) and
-> [docs/K1C-PORT.md](docs/K1C-PORT.md) for probe findings, upgrade evidence,
-> recovery plan and remaining checks.
+**Independent open firmware for the Creality K1C and K1 SE.** K1C-NG replaces the stock system with a current Linux kernel, Klipper on open MCU firmware, the touch screen, Mainsail/Moonraker and a hardware-encoded camera — while keeping an A/B slot to fall back to the previous system.
 
-**Open firmware for the Creality K1/K1C.** K1C-NG is based on the upstream
-open firmware project: a current Linux kernel, Klipper with open firmware on
-every microcontroller, the touch screen, Mainsail, and a camera that streams
-from the printer's own video encoder.
+**Latest release: [v1.7.4](https://github.com/peva3/K1C-Next-Gen/releases/latest)** · Linux 7.3.10 · K1C + K1 SE · MIT and GPL
 
-Upstream website: **[datel-os.github.io/datel-os](https://datel-os.github.io/datel-os/)** | K1C-NG downloads: **[Releases](https://github.com/peva3/K1C-Next-Gen/releases)** | Source: **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**
+K1C-NG is developed and released at **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**. The project notes the base codebase it started from in [docs/LICENSES.md](docs/LICENSES.md) and in the source files of the image; day-to-day development, downloads, issues and documentation live here.
 
-## Features
+## Highlights
 
-- **Linux 7.3.10** for the K1/K1C's Ingenic X2000, from [datel-os/k1-linux](https://github.com/datel-os/k1-linux), with CDC-NCM Ethernet support for the K1C's USB Ethernet adapter.
-- **Klipper** with the K1's own MCU firmware built from source on all three microcontrollers, the load-cell probe and input shaping, `SHAPER_CALIBRATE` on the printer. The host is zklippy, Klipper's host as one native program.
-- **Touch screen** with k1cng-ui (K1C-NG's rebranded touch screen): the print in progress one touch away with a progress ring, temperature graphs, files with thumbnails, control, guided filament loading, calibration, Wi-Fi and settings, all on the printer.
-- **First-start guide** like the stock firmware's: network, then a self-check that levels the bed, calibrates the input shaper and tunes the nozzle (about 11 minutes).
-- **Mainsail and Moonraker** in the browser, set up with the printer's name and camera on the first start.
-- **Camera** as snapshots and low-latency WebRTC video, encoded by the X2000's hardware encoder; works in Mainsail and OrcaSlicer.
-- **Timelapse** rendered on the printer by the same hardware encoder.
-- **Twitch live stream** with print status, temperatures and statistics in the picture, controlled from Mainsail.
-- **Buzzer** on the mainboard (`gpio-leds` on `PC20`): automatic print-finished and error beep rhythms, `M300` / `BEEP` macros, and `k1os-beep` over SSH.
-- **Safe updates.** Two system slots: a new version starts as a trial, and a power cycle brings the previous one back until you keep it (on the screen, or `SLOT_KEEP` in Mainsail's console).
-- **Updates from the screen.** Settings > System update downloads the latest release, checks it and writes it into the other slot; restart, and keep it once it runs.
-- **Beeps.** The board's buzzer sounds when a print finishes or fails, and `M300` and `BEEP` work in macros.
-- **Phase correction** of the X and Y motors: `PHASE_CORRECTION_CALIBRATE` measures each motor's periodic microstep error with the toolhead's accelerometer (about 12 minutes), and from then on the timing of the steps cancels it: smoother walls, quieter motion. A port of [klipper-phase-correction](https://github.com/tetsu97/klipper-phase-correction).
-- **Prometheus metrics**, off by default: one switch on the screen or in Mainsail, and port 9101 serves the printer (temperatures, MCU load, step lead, print progress) and the system.
-- **Power-loss recovery:** checkpoints the running print to `/usr/data/k1os/powerloss`, announces an interrupted file on boot, and resumes manually from the next complete layer (`POWERLOSS_STATUS/RESUME/DISCARD`, `k1os-powerloss`); `auto_resume` stays off by default.
-- **Opt-in chamber/material profiles:** PLA/PETG/TPU/ABS/ASA/PA/PC fan policies and bounded heat-soak waits, disabled by default (K1 SE has no enclosure) and switched on with `CHAMBER_ENABLE`/`k1os-chamber enable`.
-- **Vibration and mesh diagnostics:** `DIAG_STATUS`, `DIAG_MESH` and `k1os-diag` report temps, MCUs, TMC flags, input shaper, load-cell probe and bed-mesh quality, and analyse Klipper resonance CSVs into X/Y comparison graphs and shaper suggestions.
-- **Slicer profiles out of the box:** Cura, OrcaSlicer and PrusaSlicer presets at `/usr/share/k1c-ng/slicer-profiles/` and `http://<printer-ip>/slicer-profiles/`, based on the field-tested Cura K1C/K1 SE PLA profile.
-- **Safety supervisor:** the `k1os_safety` Moonraker component watches chamber/MCU temperature, heater overshoot/undershoot, sensor faults and Klipper/MCU link health from the stock sensors, with buzzer/console/journal alerts and a conservative configurable critical action (`heaters_off` by default).
-- **Stays up.** Hardware watchdog, compressed swap, a flight recorder of the last minutes before Klipper stops, the journal kept across a reboot. Fan tachometer RPM feedback is not available on the current zklippy/open MCU firmware; `FAN_STATUS`/`FAN_HEALTH` report commanded outputs and why (see [docs/FAN-FEEDBACK.md](docs/FAN-FEEDBACK.md)).
+- **Linux 7.3.10** for the Ingenic X2000 (MIPS32r2, FP64/NaN-2008), with the K1C/K1 SE board support and a two-panel display driver.
+- **Klipper with open firmware on all three MCUs** (mainboard, nozzle/toolhead, bed leveling) through Kalico and the native `zklippy` host, including load-cell probing, input shaping (`SHAPER_CALIBRATE`), phase correction and PID calibration.
+- **K1C and K1 SE touchscreen support**: ST7701 (`lcm_id=3`) on K1/K1C and GC9503CV (`lcm_id=1`) on K1 SE, with GT911 touch. The K1C-NG touch UI (`k1cng-ui`) replaces the stock interface with print controls, temperature graphs, file thumbnails, guided filament loading, calibration, settings and first-start self-check.
+- **Mainsail + Moonraker** in the browser, preconfigured with the printer name, camera and K1C-NG theme.
+- **Camera, timelapse and Twitch**: MJPEG/WebRTC snapshots and video encoded on the X2000's Helix hardware encoder; timelapses rendered on the printer.
+- **Power-loss recovery**: checkpoints the active print to `/usr/data/k1os/powerloss` every 10 seconds and offers manual `POWERLOSS_RESUME` at the next complete layer after a power loss (auto-resume off by default).
+- **Safety supervisor** (`k1os_safety`): monitors chamber and MCU temperatures, heater overshoot/undershoot, sensor faults, Klipper disconnects and MCU serial errors; logs, beeps, prints console messages and runs a configurable critical action (`heaters_off` by default). Heater-off cool-down during the start sequence is ignored.
+- **Opt-in chamber and material profiles** (`k1os-chamber`): default **off** so open-frame K1 SE printers are unaffected; when enabled, provides PLA/PETG/TPU/ABS/ASA/PA/PC guidance, chamber fan policy, venting and bounded heat-soak support for the K1C's passive enclosure.
+- **Mechanical diagnostics** (`k1os-diag`): resonance CSV analysis with SVG plots, bed-mesh checks, status summary and load-cell zero (`LOAD_CELL_ZERO`). Zklippy-supported features only — Python Klipper extras are not loaded.
+- **Slicer profiles**: ready-to-import Cura, OrcaSlicer and PrusaSlicer profiles under `/usr/share/k1c-ng/slicer-profiles/` (also in [`profiles/`](profiles/)). The Cura PLA 0.20 baseline is a field-tested profile (225 °C, bed 45/55 °C, 150 mm/s, 0.8 mm retraction) verified on stock K1C and K1 SE hardware.
+- **Reliable large uploads**: nginx and Moonraker let Cura object processing continue in the background, so a 37 MB G-code upload returns HTTP 201 in seconds instead of timing out at 60 seconds.
+- **Safe A/B updates**: two system slots; a new release starts as a trial and a power cycle returns to the previous slot until you keep it. Updater checks GitHub releases in this repository.
+- **Stays up**: hardware watchdog, zram compressed swap, journal retained across reboots and a flight recorder of the moments before Klipper stops.
 
-## The screen
+## Supported hardware
 
-datel-ui on the K1's 800×480 panel:
+| Printer | Board | Display (`lcm_id`) | Status |
+|---|---|---|---|
+| Creality K1C (2023) | CR4CU220812S12, Ingenic X2000, 214 MB RAM | ST7701 480×800 (`lcm_id=3`) | Supported and tested on our K1C |
+| Creality K1 SE | CR4CU220812S12, Ingenic X2000, open frame (no chamber/fans) | GC9503CV 480×800 (`lcm_id=1`) | Supported from v1.7.2; display and GT911 touch verified |
+| Other K1/K1C revisions | S11/S12, other panels | Only `lcm_id=1` and `lcm_id=3` are driven | Review [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before flashing |
 
-<table>
-<tr>
-<td><img src="site/screenshots/home-printing.png" width="400" alt="Home while printing"><br>Home while printing</td>
-<td><img src="site/screenshots/home.png" width="400" alt="Home, ready to print"><br>Home, ready to print</td>
-</tr>
-<tr>
-<td><img src="site/screenshots/print.png" width="400" alt="Print: the files"><br>Print: the files</td>
-<td><img src="site/screenshots/control.png" width="400" alt="Control"><br>Control</td>
-</tr>
-<tr>
-<td><img src="site/screenshots/filament.png" width="400" alt="Filament"><br>Filament</td>
-<td><img src="site/screenshots/settings.png" width="400" alt="Settings"><br>Settings</td>
-</tr>
-<tr>
-<td><img src="site/screenshots/temperature.png" width="400" alt="Setting a temperature"><br>Setting a temperature</td>
-<td><img src="site/screenshots/setup.png" width="400" alt="First-start guide: the self-check"><br>First-start guide: the self-check</td>
-</tr>
-<tr>
-<td><img src="site/screenshots/update.png" width="400" alt="System update"><br>System update</td>
-<td></td>
-</tr>
-</table>
+K1C and K1 SE share the same mainboard family, partition layout, three MCUs, load cells, ADXL345, camera and 220×220×250 mm CoreXY mechanics. The K1C adds an enclosed chamber with passive heating, chamber/exhaust fans and a chamber thermistor; K1 SE has no chamber hardware and K1C-NG's chamber feature remains disabled by default there.
 
-## Before you install
+## Quick start
 
-- A Creality K1 with mainboard CR4CU220812S11 or S12 on stock firmware 1.3.x, and root access over SSH (Creality's rooting guide gives the password).
-- K1C-NG is tested on a K1C and a K1 SE. Read [the limitations](docs/LIMITATIONS.md) first: the touchscreen supports the two known panels (`lcm_id=3` ST7701 on K1/K1C and, since v1.7.2, `lcm_id=1` GC9503CV on K1 SE); on another panel it stays dark after the boot logo and Mainsail works as usual.
-- Back up the stock eMMC, see [docs/INSTALL.md](docs/INSTALL.md#back-up-the-emmc).
+1. **Read** [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and [docs/INSTALL.md](docs/INSTALL.md). Back up the stock eMMC (`p1`–`p8`) off-printer and verify MD5s before writing anything.
+2. **Download** a release from [Releases](https://github.com/peva3/K1C-Next-Gen/releases):
+   - `k1c-ng-v1.7.4-xImage` — kernel for slot 1 (`mmcblk0p5`) or slot 2 (`mmcblk0p6`)
+   - `k1c-ng-v1.7.4-rootfs.squashfs` — root filesystem for slot 1 (`mmcblk0p7`) or slot 2 (`mmcblk0p8`)
+   - `k1c-ng-v1.7.4-release.zip` — both images plus `SHA256SUMS`, install notes, flashing script and USB recovery helper
+   - `SHA256SUMS` — checksums used by the updater
+3. **Check which slot stock boots**: `grep -o 'root=/dev/mmcblk0p[0-9]*' /proc/cmdline` on stock. `p7` = slot 1, `p8` = slot 2. Stock K1C 1.3.5.22 and K1 SE usually boot slot 2, so write **slot 1**.
+4. **Flash the inactive slot** over SSH with `tools/flash-slot2.sh` (`SLOT=1`, `IDLE=1` on stock, `--write` then `--switch`); see [docs/INSTALL.md](docs/INSTALL.md) for full commands and the newer updater path.
+5. **Cold power-cycle** the printer so the open MCU firmware is loaded. K1C-NG starts as a trial; open `http://<printer-ip>/` or use the screen, check it works, then run `SLOT_KEEP` / `k1os-slot keep`. Before keep, power-cycling returns to the previous slot.
 
-## Install
+Already running K1C-NG? Keep the running slot first (`k1os-slot keep`), then update from **Settings → System update** or `POST /server/k1os/update/check` followed by `/server/k1os/update/install` on port 7125. The updater downloads `k1c-ng-<tag>-xImage`, `k1c-ng-<tag>-rootfs.squashfs` and `SHA256SUMS` from this repository, verifies them, writes the inactive slot and sets up a trial boot.
 
-Download the latest K1C-NG release from
-[peva3/K1C-Next-Gen releases](https://github.com/peva3/K1C-Next-Gen/releases/latest):
+## Documentation
 
-- `k1c-ng-vX.Y.Z-xImage` — Linux 7.3.10 kernel;
-- `k1c-ng-vX.Y.Z-rootfs.squashfs` — K1C-NG root filesystem;
-- `SHA256SUMS` — checksums (also used by the in-UI updater);
-- `k1c-ng-vX.Y.Z-release.zip` — the same images plus checksums, an install
-  README and the flash/recovery tools.
+- [Installation and recovery](docs/INSTALL.md)
+- [Features and maintenance commands](docs/FEATURES.md)
+- [Limitations and known behaviour](docs/LIMITATIONS.md)
+- [Klipper/Kalico/zklippy and calibration](docs/KALICO.md)
+- [Slicer profiles](docs/SLICER-PROFILES.md)
+- [Diagnostics and logging](docs/DIAGNOSTICS.md)
+- [K1C port and upgrade notes](docs/K1C-PORT.md), [K1 SE port report](docs/K1SE-PORT.md)
+- [Release guide](docs/RELEASE.md) and [version history](docs/HISTORY.md)
+- Full index: [docs/README.md](docs/README.md)
 
-Read [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) and
-[docs/LIMITATIONS.md](docs/LIMITATIONS.md) before installing, and back up the
-stock eMMC.
+## Repository layout
 
-### From stock firmware
+| Path | Contents |
+|---|---|
+| `meta-creality-k1/` | Yocto layer: machine/distro config, kernel recipe and K1C-NG patches, Klipper/zklippy metadata, Moonraker, Mainsail, touch UI, service packages (`k1os-powerloss`, `k1os-chamber`, `k1os-diagnostics`, `k1os-safety`) |
+| `profiles/` | Cura, OrcaSlicer and PrusaSlicer profiles and validation/installation tools |
+| `tools/` | `flash-slot2.sh`, `assemble-rootfs.py`, `rebrand-rootfs.py`, `rootfs-overlay.py`, `usbboot/`, `fptest/`, site/release helpers |
+| `hardware/` | Stock device tree, module parameters, GPIO state and display reference |
+| `docs/` | Documentation |
+| `site/` | Project website (published to GitHub Pages) |
 
-1. **Back up the stock eMMC** (`p1..p8` for a slot-2 stock; at least the
-   inactive slot and `/usr/data` data you care about); verify MD5s and keep
-   the copies off-printer. See [docs/INSTALL.md](docs/INSTALL.md#back-up-the-emmc).
-2. **Set up SSH key login on stock** and check which slot it boots:
-   `grep -o 'root=/dev/mmcblk0p[0-9]*' /proc/cmdline` — `p7` is slot 1,
-   `p8` is slot 2 (some K1C units with 1.3.5.22 boot slot 2). The flash script
-   writes the *other* slot: use `SLOT=2` if stock runs slot 1, `SLOT=1` if it
-   runs slot 2. Use `IDLE=1` on stock without Moonraker.
-3. Write and switch with `tools/flash-slot2.sh` (or the copy in the release
-   zip):
+## Building and releases
 
-   ```bash
-   # stock running slot 1 (root=/dev/mmcblk0p7): target slot 2
-   SLOT=2 KERNEL=k1c-ng-v1.7.4-xImage ROOTFS=k1c-ng-v1.7.4-rootfs.squashfs \
-     PRINTER=root@<printer-ip> tools/flash-slot2.sh --write
-   SLOT=2 KERNEL=k1c-ng-v1.7.4-xImage ROOTFS=k1c-ng-v1.7.4-rootfs.squashfs \
-     PRINTER=root@<printer-ip> tools/flash-slot2.sh --switch
-   # if stock runs slot 2 instead, use SLOT=1 and the same two commands
-   ```
+K1C-NG releases are built manually and published with `gh` — there are no GitHub Actions workflows. The kernel is built from the pinned Linux 7.3.10 source plus K1C-NG's GC9503 panel patch; the rootfs is assembled from a verified base K1C-NG 1.6.3 rootfs, rebranded, and overlaid with this repository's feature files. The exact local build, test and release steps are in [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) and [docs/RELEASE.md](docs/RELEASE.md). GPL source archives for the binary components from the base image are attached to the releases alongside the images where required.
 
-   Then **power the printer off and on** (cold start reflashes the MCUs to open
-   firmware). The new system starts as a trial; open `http://<printer-ip>/`
-   and run `SLOT_KEEP` (or `k1os-slot keep` over SSH) when you are happy.
-   Before keep, a power cycle returns to the previous slot.
-4. Recovery if a new kernel does not reach systemd: USB mask-ROM boot and
-   marker swap, see [tools/usbboot/README.md](tools/usbboot/README.md).
+## License
 
-### Updating K1C-NG
-
-Keep the running slot first (`k1os-slot keep`); use **Settings > System
-update** on the screen/Mainsail, or over SSH `POST
-http://<printer-ip>/server/k1os/update/check` then `/server/k1os/update/install`
-(or `k1os-update install <xImage> <rootfs.squashfs>`). The update writes the
-inactive slot and starts as a trial; keep it after checking. See
-[docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) for the full release/build process
-and [docs/INSTALL.md](docs/INSTALL.md) for the upstream K1C-NG install
-details.
-
-## More
-
-- [Documentation](docs/README.md): installation, Klipper and calibration, camera, Twitch, diagnostics, hardware, building.
-- [What each version brought](docs/HISTORY.md).
-- Build it yourself: Docker and `./build.sh`, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
-- Licensing: our code is MIT; the image contains Linux, Klipper, Moonraker, Mainsail, LVGL and more under their own licenses, see [docs/LICENSES.md](docs/LICENSES.md).
+K1C-NG's own code, recipes, scripts, documentation and artwork are MIT-licensed ([LICENSE](LICENSE)). The image includes Linux, Kalico, zklippy, Moonraker, Mainsail, k1cng-ui and other components under their own licenses; see [docs/LICENSES.md](docs/LICENSES.md). Creality and K1C/K1 SE are trademarks of their respective owner; K1C-NG is an independent project and is not affiliated with or endorsed by Creality.

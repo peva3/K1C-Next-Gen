@@ -40,6 +40,8 @@ kernel is unchanged from v1.7.2/v1.7.3.
 | `k1c-ng-v1.7.4-rootfs.squashfs` | 52,637,696 B | `45ae1dfec3529c00ec49a16f79e6c1c41fca3a1b1061aaa57b0bb9e0dc28a03f` |
 | `SHA256SUMS` | 183 B | checksums of the kernel and rootfs |
 | `k1c-ng-v1.7.4-release.zip` | 58,008,323 B | `43b05df4955475a3abf8fcb3a06ccc60ca2692c6a67a86ed63459bcf5ecef4c4` |
+| `k1c-ng-v1.7.4-zklippy-src.tar.gz` | 2,460,445 B | `53363b432ea364a0a7677d231802bd2ae11b294426007e4c5cdabc59e0604f05` |
+| `k1c-ng-v1.7.4-k1cng-ui-src.tar.gz` | 611,450 B | `d3931231b56334c168f93eb83d6a812634926c6fa897b83d91bcf68aac57b7b6` |
 
 The rootfs reports `K1C-NG 1.7.4 (helix)`. The kernel is the v1.7.2/v1.7.3
 kernel (Linux 7.3.10 with the GC9503/ST7701 `lcm_id` selection). Verify with
@@ -61,6 +63,9 @@ Stock install, backups, limitations and recovery are described in
 `docs/KALICO.md`, `docs/FEATURES.md`, `docs/K1SE-PORT.md` and
 `docs/LIMITATIONS.md`.
 
-K1C-NG code is MIT; the rootfs includes GPL components from K1C-NG 1.6.3
-(sources published with the upstream Datel OS v1.6.3 release); no bootloader,
-RTOS or `mmcblk0p9` content is included.
+K1C-NG code is MIT; the rootfs includes GPL components from the 1.6.3 base
+image. The corresponding GPL-3.0 source archives for `zklippy` and the touch
+UI (`k1cng-ui`) are attached to this release as
+`k1c-ng-v1.7.4-zklippy-src.tar.gz` and
+`k1c-ng-v1.7.4-k1cng-ui-src.tar.gz`. No bootloader, RTOS or `mmcblk0p9`
+content is included.

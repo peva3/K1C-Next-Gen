@@ -29,8 +29,8 @@ hardware probe findings and recovery notes are in [K1C-PORT.md](K1C-PORT.md).
 
 The start point was the public K1C-NG v1.6.3 release rootfs (SHA-256
 `ab3381734c35398fc33ded854df75d9e8a255c1af97a8764537e04b4061d5eee`), which
-already contains the userspace and datel-ui binary, plus the Linux 7.3.10
-kernel/modules built from the fork's pinned `datel-os/k1-linux` commit
+already contains the userspace and k1cng-ui binary, plus the Linux 7.3.10
+kernel/modules built from the pinned K1 Linux kernel tree commit
 (`259bd3bf660f5e5d85326658b4ecf74f28131b31`) with `k1c-extra.cfg`
 (`CONFIG_USB_NET_CDC_NCM=m`).
 
@@ -40,7 +40,7 @@ and squashfs-tools built with xz support (`sqfstar`).
 ```sh
 # 1. Replace the release rootfs's 6.18.66 kernel/modules with Linux 7.3.10.
 python tools/assemble-rootfs.py \
-  --rootfs-in datel-os-v1.6.3-rootfs.squashfs \
+  --rootfs-in base-1.6.3-rootfs.squashfs \
   --modules k1-linux-7.3.10-modules.tar.gz \
   --kernel xImage-k1c-nextgen-7.3.10 \
   --kernel-version 7.3.10 \

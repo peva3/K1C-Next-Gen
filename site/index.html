@@ -3,11 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>K1C-NG — open firmware for the Creality K1</title>
-<meta name="description" content="K1C-NG replaces the Creality K1's stock system with open firmware built from source: Linux 6.18, Klipper with open MCU firmware, the touch screen, Mainsail and a hardware-encoded camera.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%20%20%3C%21--%20Datel%20OS%3A%20a%20woodpecker%2C%20head%20on%2C%20beak%20to%20the%20right%20--%3E%20%20%3Ctitle%3EDatel%20OS%3C/title%3E%20%20%3Cpath%20d%3D%22M30%206c-6%200-9%203-9%203l3%209c-2%204-2%209%200%2013%203%207%209%2012%2012%2019h6c-3-8-1-14%202-20%202-4%202-10-1-15h-3c-1-4-4-9-10-9z%22%20fill%3D%22%231c1c1c%22/%3E%20%20%3Cpath%20d%3D%22M21%209c3-4%2010-5%2014-1%202%202%202%205%200%207-4-1-9-1-12%201z%22%20fill%3D%22%23d7263d%22/%3E%20%20%3Cpath%20d%3D%22M34%2011l20%207-20%205z%22%20fill%3D%22%23f2b705%22/%3E%20%20%3Ccircle%20cx%3D%2229%22%20cy%3D%2214%22%20r%3D%222.6%22%20fill%3D%22%23ffffff%22/%3E%20%20%3Ccircle%20cx%3D%2229.8%22%20cy%3D%2214%22%20r%3D%221.2%22%20fill%3D%22%231c1c1c%22/%3E%20%20%3Cpath%20d%3D%22M27%2031c2%203%205%206%207%2010%202-2%202-6%201-9z%22%20fill%3D%22%23ffffff%22%20opacity%3D%22.9%22/%3E%3C/svg%3E">
-<meta property="og:title" content="K1C-NG">
-<meta property="og:description" content="Open firmware for the Creality K1, built from source.">
+<title>K1C-NG — open firmware for Creality K1C and K1 SE | Linux 7.3 + Klipper</title>
+<meta name="description" content="K1C-NG is independent open-source firmware for the Creality K1C and K1 SE: Linux 7.3.10, Klipper on open MCU firmware, K1 SE GC9503 and K1C ST7701 touchscreens, Mainsail, camera, power-loss recovery, safety supervisor and ready-to-use Cura, OrcaSlicer and PrusaSlicer profiles.">
+<meta name="keywords" content="K1C-NG, Creality K1C firmware, Creality K1 SE firmware, K1 SE display fix, K1C Klipper, K1 SE Klipper, Ingenic X2000 Linux 7.3, open source 3D printer firmware, Mainsail, Moonraker, Kalico, zklippy, GC9503, ST7701, 3D printer firmware">
+<meta name="author" content="K1C-NG contributors">
+<link rel="canonical" href="https://peva3.github.io/K1C-Next-Gen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="K1C-NG">
+<meta property="og:title" content="K1C-NG — open firmware for Creality K1C and K1 SE">
+<meta property="og:description" content="Linux 7.3.10, Klipper, touchscreen UI, camera, power-loss recovery, safety and slicer profiles for Creality K1C and K1 SE.">
+<meta property="og:url" content="https://peva3.github.io/K1C-Next-Gen/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="K1C-NG — open firmware for Creality K1C and K1 SE">
+<meta name="twitter:description" content="Independent open-source firmware for Creality K1C and K1 SE: Linux 7.3.10, Klipper, touchscreen, Mainsail, camera, safety and slicer profiles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Ctitle%3EK1C-NG%3C/title%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231c1c1c%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2241%22%20font-size%3D%2226%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22700%22%20fill%3D%22%23f2b705%22%3EK1%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "K1C-NG",
+  "alternateName": "K1C Next Gen",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Linux 7.3.10 (MIPS, Ingenic X2000)",
+  "softwareVersion": "1.7.4",
+  "license": "https://opensource.org/license/mit/",
+  "url": "https://peva3.github.io/K1C-Next-Gen/",
+  "codeRepository": "https://github.com/peva3/K1C-Next-Gen",
+  "releaseNotes": "https://github.com/peva3/K1C-Next-Gen/releases/latest",
+  "description": "Open-source firmware for Creality K1C and K1 SE 3D printers with Linux 7.3.10, Klipper, Mainsail, camera, safety supervisor, power-loss recovery and slicer profiles.",
+  "author": {"@type": "Organization", "name": "K1C-NG contributors"},
+  "keywords": "Creality K1C, Creality K1 SE, Klipper, Mainsail, Moonraker, Kalico, Linux 7.3, Ingenic X2000, GC9503, ST7701"
+}
+</script>
 <style>
   :root {
     --bg: #0e0e10;
@@ -63,7 +90,7 @@
   .eyebrow { color: var(--yellow); font-weight: 600; font-size: 14px; letter-spacing: 1.6px; text-transform: uppercase; }
   h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.04; margin: 14px 0 18px; letter-spacing: -1.5px; }
   h1 span { color: var(--red); }
-  .lead { font-size: 20px; color: var(--muted); max-width: 40ch; margin: 0 0 32px; }
+  .lead { font-size: 20px; color: var(--muted); max-width: 44ch; margin: 0 0 32px; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; }
   .btn {
     display: inline-flex; align-items: center; gap: 8px;
@@ -79,7 +106,7 @@
 
   section { padding: 80px 0; border-top: 1px solid var(--line); }
   h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.8px; margin: 0 0 12px; }
-  .sub { color: var(--muted); margin: 0 0 40px; max-width: 60ch; }
+  .sub { color: var(--muted); margin: 0 0 40px; max-width: 65ch; }
 
   /* features */
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -99,7 +126,7 @@
   .card p { margin: 0; color: var(--muted); font-size: 15px; }
 
   /* install */
-  .steps { counter-reset: step; display: grid; gap: 14px; max-width: 820px; }
+  .steps { counter-reset: step; display: grid; gap: 14px; max-width: 840px; }
   .step {
     position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 20px 22px 20px 70px;
@@ -120,7 +147,7 @@
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
   p code, li code { background: #24242b; padding: 1px 6px; border-radius: 6px; }
 
-  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; max-width: 820px; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; max-width: 840px; }
   .note { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; background: var(--bg-2); }
   .note h3 { margin: 0 0 8px; font-size: 16px; }
   .note ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
@@ -158,8 +185,8 @@
 
 <header class="bar">
   <div class="wrap">
-    <a class="brand" href="#"><svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M30 6c-6 0-9 3-9 3l3 9c-2 4-2 9 0 13 3 7 9 12 12 19h6c-3-8-1-14 2-20 2-4 2-10-1-15h-3c-1-4-4-9-10-9z" fill="#1c1c1c"/>
-  <path d="M21 9c3-4 10-5 14-1 2 2 2 5 0 7-4-1-9-1-12 1z" fill="#d7263d"/>
+    <a class="brand" href="#"><svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M30 6c-6 0-9 3-9 3l3 9c-2 4-2 9 0 13 3 7 9 12 12 19h6c-3-8-1-14 2-20 2-4 2-10-1-15h-3c-1-4-4-9-10-9z" fill="#d7263d"/>
+  <path d="M21 9c3-4 10-5 14-1 2 2 2 5 0 7-4-1-9-1-12 1z" fill="#f2b705"/>
   <path d="M34 11l20 7-20 5z" fill="#f2b705"/>
   <circle cx="29" cy="14" r="2.6" fill="#ffffff"/>
   <circle cx="29.8" cy="14" r="1.2" fill="#1c1c1c"/>
@@ -168,7 +195,7 @@
       <a href="#features">Features</a>
       <a href="#screen">Screen</a>
       <a href="#install">Install</a>
-      <a class="gh" href="https://github.com/datel-os/datel-os">GitHub</a>
+      <a class="gh" href="https://github.com/peva3/K1C-Next-Gen">GitHub</a>
     </nav>
   </div>
 </header>
@@ -177,17 +204,18 @@
   <div class="hero">
     <div class="wrap">
       <div>
-        <div class="eyebrow">Open firmware for the Creality K1</div>
-        <h1>Your K1,<br><span>built from source.</span></h1>
-        <p class="lead">K1C-NG replaces the printer's stock system with an open one: a current Linux kernel, Klipper with open firmware on every microcontroller, the touch screen, Mainsail and a hardware-encoded camera. Stock stays on the printer as the way back.</p>
+        <div class="eyebrow">Open firmware for Creality K1C &amp; K1 SE</div>
+        <h1>Your K1C or K1 SE,<br><span>built from source.</span></h1>
+        <p class="lead">K1C-NG is an independent open-source firmware for Creality K1C and K1 SE printers: Linux 7.3.10, Klipper on open MCU firmware, a working touchscreen on both panels, Mainsail, camera, power-loss recovery, safety supervision and ready-to-import slicer profiles.</p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/datel-os/datel-os/releases/latest">Download</a>
+          <a class="btn primary" href="https://github.com/peva3/K1C-Next-Gen/releases/latest">Download v1.7.4</a>
           <a class="btn" href="#install">How to install</a>
+          <a class="btn" href="https://github.com/peva3/K1C-Next-Gen#readme">GitHub repository</a>
         </div>
-        <div class="meta">Latest: <b>1.6.3</b> · Linux 6.18 · MIT and GPL</div>
+        <div class="meta">Latest: <b>1.7.4</b> · Linux 7.3.10 · K1C + K1 SE displays · MIT and GPL</div>
       </div>
-      <svg class="hero-logo" viewBox="0 0 64 64" role="img" aria-label="K1C-NG logo: a woodpecker"><path d="M30 6c-6 0-9 3-9 3l3 9c-2 4-2 9 0 13 3 7 9 12 12 19h6c-3-8-1-14 2-20 2-4 2-10-1-15h-3c-1-4-4-9-10-9z" fill="#1c1c1c"/>
-  <path d="M21 9c3-4 10-5 14-1 2 2 2 5 0 7-4-1-9-1-12 1z" fill="#d7263d"/>
+      <svg class="hero-logo" viewBox="0 0 64 64" role="img" aria-label="K1C-NG logo"><path d="M30 6c-6 0-9 3-9 3l3 9c-2 4-2 9 0 13 3 7 9 12 12 19h6c-3-8-1-14 2-20 2-4 2-10-1-15h-3c-1-4-4-9-10-9z" fill="#d7263d"/>
+  <path d="M21 9c3-4 10-5 14-1 2 2 2 5 0 7-4-1-9-1-12 1z" fill="#f2b705"/>
   <path d="M34 11l20 7-20 5z" fill="#f2b705"/>
   <circle cx="29" cy="14" r="2.6" fill="#ffffff"/>
   <circle cx="29.8" cy="14" r="1.2" fill="#1c1c1c"/>
@@ -198,52 +226,67 @@
   <section id="features">
     <div class="wrap">
       <h2>What you get</h2>
-      <p class="sub">Everything the K1 does with stock firmware, from open source, and a few things it never did.</p>
+      <p class="sub">Everything the K1C and K1 SE do on stock firmware, rebuilt from open source, plus reliability and workflow features made for these printers.</p>
       <div class="grid">
         <div class="card">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div>
-          <h3>Linux 6.18</h3>
-          <p>A current kernel for the Ingenic X2000, developed in the open on upstream's drivers.</p>
+          <h3>Linux 7.3.10</h3>
+          <p>A current kernel for the Ingenic X2000 with CDC-NCM USB Ethernet and both K1C ST7701 and K1 SE GC9503CV panel support at runtime.</p>
         </div>
         <div class="card">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-6 6 6v11"/><path d="M10 21v-6h4v6"/></svg></div>
           <h3>Klipper, all open</h3>
-          <p>Open firmware on all three microcontrollers, the load-cell probe, input shaping, and a fast native Klipper host.</p>
+          <p>Open firmware on all three MCUs, load-cell probing with <code>LOAD_CELL_ZERO</code>, input shaping, phase correction and the fast native <code>zklippy</code> host.</p>
         </div>
         <div class="card">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
-          <h3>Touch screen</h3>
-          <p>datel-ui on the printer's own display: the print one touch away with a progress ring, temperature graphs, files with thumbnails, control, filament and calibration, and a first-start guide with a self-check.</p>
+          <h3>Touch screen on K1C &amp; K1 SE</h3>
+          <p><code>k1cng-ui</code> on the printer's own display: progress ring, temperature graphs, files with thumbnails, control, filament, calibration, settings and first-start self-check.</p>
         </div>
         <div class="card">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg></div>
-          <h3>Mainsail</h3>
-          <p>Mainsail and Moonraker in the browser, set up with the printer's name and camera on the first start.</p>
+          <h3>Mainsail &amp; Moonraker</h3>
+          <p>Browser interface with the K1C-NG theme, printer name, camera and thumbnails configured automatically. Large Cura uploads return quickly while object processing runs in the background.</p>
         </div>
         <div class="card">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
           <h3>Camera &amp; timelapse</h3>
-          <p>Snapshots and low-latency WebRTC video from the X2000's hardware encoder, timelapses rendered on the printer.</p>
-        </div>
-        <div class="card">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2H3v16h5v4l4-4h5l4-4V2z"/><path d="M11 7v4M16 7v4"/></svg></div>
-          <h3>Live on Twitch</h3>
-          <p>Stream your print with status, temperatures and statistics in the picture, started from Mainsail.</p>
+          <p>Snapshots and low-latency WebRTC video from the X2000's hardware encoder; timelapses rendered on the printer and a Twitch stream with print overlay.</p>
         </div>
         <div class="card">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg></div>
-          <h3>Safe updates</h3>
-          <p>Two system slots. Settings &gt; System update on the screen downloads a new version and writes it into the other slot; it starts as a trial, and a power cycle brings the previous one back until you keep it.</p>
+          <h3>Power-loss recovery</h3>
+          <p>Checkpoints every 10 seconds to persistent storage. After a power cut, <code>POWERLOSS_RESUME</code> continues from the next complete layer; auto-resume stays off by default.</p>
         </div>
         <div class="card">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-          <h3>Stays up</h3>
-          <p>Hardware watchdog, compressed swap, a flight recorder of the last minutes before Klipper stops.</p>
+          <h3>Safety supervisor</h3>
+          <p><code>k1os_safety</code> watches temperatures, heater overshoot, sensor faults and Klipper/MCU link health, logs and beeps, and shuts heaters off on sustained critical conditions.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 14 15 20 7"/><polyline points="14 7 20 7 20 13"/></svg></div>
+          <h3>Diagnostics</h3>
+          <p><code>k1os-diag</code> analyses resonance CSV data into SVG graphs, checks bed mesh and temperatures, and reports MCU/TMC health; <code>DIAG_STATUS</code> and <code>DIAG_MESH</code> work in Mainsail.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <h3>Slicer profiles</h3>
+          <p>Cura, OrcaSlicer and PrusaSlicer profiles are installed on the printer and served at <code>/slicer-profiles/</code>. The Cura PLA 0.20 profile is field-tested on stock K1C and K1 SE hardware.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg></div>
+          <h3>Chamber profiles, opt-in</h3>
+          <p>For the enclosed K1C, material-aware chamber guidance helps control passive heat-soak and the exhaust fan. Off by default, so open-frame K1 SE printers are unaffected.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 4-9 4-9-4 9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 18l9 4 9-4"/></svg></div>
+          <h3>Safe A/B updates</h3>
+          <p>Settings → System update downloads a new version into the inactive slot, verifies checksums and boots as a trial. A power cycle returns to the previous slot until you keep it.</p>
         </div>
         <div class="card">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
           <h3>Open source</h3>
-          <p>Built with Yocto from published sources; you can build the exact same image yourself.</p>
+          <p>MIT-licensed K1C-NG code and recipes, with GPL sources attached to releases. Built and released manually with <code>gh</code>; no hidden vendor cloud dependency.</p>
         </div>
       </div>
     </div>
@@ -252,17 +295,17 @@
   <section id="screen">
     <div class="wrap">
       <h2>The screen</h2>
-      <p class="sub">datel-ui, K1C-NG's own touch screen: the print one touch away, files with thumbnails, control, guided filament loading, calibration and settings.</p>
+      <p class="sub"><code>k1cng-ui</code> is K1C-NG's touch interface on the printer: print status, files with thumbnails, control, guided filament loading, calibration and settings.</p>
       <div class="shots">
-        <figure><img src="screenshots/home-printing.png" alt="Home while printing" loading="lazy" width="800" height="480"><figcaption>Home while printing</figcaption></figure>
-        <figure><img src="screenshots/home.png" alt="Home, ready to print" loading="lazy" width="800" height="480"><figcaption>Home, ready to print</figcaption></figure>
-        <figure><img src="screenshots/print.png" alt="Print: the files" loading="lazy" width="800" height="480"><figcaption>Print: the files</figcaption></figure>
-        <figure><img src="screenshots/control.png" alt="Control" loading="lazy" width="800" height="480"><figcaption>Control</figcaption></figure>
-        <figure><img src="screenshots/filament.png" alt="Filament" loading="lazy" width="800" height="480"><figcaption>Filament</figcaption></figure>
-        <figure><img src="screenshots/settings.png" alt="Settings" loading="lazy" width="800" height="480"><figcaption>Settings</figcaption></figure>
-        <figure><img src="screenshots/temperature.png" alt="Setting a temperature" loading="lazy" width="800" height="480"><figcaption>Setting a temperature</figcaption></figure>
-        <figure><img src="screenshots/setup.png" alt="First-start guide: the self-check" loading="lazy" width="800" height="480"><figcaption>First-start guide</figcaption></figure>
-        <figure><img src="screenshots/update.png" alt="System update" loading="lazy" width="800" height="480"><figcaption>System update</figcaption></figure>
+        <figure><img src="screenshots/home-printing.png" alt="K1C-NG touch UI home while printing" loading="lazy" width="800" height="480"><figcaption>Home while printing</figcaption></figure>
+        <figure><img src="screenshots/home.png" alt="K1C-NG touch UI home ready to print" loading="lazy" width="800" height="480"><figcaption>Home, ready to print</figcaption></figure>
+        <figure><img src="screenshots/print.png" alt="Print files on K1C-NG touch UI" loading="lazy" width="800" height="480"><figcaption>Print: the files</figcaption></figure>
+        <figure><img src="screenshots/control.png" alt="K1C-NG touch UI control" loading="lazy" width="800" height="480"><figcaption>Control</figcaption></figure>
+        <figure><img src="screenshots/filament.png" alt="Filament loading on K1C-NG touch UI" loading="lazy" width="800" height="480"><figcaption>Filament</figcaption></figure>
+        <figure><img src="screenshots/settings.png" alt="K1C-NG touch UI settings" loading="lazy" width="800" height="480"><figcaption>Settings</figcaption></figure>
+        <figure><img src="screenshots/temperature.png" alt="Setting temperature on K1C-NG touch UI" loading="lazy" width="800" height="480"><figcaption>Setting a temperature</figcaption></figure>
+        <figure><img src="screenshots/setup.png" alt="First-start self-check on K1C-NG" loading="lazy" width="800" height="480"><figcaption>First-start guide</figcaption></figure>
+        <figure><img src="screenshots/update.png" alt="System update on K1C-NG" loading="lazy" width="800" height="480"><figcaption>System update</figcaption></figure>
       </div>
     </div>
   </section>
@@ -270,29 +313,33 @@
   <section id="install">
     <div class="wrap">
       <h2>Install</h2>
-      <p class="sub">K1C-NG goes into the printer's second system slot. Stock stays in the first, so you can always go back.</p>
+      <p class="sub">K1C-NG goes into the printer's inactive system slot; the stock slot stays intact as the way back. Supported on K1C and K1 SE with mainboard CR4CU220812S12.</p>
 
       <div class="steps">
         <div class="step">
-          <h3>Download the package</h3>
-          <p>Get <code>datel-os-v1.6.3.ota.img</code> from the <a href="https://github.com/datel-os/datel-os/releases/latest">latest release</a>.</p>
+          <h3>Download and verify</h3>
+          <p>Get the <a href="https://github.com/peva3/K1C-Next-Gen/releases/latest">latest release</a>: <code>k1c-ng-v1.7.4-xImage</code>, <code>k1c-ng-v1.7.4-rootfs.squashfs</code> and <code>SHA256SUMS</code>, or the all-in-one <code>k1c-ng-v1.7.4-release.zip</code>.</p>
+          <pre>sha256sum -c SHA256SUMS</pre>
         </div>
         <div class="step">
-          <h3>Copy it to the printer</h3>
-          <p>Under the name the stock updater expects; version <code>1.6.3</code> becomes <code>V9.1.6.3</code>.</p>
-          <pre>scp datel-os-v1.6.3.ota.img root@&lt;printer-ip&gt;:/usr/data/tmp/CR4CU220812S11_ota_img_V9.1.6.3.img</pre>
+          <h3>Back up the stock eMMC</h3>
+          <p>Save partitions p1–p8 off-printer and compare MD5s before writing anything. See the <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/INSTALL.md">full install guide</a> for commands.</p>
         </div>
         <div class="step">
-          <h3>Let the stock updater write it</h3>
-          <pre>ssh root@&lt;printer-ip&gt; /etc/ota_bin/local_ota_update.sh /usr/data/tmp/CR4CU220812S11_ota_img_V9.1.6.3.img</pre>
+          <h3>Write the inactive slot over SSH</h3>
+          <p>Stock K1C and K1 SE usually run slot 2, so write slot 1. Replace <code>&lt;printer-ip&gt;</code> with your printer address.</p>
+          <pre>KERNEL=k1c-ng-v1.7.4-xImage ROOTFS=k1c-ng-v1.7.4-rootfs.squashfs \
+  PRINTER=root@&lt;printer-ip&gt; SLOT=1 IDLE=1 tools/flash-slot2.sh --write
+KERNEL=k1c-ng-v1.7.4-xImage ROOTFS=k1c-ng-v1.7.4-rootfs.squashfs \
+  PRINTER=root@&lt;printer-ip&gt; SLOT=1 IDLE=1 tools/flash-slot2.sh --switch</pre>
         </div>
         <div class="step">
-          <h3>Power the printer off and on</h3>
-          <p>K1C-NG starts as a trial. Open <code>http://&lt;printer-ip&gt;/</code>. If Klipper says the MCU is shut down, run <code>FIRMWARE_RESTART</code> once.</p>
+          <h3>Power off and on</h3>
+          <p>A cold start reflashes the three MCUs to open firmware and boots K1C-NG as a trial. Open <code>http://&lt;printer-ip&gt;/</code> or use the touchscreen. If Klipper reports the MCU is shut down, run <code>FIRMWARE_RESTART</code> once.</p>
         </div>
         <div class="step">
-          <h3>Keep it</h3>
-          <p>The screen asks whether to keep K1C-NG (or type <code>SLOT_KEEP</code> in Mainsail's console). Until you do, a power cycle returns to stock.</p>
+          <h3>Keep it once checked</h3>
+          <p>When you are happy, run <code>k1os-slot keep</code> over SSH or type <code>SLOT_KEEP</code> in Mainsail's console. Until then, a power cycle returns to the previous system.</p>
         </div>
       </div>
 
@@ -300,17 +347,17 @@
         <div class="note">
           <h3>You need</h3>
           <ul>
-            <li>A Creality K1 with mainboard CR4CU220812S11 or S12, stock firmware 1.3.x</li>
-            <li>Root access over SSH (Creality's rooting guide gives the password)</li>
-            <li>A backup of the stock eMMC — <a href="https://github.com/datel-os/datel-os/blob/main/docs/INSTALL.md#back-up-the-emmc">how</a></li>
+            <li>Creality K1C or K1 SE with mainboard CR4CU220812S12 and a supported panel (ST7701 <code>lcm_id=3</code> or GC9503CV <code>lcm_id=1</code>)</li>
+            <li>Root SSH access on stock firmware and a verified p1–p8 eMMC backup</li>
+            <li>About 4 GB free on <code>/usr/data</code></li>
           </ul>
         </div>
         <div class="note warn">
           <h3>Good to know</h3>
           <ul>
-            <li>Tested on one printer so far</li>
-            <li>The screen works with the panel the reference printer has (<code>lcm_id=3</code>); on another it stays dark, Mainsail works</li>
-            <li>All details: <a href="https://github.com/datel-os/datel-os/blob/main/docs/LIMITATIONS.md">limitations</a>, <a href="https://github.com/datel-os/datel-os/blob/main/docs/INSTALL.md">full install guide</a></li>
+            <li>K1C and K1 SE are both supported; other panels stay dark on the touchscreen while Mainsail/SSH still work</li>
+            <li>No boot counter on the stock bootloader: a kernel hang before systemd needs USB mask-ROM recovery</li>
+            <li>All details: <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/LIMITATIONS.md">limitations</a>, <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/INSTALL.md">full install guide</a>, <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/FEATURES.md">features</a></li>
           </ul>
         </div>
       </div>
@@ -320,12 +367,11 @@
 
 <footer>
   <div class="wrap">
-    <div>K1C-NG · not affiliated with Creality · our code is MIT, the image's components keep their own <a href="https://github.com/datel-os/datel-os/blob/main/docs/LICENSES.md">licenses</a></div>
+    <div>K1C-NG · independent project, not affiliated with Creality · our code is MIT, image components keep their own <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/LICENSES.md">licenses</a></div>
     <nav>
-      <a href="https://github.com/datel-os/datel-os/releases">Releases</a>
-      <a href="https://github.com/datel-os/datel-os/blob/main/docs/README.md">Documentation</a>
-      <a href="https://github.com/datel-os/k1-linux">Kernel</a>
-      <a href="https://github.com/datel-os/datel-os">GitHub</a>
+      <a href="https://github.com/peva3/K1C-Next-Gen/releases">Releases</a>
+      <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/README.md">Documentation</a>
+      <a href="https://github.com/peva3/K1C-Next-Gen">GitHub</a>
     </nav>
   </div>
 </footer>

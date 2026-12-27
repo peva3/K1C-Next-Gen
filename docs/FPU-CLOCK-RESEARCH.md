@@ -20,7 +20,7 @@ electrical/thermal margin (board-level work).
 
 ## Evidence
 
-### Datel's measurements
+### Earlier K1 reference measurements
 
 See [DIAGNOSTICS.md](DIAGNOSTICS.md#cpu-clock-and-floating-point) and the
 November entries in [NOTES.md](NOTES.md). On the reference K1:
@@ -84,14 +84,14 @@ From the Ingenic XBurst2 CPU manual and X2000 datasheet:
 XBurst1 (e.g. JZ4780) has a deterministic fused-multiply-add erratum worked
 around with `-mno-fused-madd` / `-ffp-contract=off`. That is not the same
 picture: XBurst2 in FP64/NaN-2008 mode executes multiply-add unfused, the
-Datel tests fail randomly at speed rather than deterministically, and integer
+The earlier tests fail randomly at speed rather than deterministically, and integer
 code is clean. Keeping `-ffp-contract=off` is still sensible, but it is not
 expected to make 1200 MHz safe.
 
 ### Why it is probably not the kernel or MSA
 
 The same behavior is present across four kernel generations (4.4, 6.6, 6.18,
-7.3). Datel tested without MSA and with FP restricted to one CPU; the failure
+7.3). The earlier reference tests ran without MSA and with FP restricted to one CPU; the failure
 remains (rarer), with no kernel trace. The mainline XBurst2 L2 stale-DMA
 workaround (`__fast_iob()` before L2 invalidate, already present in
 `arch/mips/mm/sc-xburst2.c`) is about cache coherency after DMA, not arithmetic,
@@ -116,7 +116,7 @@ static musl `fptest` compiled with Zig/LLVM (`-mips32r2 -mfp64 -mnan=2008 -O2
   mantissa bits, consistent with one early rounding error amplified by the
   4000-step recurrence.
 
-The observed rate was much lower than Datel's reference printer (~1/34,000
+The observed rate was much lower than the original reference printer (~1/34,000
 vs ~1/1,000) and Nebula's (~1/272), but it is nonzero and proves the same
 failure mode exists on this K1C. Rates are code-generation and thermal-history
 sensitive, so short tests cannot declare 1200 MHz safe. The clock was restored
@@ -131,7 +131,7 @@ What can be done? In order of practicality:
    the installed K1C-NG image already boots at 912 MHz. If extra margin is
    wanted for warm printers, 864 MHz is two 24 MHz steps below 912 but costs a
    little more CPU time; it is a trade-off, not a fix.
-2. **Do not permanently raise to 936+ based on short runs.** Datel saw an error
+2. **Do not permanently raise to 936+ based on short runs.** The earlier tests saw an error
    within a minute at 936; Nebula saw errors at 960; the step response is
    roughly a factor of 4 per 24 MHz. 912 itself is not mathematically proven
    error-free, just the highest clock that has stayed clean in long tests.
@@ -140,7 +140,7 @@ What can be done? In order of practicality:
    with no software regulator. Raising it would require board-level
    modification, schematic verification, and thermal testing; >1.1 V is
    outside absolute maximum ratings and should not be attempted. Better
-   cooling helps temperature sensitivity but Datel saw errors even at a ~32 °C
+   cooling helps temperature sensitivity but The earlier tests saw errors even at a ~32 °C
    board, so cooling alone is not proven to make 1200 MHz reliable.
 4. **Search for a narrower software workaround** (future work): isolate which
    FPU operation(s) fail (madd/msub vs div/sqrt vs add/mul/rounding), whether
@@ -160,7 +160,7 @@ What can be done? In order of practicality:
   failure threshold? Unknown without hardware experiments well beyond safe
   printer operation.
 - Long-duration error rate at 912 MHz on this specific K1C (months of prints)
-  versus Datel's 1.7M-round clean run and Nebula's estimated ~1/750k.
+  versus the earlier 1.7M-round clean run and Nebula's estimated ~1/750k.
 
 ## Sources
 

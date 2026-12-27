@@ -1,92 +1,84 @@
 # Development
 
-## Building
+K1C-NG is developed in this repository as a set of source recipes plus a reproducible local rootfs assembly workflow. There is no dependency on external build services or GitHub Actions: releases are built locally and published with `gh`.
 
-The build runs in Docker with [kas](https://github.com/siemens/kas). The build tree, `sstate-cache` and `downloads` live in the Docker volume `k1yocto-work`, because Yocto needs a case-sensitive file system and the volume keeps a clean build (hours) from happening twice.
+## Repository layout
 
-```bash
-./build.sh                                   # k1-image
-./build.sh virtual/kernel                    # any bitbake target
-JOBS=4 ./build.sh                            # bitbake threads and make jobs
+| Path | Contents |
+|---|---|
+| `meta-creality-k1/conf/` | Distro (`k1os.conf`) and machine (`creality-k1.conf`) configuration, including the pinned Linux version and K1C-NG branding |
+| `meta-creality-k1/recipes-kernel/linux/` | `linux-x2000_7.3.bb` (Linux 7.3.10 pin), `files/k1c-extra.cfg` (USB CDC-NCM) and `files/0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch` |
+| `meta-creality-k1/recipes-core/` | `k1os-base` (slots, trial boot, datadir setup, updater, webcam seeding, health), `k1c-ng-branding`, `k1os-buzzer`, `k1os-powerloss`, `k1os-chamber`, `k1os-diagnostics`, `k1os-safety`, `k1c-ng-slicer-profiles` |
+| `meta-creality-k1/recipes-printer/` | `kalico`/`zklippy` metadata and Klipper conversion, `moonraker`, `mainsail`, `datel-ui` recipe (installs `k1cng-ui`), `k1os-camera`, `k1os-stream`, `k1os-helix`, `moonraker-timelapse`, MCU firmware recipe |
+| `tools/` | `assemble-rootfs.py`, `rebrand-rootfs.py`, `rootfs-overlay.py` + `rootfs-features.manifest`, `flash-slot2.sh`, `usbboot/`, `publish-site.sh`, release/test helpers |
+| `profiles/` | Cura, OrcaSlicer and PrusaSlicer profiles with validator and installer |
+| `site/` | Project website source published to GitHub Pages |
+| `docs/` | User and developer documentation |
+
+Recipes record third-party source URLs, commits and licenses so a from-source Yocto build remains reproducible where the necessary sources are available. The current K1C-NG image is assembled with the local rootfs workflow below because the complete Yocto image needs the closed-source/private zklippy and touch-UI build trees; their GPL source archives are attached to K1C-NG releases.
+
+## Kernel
+
+- **Version:** Linux 7.3.10, pinned by `SRCREV` in `linux-x2000_7.3.bb`, with configuration matching `k1_defconfig` plus `k1c-extra.cfg` (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`).
+- **K1 SE panel support:** `0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch` adds the GC9503CV init sequence, reset timing and 480×800 mode recovered from the stock K1 SE panel module, selected at runtime from `lcm_id=1`; `lcm_id=3` keeps the original ST7701 K1/K1C path. The DTB is unchanged.
+- **Configuration gates:** `linux-x2000_7.3.bb` fails the build if options the image depends on are missing (SquashFS XZ, brcmfmac, built-in regulatory.db, USB video class, K1OS Helix, zram, LRU gen, scheduling stats, GPIO/I2C chardev, LEDs, pstore/ramoops, PM, watchdog, panic pretimeout governor) and verifies the CPU clock assignment (`assigned-clock-rates = <912000000>`) that avoids the X2000 FPU marginality at 1200 MHz. See [FPU-CLOCK-RESEARCH.md](FPU-CLOCK-RESEARCH.md).
+- **Build toolchain:** the kernel was cross-compiled with `mipsel-linux-gnu-gcc` 12.4 (Ubuntu 24.04) and the exact config used for the release; the resulting `uzImage.bin` is the `xImage` asset. The K1 SE GC9503 patch build is maintained in `vm-build/run` locally and can be rebuilt from the recipe patch.
+- **Module ABI:** modules in `/usr/lib/modules/7.3.10` are built from the same tree/config; keep kernel and rootfs modules paired when changing either.
+
+## Local rootfs workflow
+
+The release rootfs is built from a verified base K1C-NG 1.6.3 rootfs (SquashFS) in three steps:
+
+```sh
+# 1. (once, or when kernel/modules change) pair the base rootfs with the 7.3.10 kernel and modules
+python tools/assemble-rootfs.py \
+  --rootfs-in base-1.6.3-rootfs.squashfs \
+  --modules k1-linux-7.3.10-modules.tar.gz \
+  --kernel xImage-k1c-nextgen-7.3.10 \
+  --kernel-version 7.3.10 \
+  --output k1c-nextgen-7.3.10-rootfs.squashfs --sqfstar sqfstar
+
+# 2. stamp DISTRO_VERSION/CODENAME and K1C-NG branding from this repo
+python tools/rebrand-rootfs.py \
+  --rootfs-in k1c-nextgen-7.3.10-rootfs.squashfs \
+  --output build/k1c-ng-rebrand.squashfs \
+  --tar-out build/rebrand.tar --sqfstar sqfstar --repo .
+
+# 3. overlay all feature recipes, configs, patches and shared files
+python tools/rootfs-overlay.py \
+  --rootfs-in build/k1c-ng-rebrand.squashfs \
+  --output build/k1c-ng-vX.Y.Z-rootfs.squashfs \
+  --tar-out build/overlay.tar --sqfstar sqfstar \
+  --repo . --manifest tools/rootfs-features.manifest
 ```
 
-The log is `build-last.log` in the volume. Images land in `build/tmp/deploy/images/creality-k1/`: `xImage` (kernel), `k1-image-creality-k1.rootfs.squashfs-xz` (system) and `CR4CU220812S11_ota_img_V9.X.Y.Z.img` (the stock updater's package format). `TAG=vX.Y.Z tools/release.sh collect` copies them out of the volume under their release names; `tools/flash-slot2.sh` installs them, see [INSTALL.md](INSTALL.md).
+`tools/rootfs-overlay.py` reads `tools/rootfs-features.manifest` and supports `file`, `tree`, `dir`, `symlink` and `patch` entries. It preserves existing rootfs ownership/mode/mtime/symlinks, normalizes CRLF text files to LF, and applies the Moonraker `file_manager.py` upload patch with GNU `patch`. `sqfstar` (squashfs-tools with xz) and `patch` must be on `PATH`.
 
-zklippy comes from the private repository `datel-os/k1-zklippy`, which bitbake fetches over SSH. GitHub's host keys are pinned in `recipes-printer/zklippy/files/github_known_hosts`.
+### Feature integration points
 
-* On the Mac, `build.sh` forwards your SSH agent into the build container (Docker Desktop's). The agent needs a key that may read that repository: `ssh -T git@github.com` greets you by name.
-* Elsewhere, `build.sh` hands each repository's key file into the container as `/run/k1-deploy/<repository>`, and the recipe's `GIT_SSH_COMMAND` uses that key alone. The files are `ZKLIPPY_DEPLOY_KEY` (default `~/.ssh/k1-zklippy-deploy`) and `DATEL_UI_DEPLOY_KEY` (default `~/.ssh/k1-datel-ui-deploy`).
-* The release runner on the NAS has that file: a read-only deploy key of the repository, created on 17 Nov 2026 (see [RELEASE.md](RELEASE.md)).
+- **Image install list:** `meta-creality-k1/recipes-core/images/k1-image.bb` installs `k1os-base`, `k1c-ng-branding`, `zklippy`, `moonraker`, `mainsail`, `datel-ui`, `nginx`, camera/timelapse/stream packages and the new `k1os-*` feature recipes.
+- **Klipper configuration:** `meta-creality-k1/recipes-printer/kalico/files/k1os_kalico.cfg` is the default fragment; it includes `/usr/share/k1os/{powerloss,chamber,diagnostics,safety}*.cfg` via wildcards so an older slot without a file still starts. `k1os-kalico-config` adds the same includes to existing printers' `/usr/data/k1os/printer_data/config/k1os_kalico.cfg` and idempotently patches chamber hooks (`_KCHAMBER_START`, `_KCHAMBER_BEFORE_PRINT`) into `CX_ROUGH_G28` / `CX_PRINT_DRAW_ONE_LINE`. Never use digits in macro names invoked from G-code (Klipper splits command names at digits).
+- **Moonraker components:** Python components live in `/usr/share/moonraker/moonraker/components/` (`k1os_powerloss.py`, `k1os_chamber.py`, `k1os_diagnostics.py`, `k1os_diag_core.py`, `k1os_safety.py`, existing `k1os_*`). Each ships a config fragment in `/etc/k1os/moonraker.d/k1os-*.conf`; `k1os-datadir-setup` appends missing sections to `/usr/data/k1os/printer_data/config/moonraker.conf` once. Klipper macros call remote methods via `action_call_remote_method("k1os_...")` and print responses with `RESPOND TYPE=echo`.
+- **nginx:** `meta-creality-k1/recipes-printer/mainsail/files/mainsail.nginx` serves `/slicer-profiles/` from `/usr/share/k1c-ng/slicer-profiles/` and raises proxy read/send timeouts to 600 s for `/server/...` and `/upload/` so large uploads do not 504.
+- **Moonraker uploads:** `meta-creality-k1/recipes-printer/moonraker/files/0003-file_manager-do-not-block-upload-on-metadata.patch` makes `_finish_gcode_upload` wait at most 2 s for metadata; slow Cura object preprocessing continues in the background and rewrites the G-code atomically.
+- **Host tests:** each feature recipe carries Python/shell tests under `files/`; run them on the build host before release. `profiles/tools/validate_profiles.py` validates slicer profiles against Cura resources when available.
 
-zklippy is GPL-3.0 and its repository stays private, so every release carries zklippy's source.
+## Feature architecture notes
 
-## Layer layout
+- **Power-loss recovery** (`k1os-powerloss`): checkpoints active print state every 10 s under `/usr/data/k1os/powerloss/`, detects incomplete prints at boot, generates a safe resumed G-code stream in the gcodes directory on `POWERLOSS_RESUME`, and keeps `auto_resume: false`. Tests cover layer selection, E rebasing, corrupt/missing files and cleanup.
+- **Chamber profiles** (`k1os-chamber`): default disabled; opt-in state in `/usr/data/k1os/chamber.env`; uses `SET_TEMPERATURE_FAN_TARGET` on `chamber_fan`, bounded temperature waits and passive K1C limits. K1 SE lacks chamber hardware and is unaffected.
+- **Diagnostics** (`k1os-diagnostics`): stdlib-only CSV parser/analyzer with SVG output, bed-mesh report, load-cell check and `LOAD_CELL_ZERO` macro. Zklippy lacks Python extras, `axis_twist_compensation`, `skew_correction`, `BED_MESH_CHECK` and `save_variables`; only supported features are used.
+- **Safety** (`k1os-safety`): 1 s polling of chamber/MCU/heater/sensor/MCU serial data; overshoot detection ignores heater-off cool-down (power at/below `overshoot_min_power` and temperature not rising by `overshoot_min_rise`) while still catching a stuck-on heater; critical action defaults to `TURN_OFF_HEATERS` once per episode and is configurable/dry-run.
+- **Slicer profiles:** Cura definition/profiles, OrcaSlicer JSON bundle and PrusaSlicer INI bundle; the Cura PLA 0.20 profile carries field-tested settings; validator locks geometry, temperatures, speeds, flow and retraction values.
 
-`meta-creality-k1/`:
+## Image internals
 
-| Directory | Contents |
-|---|---|
-| `conf/machine/creality-k1.conf`, `conf/machine/include/` | Machine: MIPS32r2 with the `mips32r2el-fp64` tune, kernel, image types |
-| `conf/distro/k1os.conf` | Distro `k1os`, `DISTRO_VERSION` (must match a release tag) |
-| `classes/` | The `creality-ota` image type |
-| `recipes-kernel/linux/` | The kernel recipe: [datel-os/k1-linux](https://github.com/datel-os/k1-linux) at a pinned commit of `main`. The device tree, the configuration (`k1_defconfig`) and the Helix driver are in that tree; the layer adds no patch |
-| `recipes-core/k1os-base/` | K1C-NG services: data directory setup, trial boot and slot confirmation, Wi-Fi MAC, camera and printer-name seeding, `k1os-slot` |
-| `recipes-core/images/k1-image.bb` | The image |
-| `recipes-core/k1c-ng-branding/` | Hostname, MOTD, prompt, K1C-NG theme/logo (Mainsail) |
-| `recipes-printer/` | `zklippy`, `kalico` (`kalico-common` goes into the image: Klipper's example configs and docs and the configuration conversion; `kalico`, the Python host, does not), `k1-mcu-firmware`, `k1os-mcu-update`, `moonraker`, `mainsail`, `datel-ui` (the touch screen; `guppyscreen` stays as a recipe, not in the image), `k1os-camera`, `moonraker-timelapse`, `k1os-helix`, `k1os-stream` |
-| `recipes-httpd/nginx/` | Mainsail and camera proxy configuration |
-| `recipes-devtools/zig/` | The Zig compiler (official binary) that builds `zklippy`, `k1os-camera` and `k1os-helix` |
-| `recipes-bsp/k1-wifi-nvram/` | Wi-Fi module calibration file |
-| `recipes-bsp/u-boot-k1/` | An open bootloader (SPL and U-Boot 2013.07 from Ingenic's SDK, with a boot counter); built only on request, written nowhere, see [BOOTLOADER.md](BOOTLOADER.md) |
-| `recipes-devtools/gcc/` | gcc built for FP64 and NaN 2008 |
-| `recipes-python/`, `recipes-connectivity/` | Python dependencies of Moonraker, sshd on a read-only root |
+- **Root filesystem:** read-only SquashFS; `/usr/data` is the shared writable ext4 partition `mmcblk0p10`; K1C-NG stores everything under `/usr/data/k1os`. `/var`, `/tmp` and `/run` are volatile.
+- **Display:** `k1cng-ui` (built from the `datel-ui` recipe and installed as `/usr/bin/k1cng-ui`) runs on `/dev/fb0` with evdev touch input; `/usr/libexec/k1cng-ui/k1cng-ui-vt` manages the console. K1C/K1 SE panel selection is in the kernel driver from `lcm_id`.
+- **Camera/video:** `k1os-camera` serves MJPEG/snapshots/WebRTC using Helix hardware JPEG/H.264; `k1os-stream` adds Twitch overlay; `k1os-helix` renders timelapses.
+- **Klipper host:** `zklippy` (native Zig port of Kalico) runs as `klipper.service` with memory locking; MCU firmware is updated on cold boot by `k1os-mcu-update`; `k1os-kalico-config` converts the stock Creality config once and always refreshes includes/tare format.
+- **Boot slots:** `k1os-slot` manages `mmcblk0p1` (`ota:kernel` = slot 1 p5/p7, `ota:kernel2` = slot 2 p6/p8), `/usr/data/k1os/boot-keep` and trial/keep/switch/release. Never write the running slot; `k1os-update` zeroes the inactive slot's first blocks before writing and restores them last after read-back verification.
 
-## What it is built on
+## Licensing and provenance
 
-- **Kernel:** Linux 7.3.10, kernel.org's stable kernel plus the K1's support, from [datel-os/k1-linux](https://github.com/datel-os/k1-linux) at the commit of `main` that `linux-x2000_7.3.bb` pins (K1C Next Gen bumped this from 6.18.66). That repository's README says how it is put together: the X2000 is one of the SoCs of upstream's Ingenic platform; its clocks, interrupt controller, timer and second CPU have drivers written from Ingenic's SDK kernel 6.6 (the tree NebulaOS keeps for the Ender-3 V3 KE) in the form of upstream's drivers for related chips, its other devices run on upstream's drivers with the X2000 added, everything reaches `main` through pull requests, and each of those says what it was checked with on a printer. The kernel is preemptible (`CONFIG_PREEMPT`), not PREEMPT_RT, which mainline does not offer for MIPS. Releases up to 0.5.1 shipped the SDK kernel 6.6.157 with PREEMPT_RT.
-- **Configuration:** the tree's `k1_defconfig`, taken as it is. The recipe adds only the wireless regulatory database as built-in firmware and stops the build if an option the image depends on is missing. `uname -r` is `7.3.10`, and the modules (brcmfmac and the USB network adapters) come from the same build.
-- **Device tree:** `arch/mips/boot/dts/ingenic/creality-k1.dts` of that tree, built into the kernel: console, MCU UARTs, eMMC, Wi-Fi, USB, the codec's 32 MiB of memory, the area for the kernel log kept over a restart. `hardware/` here holds the stock files its values come from.
-- **System:** Yocto scarthgap (poky, meta-oe, meta-python, meta-networking, meta-webserver, meta-arm for the MCU toolchain), systemd, read-only root.
-- **Update package:** the image type `creality-ota` produces an `.img` that the stock updater and a future own updater install. It holds the kernel and the system squashfs and goes into the inactive set of partitions.
-
-## Design decisions worth knowing
-
-**Everything from source, no blobs.** The only binaries in the image are the Wi-Fi chip firmware and its calibration data. The vendor's driver for the video codec, which wanted a prebuilt rate-control library, is replaced by K1C-NG's own code.
-
-**FPU ABI.** The XBurst2 FPU has 64-bit registers and only the NaN 2008 encoding. The poky tune `mips32r2el` builds the o32 FP32 ABI with legacy NaN, which the kernel then emulates instruction by instruction; the first print died of it. K1C-NG therefore has its own tune `mips32r2el-fp64` and gcc with `--with-fp-32=64 --with-nan=2008`, the same ABI as the stock userspace. Changing it means rebuilding the whole userspace.
-
-**Trial boot.** The stock SPL selects the slot by the text in `mmcblk0p1` and has no boot counter. `k1os-trial-boot.service` points the marker at the other slot before file systems are mounted; `k1os-slot-confirm.service` points it back once `/usr/data` is up and `/usr/data/k1os/boot-keep` names the running slot. A slot whose kernel or system starts with a zero block (one that `tools/flash-slot2.sh` is writing) is never made the next boot. See `recipes-core/k1os-base/files/k1os-slot`; `k1os-slot-test.sh` beside it runs at build time.
-
-**Helix video codec.** The X2000 has a hardware H.264/JPEG encoder and JPEG decoder (Helix) and an H.264 decoder (Felix, not used). The vendor's V4L2 driver is not used: it read JPEG headers in the kernel without checking a length, and one damaged camera frame stopped the SoC. K1C-NG splits the work in two.
-
-- The kernel has `k1os-helix.c` (`drivers/misc/` of [datel-os/k1-linux](https://github.com/datel-os/k1-linux), `CONFIG_K1OS_HELIX`), a small driver for `/dev/helix`: the codec's power, its interrupt, memory out of the 32 MiB that the board's device tree reserves for it, mapped into the program, and the cache work around a job. It parses nothing. Two calls: `K1OS_HELIX_ALLOC` for memory, `K1OS_HELIX_RUN` for a job, which names the ranges the program wrote for the codec and the ranges the codec writes for the program.
-- Everything that reads a picture or tells the codec what to do is Zig, in `recipes-printer/k1os-helix/files/`: `helix.zig` (the device), `helix_jpeg.zig` (JPEG header parser, decode job), `helix_h264.zig` and `helix_cabac.zig` (parameter sets, slice header, CABAC start states, encode job), `helix_codec.zig` (a decoder and an encoder for pictures of one size). A job is a chain of register writes the codec reads from memory. `k1os-camera` links the same code as an object and k1os-stream's C calls it through `helix_codec.h`; `k1os-helix-enc` is the timelapse's encoder.
-
-The tests run on the build host: the parser against 200 000 damaged headers, and the chains, headers and CABAC states against what the vendor's driver produced for the same input (`testdata/`, made by compiling the vendor's C on a computer). On the printer `k1os-helix-test` decodes and encodes through the driver; the H.264 it gives is bit for bit the vendor driver's.
-
-Things to know when changing it: the codec's memory is cached in the program, so a row the program draws into after a decode has to be named (`drawsRows`), or the codec and the program do not see each other's bytes there; the pool hands out powers of two, so a 1280×720 stream (7.1 MiB) takes 8 MiB of the 32 and anything above 8 MiB would take 16; the codec keeps its power for half a second after a job, because its power gate takes 0.74 ms to open and the kernel waits for that with interrupts off.
-
-**Camera node sharing.** A UVC node streams to one process. That process is `k1os-camera`, which hands each frame to everyone who wants it: MJPEG clients, snapshots and its H.264 encoder.
-
-**Read-only root.** Moonraker and Klipper expect writable trees. Moonraker's database, Klipper's configuration, timelapse files and all settings live under `/usr/data/k1os` (partition `mmcblk0p10`, shared by both slots); `k1os-datadir-setup` creates them on the first start and copies defaults once. `/usr/data/k1os/printer_data/config` holds `printer.cfg` and `moonraker.conf`.
-
-**Moonraker as root with `systemd_cli`.** K1C-NG has no PolKit. Moonraker's service control runs `sudo systemctl`, so `sudo` is in the image; a static unit that was never started is not offered by Moonraker, hence the ordering reference from `k1os-twitch-autostart.service`. The provider starts `systemctl show` to learn the service states; upstream does that every two seconds, which was a fifth of a CPU here, so a patch makes it every ten and once more right after a service action.
-
-## Pitfalls known up front
-
-- The bootloader passes `init=/linuxrc`; the image links it to `/sbin/init`.
-- The bootloader selects the display type with `lcm_id=<n>` on the command line. The reference printer has `lcm_id=3` (ST7701 "tjc"); five more panel variants exist.
-- Partition `mmcblk0p9` is the writable overlay of stock and holds the user's stock modifications. K1C-NG never mounts it.
-- The RTOS of the third core (`zero.bin`, partitions p3/p4) is closed and shows the boot logo. `tools/rtos-splash.py` can replace the logo JPEGs inside a copy of the partition with the K1C-NG logo; write the result only to the K1C-NG slot and keep the original.
-- The Wi-Fi firmware is `cyfmac43430` from linux-firmware; the NVRAM is the AP6212A file from the Ingenic SDK and stock (`ccode=CN`), installed as `brcmfmac43430-sdio.creality,k1.txt`. The regulatory database is in the image, so the kernel uses the country from `wpa_supplicant.conf`.
-- The MAC address is read from the `sn_mac` partition before wpa_supplicant starts (`wifi-mac`), falling back to `/usr/data/macaddr.txt`, so the router gives the printer the same address as stock.
-- Which access point of a network the printer takes is wpa_supplicant's choice, and the image changes it in two places. A patch to its ranking of scan results (`recipes-connectivity/wpa-supplicant`): upstream lets the throughput estimate decide between two access points whose signal-to-noise ratios, both capped at 25 dB, are less than 7 dB apart, so an 802.11n access point at -70 dBm went before an 802.11g one at -30 dBm. And `/etc/k1os/wpa_supplicant.conf`, read after the user's file, sets a background scan (`bgscan`) for while the signal is weak, so that the printer leaves an access point it only got because the better one did not answer. The chip's own roaming stays off (`/etc/modprobe.d/k1os-wifi.conf`). The measurements are in [NOTES.md](NOTES.md).
-- `clock_gettime` is a system call and costs about 0.7 µs, of which 0.4 µs is the system call itself: the kernel's vDSO cannot read the X2000's timer. The coarse clocks (`CLOCK_MONOTONIC_COARSE`, in 10 ms steps) are answered from the vDSO in 0.06 µs.
-- The RAM for Linux is 216 MiB with the codec's DMA pool. Input shaper fitting on the printer does not fit in it; `tools/shaper-fit.sh` does it on the computer.
-
-## Branches
-
-- `main`: what the releases are built from.
-- `feat/uboot`: an open U-Boot with a boot counter, not verified on the printer.
-
-Releases are tags `vX.Y.Z` built by a self-hosted runner, see [RELEASE.md](RELEASE.md). The engineering log with dated findings is [NOTES.md](NOTES.md).
+K1C-NG code is MIT. Kernel, Kalico/zklippy, touch UI and other components retain their own licenses; see [LICENSES.md](LICENSES.md). When changing recipes that reference third-party source repositories, keep the recorded commit and license intact and keep the corresponding source archives available with releases.

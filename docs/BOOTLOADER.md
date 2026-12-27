@@ -22,7 +22,7 @@ An older K1C-NG (before this branch) can still not arm the counter: it has no `f
 
 **The watchdog**, the same evening. A kernel that hangs without a panic used to be counted only when somebody switched the printer off and on. U-Boot can now start the SoC's watchdog for a counted start, and such a kernel is reset and counted by itself:
 * `k1slot wdt 20; sleep 120` in U-Boot alone: the printer was reset about 21 s later. The watchdog's clock is the 24 MHz crystal divided by 512 and by 1024, 45 counts a second.
-* The kernel as it was killed such a watchdog at once: registering the timer unit's clocks reset the watchdog's divider, and it counted 1024 times faster. With 30 s the kernel was reset before its console was up; with the longest time, 65535 counts, its last line came at 1.364 s. [k1-linux pull request 33](https://github.com/datel-os/k1-linux/pull/33) leaves a running watchdog alone and holds its clock.
+* The kernel as it was killed such a watchdog at once: registering the timer unit's clocks reset the watchdog's divider, and it counted 1024 times faster. With 30 s the kernel was reset before its console was up; with the longest time, 65535 counts, its last line came at 1.364 s. pull request 33 of the pinned K1 Linux kernel tree leaves a running watchdog alone and holds its clock.
 * With that kernel in slot 2 and 30 s: the kernel logs `jz4740-wdt 10002000.watchdog: left running by the boot loader`, systemd takes the watchdog over at 3.5 s, the counter is cleared, and the system stays up.
 * A "kernel" that only loops, in slot 2, counter armed with 30 s: three resets by the watchdog, and at the fourth start U-Boot pointed the marker at slot 1. Its kernel started 104 s after the restart was asked, with `k1_fallback_from=2`.
 

@@ -170,4 +170,4 @@ after a reboot. The image was `k1c-ng-features-7.3.10-rootfs.squashfs`
 `b87fc32375c57bdc8b68c380d58d3530079fbc68ebd9a31a677496a58932201b`) with the
 same Linux 7.3.10 kernel; the previous K1C-NG image in slot 1 remains the
 fallback. The full Yocto recipes exist for every package, but a from-source
-Yocto build still needs the private zklippy/datel-ui repositories.
+Yocto build still needs the private zklippy/k1cng-ui build trees.

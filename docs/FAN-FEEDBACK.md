@@ -9,7 +9,7 @@ fabricated anywhere in K1C-NG.
 - Stock Creality Klipper implemented a proprietary side channel: the host
   extra `fan_feedback` plus the MCU commands `config_fancheck` /
   `query_fancheck` and the `fan_status` response in `src/fan_check.c`.
-- The open MCU firmware used by K1C-NG (`datel-os/k1-kalico-firmware`, branch
+- The open MCU firmware used by K1C-NG (the open MCU firmware source recorded in the mcu-firmware recipe, branch
   `feat/nov2026`) does **not** implement `fancheck`. It does implement and
   enable Klipper's generic pulse counter (`config_counter` /
   `query_counter`), so the MCU half of generic fan tachometry exists.
@@ -119,9 +119,9 @@ present in K1C-NG's converted configuration.
 
 ## What the open MCU firmware has
 
-Repository: [`datel-os/k1-kalico-firmware`](https://github.com/datel-os/k1-kalico-firmware).
+Source: the pinned open MCU firmware tree recorded in `meta-creality-k1/recipes-printer/k1-mcu-firmware/k1-mcu-firmware_git.bb`.
 K1C-NG's `docs/KALICO.md` says the image uses branch `feat/nov2026`
-(pellcorp's `nov2026` plus the fork's commits). Inspected at
+(pellcorp's `nov2026` plus the K1C firmware tree's commits). Inspected at
 `feat/nov2026` commit `72b044b313d097ab78ddc4f4ec43ed1313f2e70a`
 ("Board firmware version in the data dictionary; K1 versions 224, 228, 223");
 `main` was at `7925aef9f3df20e6b9bec4d154f912ec8631b3d5`.
@@ -151,7 +151,7 @@ K1C-NG's `docs/KALICO.md` says the image uses branch `feat/nov2026`
 
 ## What zklippy supports
 
-`zklippy` is built from the private `datel-os/k1-zklippy` repository (not
+`zklippy` is built from the the zklippy source tree (not
 publicly accessible), so this is binary inspection of
 `/usr/share/klipper/zklippy` from the K1C-NG rootfs (5,015,104 bytes) plus the
 public K1C-NG docs. Printable-ASCII string counts in that binary:
@@ -300,7 +300,7 @@ Why there is no Python or Moonraker workaround:
   - Thrashin gist "Creality k1 attempting to update mainsail, klipper and
     other" (stock config snippet with `[fan_feedback]` pins).
 - Open MCU firmware:
-  - Repository: <https://github.com/datel-os/k1-kalico-firmware>.
+  - Source: the pinned open MCU firmware tree recorded in `meta-creality-k1/recipes-printer/k1-mcu-firmware/k1-mcu-firmware_git.bb`.
   - Branch `feat/nov2026` commit
     `72b044b313d097ab78ddc4f4ec43ed1313f2e70a` (see `docs/KALICO.md`);
     `main` commit `7925aef9f3df20e6b9bec4d154f912ec8631b3d5` at check time.
@@ -315,7 +315,7 @@ Why there is no Python or Moonraker workaround:
   - `meta-creality-k1/recipes-printer/kalico/files/k1os-kalico-config`
     (`DROP_SECTIONS` includes `fan_feedback`).
   - Rootfs binary `/usr/share/klipper/zklippy`: ASCII string counts in the
-    table above. `datel-os/k1-zklippy` was not accessible (private), so no
+    table above. the zklippy source tree is not public, so no
     source-level claim is made.
   - `meta-creality-k1/recipes-core/k1os-safety/` (component, CLI, macros and
     tests implementing the commanded-only status and thermal hint).

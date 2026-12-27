@@ -301,7 +301,7 @@ Links: Kalico `nov2026` [resonance_tester.py](https://github.com/pellcorp/kalico
 [G-Codes.md](https://github.com/pellcorp/kalico/blob/nov2026/docs/G-Codes.md),
 [Measuring_Resonances.md](https://github.com/pellcorp/kalico/blob/nov2026/docs/Measuring_Resonances.md),
 [Load_Cell.md](https://github.com/pellcorp/kalico/blob/nov2026/docs/Load_Cell.md).
-zklippy source `datel-os/k1-zklippy` is private; the binary in the image and
+zklippy source the zklippy source archive attached to releases is private; the binary in the image and
 its printable strings are the evidence available here.
 
 ### Stale documentation suggestion for the orchestrator (outside this recipe's scope)

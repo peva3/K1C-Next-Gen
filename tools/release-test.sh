@@ -182,8 +182,8 @@ else
     TAG="${TAG:-$(git -C "$HERE" describe --tags --exact-match 2>/dev/null || true)}"
     [ -n "$TAG" ] || die 2 "HEAD has no tag; set TAG=vX.Y.Z, or KERNEL, ROOTFS and VERSION"
     VERSION="${TAG#v}"; VERSION="${VERSION%%-*}"
-    KERNEL="$RELEASE_DIR/datel-os-$TAG-xImage"
-    ROOTFS="$RELEASE_DIR/datel-os-$TAG-rootfs.squashfs"
+    KERNEL="$RELEASE_DIR/k1c-ng-$TAG-xImage"
+    ROOTFS="$RELEASE_DIR/k1c-ng-$TAG-rootfs.squashfs"
     WHAT="$TAG"
 fi
 [ -f "$KERNEL" ] || die 2 "missing $KERNEL"

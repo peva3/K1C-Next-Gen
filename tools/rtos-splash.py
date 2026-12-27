@@ -6,7 +6,7 @@ slot 1, p4 for slot 2) whose only visible job is the logo on the panel
 while Linux boots. The image carries one JPEG per panel orientation,
 each followed by its size, and a symbol table that points at them; the
 SPL keeps no checksum over the image. This replaces every JPEG in place
-with a Datel splash of the same orientation, padded with zeros to the
+with the stock splash of the same orientation, padded with zeros to the
 original length, so the header, the code, the table and the sizes stay
 byte for byte what they were.
 

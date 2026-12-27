@@ -37,18 +37,18 @@ Version 1.0.1 is 1.0.0 with the start of the system on the screen:
 * **The kernel's messages on the panel** while the system starts, under two K1C-NG birds (one per CPU, where other machines show penguins), between the boot logo and GuppyScreen (k1-linux pull request 35). The serial console stays the system console.
 * **No cursor or login prompt under GuppyScreen.** The console's blinking cursor showed through the UI; tty1 is now in graphics mode while GuppyScreen runs, and there is no login on it.
 * `tools/rtos-splash.py`, which puts the K1C-NG logo into the RTOS's boot picture by hand, keeps each picture's format.
-* The README says what K1C-NG is, what it does and how to install it; the rest moved into `docs/`. The website is at <https://datel-os.github.io/datel-os/>.
+* The README says what K1C-NG is, what it does and how to install it; the rest moved into `docs/`. The website is at <https://peva3.github.io/K1C-Next-Gen/>.
 
 What ran before this release, on 28 November 2026: the image of these sources, the version number and the documentation apart, in both slots of the reference printer: a trial boot with the bootloader's watchdog at 30 s, the 23 release checks passed, and kept. On the screen: the boot logo, the kernel's messages under the birds, then GuppyScreen without a cursor. **No print has run with the screen on.**
 
 ## 1.1.0
 
 Version 1.1.0 is 1.0.1 with K1C-NG's own touch screen and the board's buzzer:
-* **datel-ui in place of GuppyScreen.** The screen is now K1C-NG's own (datel-os/k1-datel-ui, Zig on LVGL 9.3): the print in progress one touch away, files with thumbnails, control, guided filament loading, calibration, Wi-Fi and settings. Its source comes with every release, as zklippy's does.
+* **Touch UI in place of GuppyScreen.** The screen is now K1C-NG's own touch UI (`k1cng-ui`, Zig on LVGL 9.3): the print in progress one touch away, files with thumbnails, control, guided filament loading, calibration, Wi-Fi and settings. Its source comes with every release, as zklippy's does.
 * **The buzzer.** The board's piezo buzzer on PC20 (k1-linux pull request 37) sounds when a print finishes or fails; `M300`, `BEEP` and `BUZZER_*` work in macros, `k1os-beep` over SSH ([docs/BUZZER.md](BUZZER.md)). A printer configured by an earlier version needs one include line for the macros.
 * The release runner fetches each private repository with its own read-only key.
 
-What ran before this release, on 28 and 29 November 2026: the image of these sources, the version number apart, in the second slot of the reference printer: a trial boot with the bootloader's watchdog at 30 s, the 23 release checks passed, datel-ui up on the panel with no restart, and kept; the buzzer heard through `k1os-beep`, `M300` and Moonraker. datel-ui was clicked through on the printer (every page of Settings, Print with 64 files, Control); three faults found that way are fixed in it (a crash opening Print, wrong colours, a crash with more files than thumbnail slots). **No print has run with the screen on.**
+What ran before this release, on 28 and 29 November 2026: the image of these sources, the version number apart, in the second slot of the reference printer: a trial boot with the bootloader's watchdog at 30 s, the 23 release checks passed, k1cng-ui up on the panel with no restart, and kept; the buzzer heard through `k1os-beep`, `M300` and Moonraker. k1cng-ui was clicked through on the printer (every page of Settings, Print with 64 files, Control); three faults found that way are fixed in it (a crash opening Print, wrong colours, a crash with more files than thumbnail slots). **No print has run with the screen on.**
 
 ## 1.2.0
 
@@ -73,7 +73,7 @@ What ran before this release, on 29 and 30 November 2026: the guide's self-check
 Version 1.4.0 is 1.3.0 with current software underneath and metrics:
 * **Linux 6.18.66**, kernel.org's latest stable 6.18 (from 6.18.63), with the fix to the X2000's MMC driver among its changes.
 * **Yocto scarthgap brought up to date and pinned:** poky 5.0.22 and meta-openembedded at scarthgap's head of 4 December 2026, 69 CVE fixes and tzdata 2026f. The layers are now pinned to a commit, so every build tree builds the same ones; before, each kept the scarthgap of its first clone.
-* **Moonraker, Kalico and the screen** at their latest: Moonraker's PrusaSlicer metadata fixes, Kalico's stepcompress fixes (the fallback host), datel-ui re-listing the G-code folder only for its own changes.
+* **Moonraker, Kalico and the screen** at their latest: Moonraker's PrusaSlicer metadata fixes, Kalico's stepcompress fixes (the fallback host), k1cng-ui re-listing the G-code folder only for its own changes.
 * **Prometheus metrics**, off by default: Settings on the screen or Mainsail switch on `k1os-metrics` on port 9101, the printer from zklippy and the system from /proc.
 * **Timelapse frames** outside Moonraker's watched folder: deleting the last print's frames at a print's start no longer stalls Moonraker during homing.
 

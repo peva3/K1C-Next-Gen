@@ -1,41 +1,59 @@
 # K1C-NG documentation
 
-## Documents
+Start here if you are installing K1C-NG, updating a printer, or looking for a specific maintenance command. The project repository is **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**.
+
+## Getting started
 
 | Document | Contents |
 |---|---|
-| [INSTALL.md](INSTALL.md) | Backup, flashing, trial boot, both slots, going back to stock, recovery |
-| [K1C-PORT.md](K1C-PORT.md) | K1C Next Gen / K1C-NG: K1 vs K1C probe findings, upgrade and rebrand results, and the debug/recovery plan |
-| [K1C-UPGRADE.md](K1C-UPGRADE.md) | K1C-NG upgrade record: image hashes, local rootfs/rebrand tools, install and verification results |
-| [K1SE-PORT.md](K1SE-PORT.md) | K1 SE compatibility probe, v1.7.1 install, v1.7.2 GC9503/lcm_id=1 display support and sanity results |
-| [K1C-RELEASE.md](K1C-RELEASE.md) | K1C-NG release assets, local build/tag/publish process, updater naming and stock install notes |
-| [FEATURES.md](FEATURES.md) | New K1C-NG features: power-loss recovery, opt-in chamber profiles, vibration/mesh diagnostics, slicer profiles, safety supervisor, fan tach status |
-| [FPU-CLOCK-RESEARCH.md](FPU-CLOCK-RESEARCH.md) | Why the X2000 makes rare wrong double-precision results at 1200 MHz, evidence from other X2000 boards and our K1C test, and options for keeping the clock |
-| [FAN-FEEDBACK.md](FAN-FEEDBACK.md) | Fan tachometer pins and stock/open-firmware/zklippy evidence: why direct RPM feedback is unavailable and what is provided instead |
-| [SLICER-PROFILES.md](SLICER-PROFILES.md) | Cura, OrcaSlicer and PrusaSlicer profiles, field-tested Cura PLA baseline, installation helpers, limits and validation |
-| [BOOTLOADER.md](BOOTLOADER.md) | How the stock bootloader starts the printer, and an open one with a boot counter: what ran on the reference printer, how it was written and the way back |
-| [KALICO.md](KALICO.md) | The Klipper host (zklippy) and the MCU firmware: configuration conversion, probe and input shaper calibration, fans |
-| [CAMERA.md](CAMERA.md) | Camera settings, OrcaSlicer, timelapse |
-| [BUZZER.md](BUZZER.md) | The on-board buzzer: print notifications, `M300` and `BEEP`, `k1os-beep` |
-| [TWITCH.md](TWITCH.md) | Twitch live stream: setup, Mainsail dialog, overlay, automatic title |
-| [DIAGNOSTICS.md](DIAGNOSTICS.md) | Watchdog, the journal after a hang and on another machine, the health line, the flight recorder, the CPU clock and floating point, what happens out of memory |
-| [DEVELOPMENT.md](DEVELOPMENT.md) | Layer layout, build, kernel and image internals, design decisions |
-| [HARDWARE.md](HARDWARE.md) | K1 hardware as found on the stock system: partitions, pins, peripherals |
-| [RELEASE.md](RELEASE.md) | Release files, the build runner, cutting a release |
-| [NOTES.md](NOTES.md) | Engineering log: findings and measurements by date |
-| [LIMITATIONS.md](LIMITATIONS.md) | What to know before installing |
-| [HISTORY.md](HISTORY.md) | What each version brought, and what ran before each release |
-| [LICENSES.md](LICENSES.md) | Licences of the components in the image |
+| [INSTALL.md](INSTALL.md) | Hardware requirements, stock eMMC backup, flashing the inactive slot on K1C/K1 SE, first boot, trial/keep, updates, going back to stock and recovery |
+| [LIMITATIONS.md](LIMITATIONS.md) | Supported panels, bootloader fallback limits, CPU clock, Klipper/zklippy behaviour and other important caveats |
+| [FEATURES.md](FEATURES.md) | Every K1C-NG feature with commands and macros: power-loss recovery, load-cell zero, opt-in chamber profiles, diagnostics, safety supervisor, fan status, slicer profiles |
+| [K1C-RELEASE.md](K1C-RELEASE.md) | Release asset names, local rootfs build with `rebrand-rootfs.py` + `rootfs-overlay.py`, trial/keep procedure and current release hashes |
+| [RELEASE.md](RELEASE.md) | How K1C-NG releases are versioned, built, published with `gh`, tested and rolled back |
+
+## Features and daily use
+
+| Document | Contents |
+|---|---|
+| [SLICER-PROFILES.md](SLICER-PROFILES.md) | Cura, OrcaSlicer and PrusaSlicer profiles, the field-tested PLA baseline, installation helpers and material settings |
+| [KALICO.md](KALICO.md) | Klipper host (`zklippy`), open MCU firmware, configuration conversion, calibration (`LOAD_CELL_ZERO`, `SHAPER_CALIBRATE`, phase correction), fans |
+| [DIAGNOSTICS.md](DIAGNOSTICS.md) | Watchdog, journal recovery, health line, flight recorder, CPU clock and floating-point notes, memory behaviour |
+| [FPU-CLOCK-RESEARCH.md](FPU-CLOCK-RESEARCH.md) | Why the X2000 runs at 912 MHz and why 1200 MHz floating-point errors are a hardware limit |
+| [CAMERA.md](CAMERA.md) | Camera snapshots/MJPEG/WebRTC, OrcaSlicer device tab and timelapse |
+| [TWITCH.md](TWITCH.md) | Twitch live stream setup, overlay and automatic titles |
+| [BUZZER.md](BUZZER.md) | Buzzer notifications, `M300`/`BEEP`, `k1os-beep` |
+| [FAN-FEEDBACK.md](FAN-FEEDBACK.md) | Fan telemetry truth: what is available, commanded outputs, missing tachometer support and future options |
+
+## Hardware and porting notes
+
+| Document | Contents |
+|---|---|
+| [HARDWARE.md](HARDWARE.md) | K1 hardware as found on stock: partitions, pins, peripherals |
+| [K1C-PORT.md](K1C-PORT.md) | K1C probe findings, board/display identity, upgrade/recovery plan and results |
+| [K1SE-PORT.md](K1SE-PORT.md) | K1 SE compatibility report, GC9503CV display bring-up, calibration, test results and caveats |
+| [BOOTLOADER.md](BOOTLOADER.md) | Stock bootloader behaviour and the optional open bootloader with a boot counter |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | Layer layout, base rootfs/overlay workflow, kernel recipes, image internals and design decisions |
+
+## History and reference
+
+| Document | Contents |
+|---|---|
+| [HISTORY.md](HISTORY.md) | Version history, including the inherited base code and K1C-NG changes |
+| [RELEASE-NOTES-v1.7.4.md](RELEASE-NOTES-v1.7.4.md) | Current release notes and checksums (earlier release notes are alongside it) |
+| [RELEASE-NOTES-v1.7.3.md](RELEASE-NOTES-v1.7.3.md), [v1.7.2](RELEASE-NOTES-v1.7.2.md), [v1.7.1](RELEASE-NOTES-v1.7.1.md), [v1.7.0](RELEASE-NOTES-v1.7.0.md) | Earlier K1C-NG releases |
+| [NOTES.md](NOTES.md) | Engineering log and measurements inherited with the base system |
+| [LICENSES.md](LICENSES.md) | Licensing and source availability for every component in the image |
+| [K1C-UPGRADE.md](K1C-UPGRADE.md) | Detailed record of the original K1C upgrade and rebrand |
+| [../TODO.md](../TODO.md) | Current work items, verification evidence and open follow-ups |
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `meta-creality-k1/` | The Yocto layer: machine and distro, kernel recipe with the K1 device tree, printer software, K1C-NG branded services |
-| `kas-creality-k1.yml` | kas configuration of the build |
-| `build.sh` | Builds in Docker |
-| `tools/` | `flash-slot2.sh` (install over SSH), `assemble-rootfs.py` / `rebrand-rootfs.py` / `rootfs-overlay.py` + `rootfs-features.manifest` (local K1C-NG rootfs build/rebrand/feature overlay), `release.sh`, `shaper-fit.sh`, `rtos-splash.py`, `usbboot/`, `fptest/` |
-| `profiles/` | Cura, OrcaSlicer and PrusaSlicer slicer presets and validation/install tools (installed as `/usr/share/k1c-ng/slicer-profiles`) |
-| `hardware/` | Stock device tree, module parameters, live GPIO state and the display of the reference printer |
+| `meta-creality-k1/` | Yocto layer: machine/distro config, kernel recipe, K1C/K1 SE patches, Klipper/Moonraker/Mainsail/touch UI packages and `k1os-*` feature recipes |
+| `profiles/` | Cura/OrcaSlicer/PrusaSlicer profiles plus validation and installation helpers |
+| `tools/` | Flashing, rootfs build/rebrand/overlay, USB recovery, diagnostics/fptest helpers, release and website publishing scripts |
+| `hardware/` | Stock device tree, module parameters, GPIO state and display reference |
 | `docs/` | Documentation |
-| `site/` | The website, published to GitHub Pages |
+| `site/` | Project website source (published to GitHub Pages) |

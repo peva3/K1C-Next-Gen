@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Rebrand a K1C Next Gen / Datel OS rootfs squashfs to K1C-NG.
+"""Rebrand a base K1C-NG 1.6.3 rootfs squashfs to the current K1C-NG identity.
 
 Reads the rootfs with PySquashfsImage, preserves owner/mode/mtime/symlinks,
 renames branding paths, rewrites visible strings (including same-length in-place
 binary string patches for k1cng-ui, k1os-camera and k1os-metrics), and writes a
-new squashfs with sqfstar. Used for the live slot-1 upgrade from Datel OS 1.6.3.
+new squashfs with sqfstar. Used for the live upgrade from the 1.6.3 base rootfs.
 
 Requires the fork checkout via --repo so the installed text files match the recipes.
 """
@@ -15,7 +15,7 @@ REPO = None  # set from --repo
 
 
 def read_distro_version():
-    """Version/codename from the fork's distro config, so the local image
+    """Version/codename from the project distro config, so the local image
     matches the tag a release is built from."""
     conf = (REPO / "meta-creality-k1/conf/distro/k1os.conf").read_text(encoding="utf-8")
     ver = re.search(r'^DISTRO_VERSION\s*=\s*"([^"]+)"', conf, re.M)

@@ -47,7 +47,7 @@ All probes on the K1C were read-only:
   p1 marker reads `ota:kernel2`; p5 and p6 both begin with U-Boot image magic
   `27 05 19 56` and contain `Linux-4.4.94`; p7 and p8 both begin with
   SquashFS magic `hsqs`;
-- compared against the upstream K1C-NG reference files under `hardware/`
+- compared against the the base K1C-NG reference files under `hardware/`
   and the upstream datasheet/notes in `docs/HARDWARE.md` and
   `docs/BOOTLOADER.md`.
 
@@ -78,9 +78,9 @@ summary is below.
 
 ### K1C-specific differences found
 
-| Area | K1 reference (upstream K1C-NG) | Our K1C |
+| Area | K1 reference (the base K1C-NG) | Our K1C |
 |---|---|---|
-| Running stock slot | slot 1 normally (`ota:kernel1`); first Datel install targets slot 2 | **slot 2** (`ota:kernel2`, root `p8`); first Datel test must target slot 1 (`p5`/`p7`) |
+| Running stock slot | slot 1 normally (`ota:kernel1`); first K1C-NG install targets slot 2 | **slot 2** (`ota:kernel2`, root `p8`); first K1C-NG test must target slot 1 (`p5`/`p7`) |
 | Stock firmware | 1.3.x (reference tested 1.3.3.46 etc.) | 1.3.5.22 (previous OTA image 1.3.3.46 is also on `/usr/data/creality/upgrade`) |
 | Board data | S11/S12 reference; one printer verified | S12 (`CR4CU220812S12`), matches reference S12 |
 | Klipper `printer.cfg` | K1 v1.0.27: X/Y/extruder `rotation_distance: 72` | K1C v2.0.6: X/Y/extruder `rotation_distance: 40` |
@@ -119,7 +119,7 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
    each, p7/p8 300 MB each). Optionally capture p9 and p10 later; p10 is large
    (most is user data) and can be backed up selectively. Read over SSH with
    `dd if=/dev/mmcblk0pN bs=1M` and verify MD5 against `md5sum` on the printer.
-   Datel's upstream backup list assumes slot 1; our slot-2 list is p1,p2,p3,
+   The original backup list assumed slot 1; our slot-2 list is p1,p2,p3,
    p4,p5,p6,p7,p8 (and p9/p10 if desired).
    **Status: p1..p8 backup is complete (2026-12-26), read over the working
    Ethernet link and MD5-verified against the printer. The copies are kept
@@ -164,7 +164,7 @@ the fallback. Back up all of p1..p8 before any write; the stock OTA images for
 8. **First boot expectations.** The K1C-NG rootfs for 7.3.10 must carry
    matching kernel modules (`brcmfmac` etc.) and regulatory.db built in. After
    a cold start (MCU firmware reflashes only on cold start; verify K1C MCU
-   firmware behavior separately), Datel's stock-config conversion/K1C tools
+   firmware behavior separately), the K1C stock-config conversion tools
    are a later milestone; for a kernel-only smoke test, serial/netboot or a
    rootfs with K1C-compatible configs is needed before declaring success.
 
@@ -277,7 +277,7 @@ The OS and web UI were renamed from K1C-NG to **K1C-NG**:
   reset hang (~1/45 boots; would affect camera/Ethernet on that boot), CPU
   capped at 912 MHz, no CPU hotplug/suspend, 2-4 spurious interrupts per boot.
 - Full from-source Yocto build still requires access to the private
-  `zklippy`/`k1-datel-ui` repositories; current image is assembled from the
+  `zklippy`/`k1-k1cng-ui` repositories; current image is assembled from the
   K1C-NG 1.6.3 release rootfs plus our kernel/modules and rebrand.
 - p9/p10 were not backed up; p10 is large user data. Stock OTA images remain
   on `/usr/data/creality/upgrade`.

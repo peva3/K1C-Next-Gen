@@ -1,49 +1,40 @@
-# K1C Next Gen TODO
+# K1C-NG TODO
 
-Fork of [K1C-NG](https://github.com/datel-os/datel-os) for the Creality K1C
-and K1 SE.
-Current milestone: **K1C-NG 1.7.2 released (Linux 7.3.10) with K1 SE
-GC9503CV display support; K1C and K1 SE running 1.7.x from kept A/B slots.**
+Project: **[K1C-NG](https://github.com/peva3/K1C-Next-Gen)** for the Creality K1C and K1 SE.
+Current milestone: **K1C-NG 1.7.4 released (Linux 7.3.10) with K1 SE GC9503CV
+display support, non-blocking uploads and the safety overshoot cool-down fix;
+K1C and K1 SE both running 1.7.4 from kept slot 1.**
 
 Last updated: 2026-12-26
 
 ## Status snapshot
 
-- Fork: `peva3/K1C-Next-Gen` (public fork of `datel-os/datel-os`).
-- Printer: K1C (2023), board `CR4CU220812S12`, X2000.
-  **Running K1C-NG 1.7.2 (helix), Linux 7.3.10 from kept slot 1**
-  (`p5`/`p7`, marker `ota:kernel`, root `/dev/mmcblk0p7`, `keep: yes`).
-  Trial-boot checks passed 23/23 and the reboot kept the slot with ST7701
-  `lcm_id=3` mode (`21522` kHz) and live camera. Slot 2 (`p6`/`p8`) holds
-  v1.7.1 as the A/B fallback. The original stock 1.3.5.22 slot 2 was
-  overwritten by earlier A/B updates; its verified p1..p8 backups remain
-  off-printer in the private workdir (stock OTA images are still on p10).
-- Second printer: Creality K1 SE (open frame, no chamber; board
-  `CR4CU220812S12`, GC9503CV `lcm_id=1` display), running **K1C-NG 1.7.2**
-  with the GC9503CV kernel from kept slot 1 (`p5`/`p7`); display and touch
-  input verified (on-screen self-check drives G28/mesh/shaper G-code). Slot 2
-  holds the earlier GC9503-test v1.7.1 image as A/B fallback. Stock p1..p8
+- Repository: `peva3/K1C-Next-Gen` (independent K1C-NG project; see `README.md`).
+- K1C (2023, board `CR4CU220812S12`, X2000): **K1C-NG 1.7.4 (helix), Linux
+  7.3.10, kept slot 1** (`p5`/`p7`, marker `ota:kernel`, root
+  `/dev/mmcblk0p7`, `keep: yes`); ST7701 `lcm_id=3` display (`21522` kHz),
+  `/dev/video0/1` camera live, systemd running 0 failed. Slot 2 holds v1.7.3
+  as the A/B fallback. Original stock backups p1..p8 are kept off-printer.
+- K1 SE (open frame, no chamber; board `CR4CU220812S12`, GC9503CV `lcm_id=1`):
+  **K1C-NG 1.7.4 (helix), Linux 7.3.10, kept slot 1** (`p5`/`p7`), display and
+  GT911 touch verified, GC9503 `23220` kHz mode, camera live after reboot,
+  systemd running 0 failed. Slot 2 holds v1.7.3 as A/B fallback; stock p1..p8
   backups are kept off-printer. See `docs/K1SE-PORT.md`.
-- Key hardware finding: K1C stock FDT is byte-identical to Datel's K1 reference
-  DTB (`hardware/k1-stock.dtb`); pinmux, GPIO consumers, vendor module params,
+- Key hardware finding: K1C stock FDT is byte-identical to the K1 reference
+  DTB in `hardware/k1-stock.dtb`; pinmux, GPIO consumers, vendor module params,
   and SoC peripherals match the K1. K1C differences are model config and
   userspace (Klipper config, MCU firmware versions, board data, slot 2
   booting).
-- Kernel bump: recipe moved from `linux-x2000_6.18.bb` (6.18.66) to
-  `linux-x2000_7.3.bb` (7.3.10, `datel-os/k1-linux` SRCREV
-  `259bd3bf660f5e5d85326658b4ecf74f28131b31`); machine prefers `7.3%`.
-  Added `k1c-extra.cfg` enabling `CONFIG_USB_NET_CDC_NCM=m` (and
-  `CONFIG_USB_NET_CDCETHER=m`) for the K1C Ethernet adapter.
-- GitHub Actions workflows were removed from the fork on request (no Actions
-  spend); the successful kernel build artifact was downloaded before removal
-  and is kept in the private workdir.
-- Branding: OS, prompt/MOTD, systemd descriptions, Klipper/Mainsail messages,
-  Mainsail theme/printer name, touchscreen binary and shipped userland now say
-  **K1C-NG** (see branding section below).
+- Kernel: recipe `linux-x2000_7.3.bb` pins Linux 7.3.10 (commit
+  `259bd3bf660f5e5d85326658b4ecf74f28131b31`) plus `k1c-extra.cfg`
+  (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`) and the K1 SE
+  GC9503 panel patch; machine prefers `7.3%`.
+- Releases: v1.7.4 is current; see `docs/RELEASE-NOTES-v1.7.4.md` and
+  `docs/K1C-RELEASE.md`. No GitHub Actions workflows (releases are manual).
 
 ## Phase 0 - Fork and repo setup
 
-- [x] Fork `datel-os/datel-os` to public `peva3/K1C-Next-Gen`.
+- [x] Created the public K1C-NG repository `peva3/K1C-Next-Gen`.
 - [x] Clone fork locally as `K1C Next Gen`; configure local git author.
 - [x] Add K1C probe report (`docs/K1C-PORT.md`) and this TODO.
 - [x] Start notes on recovery/debug plan in K1C-PORT.md.
@@ -99,7 +90,7 @@ Last updated: 2026-12-26
 
 ## Phase 3 - Kernel 7.3.10 and testable rootfs
 
-- [x] Compare upstream `datel-os/k1-linux` main 7.3.10 against pinned 6.18.66:
+- [x] Compare upstream the pinned K1 Linux kernel tree main 7.3.10 against pinned 6.18.66:
       DTS identical; `k1_defconfig` diff small (DRM_FBDEV_OVERALLOC=200, logo
       options, BOOTPARAM_SOFTLOCKUP_PANIC=1).
 - [x] Move recipe to `meta-creality-k1/recipes-kernel/linux/linux-x2000_7.3.bb`;
@@ -115,7 +106,7 @@ Last updated: 2026-12-26
       `CONFIG_USB_NET_CDCETHER=m`. Modules include `mii`, `usbnet`,
       `cdc_ether`, `cdc_ncm`, `r8153_ecm`, `ax88179_178a`, `brcmutil`,
       `brcmfmac`, `brcmfmac-bca`, `brcmfmac-wcc`, `brcmfmac-cyw`.
-- [x] Solved local testable rootfs without private `zklippy`/`datel-ui` repos:
+- [x] Solved local testable rootfs without private zklippy/k1cng-ui build trees:
       K1C-NG 1.6.3 release rootfs + Linux 7.3.10 modules/kernel assembled
       locally with PySquashfsImage + `sqfstar` (`tools/assemble-rootfs.py`),
       then rebranded with `tools/rebrand-rootfs.py`. Full Yocto build still
@@ -187,7 +178,7 @@ was also flashed and passed 23/23 checks before the K1C-NG rebuild replaced it.
 - Touchscreen binary/unit/script renamed to `/usr/bin/k1cng-ui`,
   `/usr/libexec/k1cng-ui/k1cng-ui-vt`, `k1cng-ui.service`; embedded
   "K1C-NG" strings patched in place to "K1C-NG" (same-length binary patch)
-  and lower-case `datel-ui` identifiers to `k1cng-ui`; unit active and
+  and lower-case `k1cng-ui` identifiers to `k1cng-ui`; unit active and
   connected to Moonraker (`k1cng-ui.log`), old unit inactive.
 - `k1os-camera` overlay string and `k1os-metrics` metric prefix/help updated:
   Prometheus metrics are now `k1cng_*` (`k1cng_os_info`). `metrics.zig` source
@@ -576,7 +567,7 @@ integrated centrally:
 - K1C MCU firmware versions and Klipper config differ from K1; kernel boot and
   communication are verified, print-readiness is not.
 - Full from-source Yocto image build still needs private `zklippy` /
-  `k1-datel-ui` repos; current image is a locally assembled/rebranded rootfs
+  `k1-k1cng-ui` repos; current image is a locally assembled/rebranded rootfs
   based on the K1C-NG 1.6.3 release plus Linux 7.3.10 kernel/modules.
 - 7.3.10 upstream known issues (from k1-linux README): USB controller soft
   reset hangs ~1/45 boots, CPU capped at 912 MHz (FP errors above), no CPU

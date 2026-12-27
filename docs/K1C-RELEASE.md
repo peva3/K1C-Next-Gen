@@ -1,151 +1,86 @@
-# K1C-NG releases
+# K1C-NG release build record
 
-K1C-NG releases are built and published from the public fork
-[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen) without GitHub
-Actions (the fork has no workflows, to avoid Actions charges). Everything is
-built locally with the reproducible rootfs workflow in
-[K1C-UPGRADE.md](K1C-UPGRADE.md); a from-source Yocto build still needs the
-private `zklippy`/`datel-ui` repositories.
+K1C-NG is released from **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**. There are no GitHub Actions workflows in this repository; releases are built locally and published manually with `gh`. For the general release policy and asset naming, see [RELEASE.md](RELEASE.md).
 
-## What a release ships
+## Current release
 
-For a release tag `vX.Y.Z` (for example `v1.7.0`):
+As of **v1.7.4** (Linux 7.3.10):
 
-| Asset | Purpose |
-|---|---|
-| `k1c-ng-vX.Y.Z-xImage` | Linux 7.3.10 kernel for the K1C and K1 SE (v1.7.2+ selects ST7701 `lcm_id=3` or GC9503CV `lcm_id=1`), written to `mmcblk0p5` (slot 1) or `mmcblk0p6` (slot 2) |
-| `k1c-ng-vX.Y.Z-rootfs.squashfs` | K1C-NG root filesystem (rootfs), written to `mmcblk0p7` (slot 1) or `mmcblk0p8` (slot 2) |
-| `SHA256SUMS` | SHA-256 checksums of the kernel and rootfs; the in-UI updater downloads and checks this file |
-| `k1c-ng-vX.Y.Z-release.zip` | convenience bundle of the two images, `SHA256SUMS`, an install README and the flash/recovery tools |
+| Asset | Size | SHA-256 |
+|---|---|---|
+| `k1c-ng-v1.7.4-xImage` | 5,347,808 B | `cdeb1c1c515735c983c72fa9d9f41d365ec3195b06bb00b4e813bb093e3c8a4e` |
+| `k1c-ng-v1.7.4-rootfs.squashfs` | 52,637,696 B | `45ae1dfec3529c00ec49a16f79e6c1c41fca3a1b1061aaa57b0bb9e0dc28a03f` |
+| `SHA256SUMS` | 183 B | — |
+| `k1c-ng-v1.7.4-release.zip` | 58,008,323 B | `43b05df4955475a3abf8fcb3a06ccc60ca2692c6a67a86ed63459bcf5ecef4c4` |
 
-The asset names are the ones the Moonraker `k1os_update` component expects:
-it looks for `k1c-ng-{tag}-xImage`, `k1c-ng-{tag}-rootfs.squashfs` and
-`SHA256SUMS`, where `tag` is the GitHub release tag including its leading `v`
-(`k1c-ng-v1.7.0-xImage`). `k1os_update` rejects a release that lacks any of
-those three assets, and checks each downloaded image against `SHA256SUMS`
-before writing the inactive slot. Keep those names exactly.
+The v1.7.4 rootfs reports `K1C-NG 1.7.4 (helix)` and includes the v1.7.3 non-blocking upload fixes and the v1.7.4 safety overshoot cool-down guard. The kernel is unchanged from v1.7.2/v1.7.3 and supports K1C (`lcm_id=3`, ST7701) and K1 SE (`lcm_id=1`, GC9503CV) at runtime. Release URL: <https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.4>. GPL source archives are attached to the release as `k1c-ng-v1.7.4-zklippy-src.tar.gz` and `k1c-ng-v1.7.4-k1cng-ui-src.tar.gz`.
 
-A release never contains the bootloader, the RTOS or anything for the stock
-overlay partition `mmcblk0p9`. The rootfs is built from the public K1C-NG
-v1.6.3 release rootfs (whose `zklippy`/`datel-ui` components are GPL-3.0; the
-upstream sources are published in the K1C-NG v1.6.3 release) plus the K1C-NG
-Linux 7.3.10 modules/kernel, K1C-NG branding and the feature overlay. The
-K1C-NG fork's own code is MIT; see [LICENSES.md](LICENSES.md).
+## What goes into a release
 
-## Building the images locally
+- `k1c-ng-vX.Y.Z-xImage` — kernel image for the inactive slot (`p5`/`p6`). Built from Linux 7.3.10 plus `k1c-extra.cfg` and the K1 SE GC9503 panel patch; module ABI matches the modules in the rootfs.
+- `k1c-ng-vX.Y.Z-rootfs.squashfs` — K1C-NG root filesystem with Klipper/Kalico (`zklippy`), open MCU firmware payload, Mainsail/Moonraker, `k1cng-ui`, camera/stream/Helix, profiles and the `k1os-*` features. Read-only SquashFS for `p7`/`p8`; the shared writable data lives on `p10`.
+- `SHA256SUMS` — checksums for the updater (`k1os_update` downloads these names).
+- `k1c-ng-vX.Y.Z-release.zip` — xImage, rootfs, `SHA256SUMS`, `README-INSTALL.md`, `tools/flash-slot2.sh`, `tools/usbboot/README.md`, `tools/usbboot/usbboot.py`.
+- Source archives for the GPL-3.0 binaries whose build trees are private: `k1c-ng-vX.Y.Z-zklippy-src.tar.gz` and `k1c-ng-vX.Y.Z-k1cng-ui-src.tar.gz` (roll forward the same archives on patch releases where the binaries are unchanged).
 
-Prerequisites (private working copies, never committed): the public K1C-NG
-v1.6.3 release rootfs, the Linux 7.3.10 modules archive from the kernel build,
-and the 7.3.10 `xImage`. `tools/rebrand-rootfs.py` reads
-`DISTRO_VERSION`/`DISTRO_CODENAME` from
-`meta-creality-k1/conf/distro/k1os.conf`, so bump that first (for `v1.7.0` it
-is `1.7.0`/`helix`).
+Never include the stock bootloader (SPL/U-Boot), RTOS `zero.bin`, or anything for `mmcblk0p9` in a release.
+
+## Local rootfs build (no Yocto environment required)
+
+The base for the current image series is a verified K1C-NG 1.6.3 rootfs SquashFS (`ab3381734c35398fc33ded854df75d9e8a255c1af97a8764537e04b4061d5eee` for `base-1.6.3-rootfs.squashfs`) plus the Linux 7.3.10 kernel and modules built from the recipe pin (`259bd3bf660f5e5d85326658b4ecf74f28131b31`).
 
 ```sh
-# 1. Swap the upstream 6.18.66 kernel/modules for Linux 7.3.10 (if not already done).
+# 1. Replace the base 6.18.66 kernel/modules with Linux 7.3.10 (reused for 7.3.x)
 python tools/assemble-rootfs.py \
-  --rootfs-in datel-os-v1.6.3-rootfs.squashfs \
+  --rootfs-in base-1.6.3-rootfs.squashfs \
   --modules k1-linux-7.3.10-modules.tar.gz \
   --kernel xImage-k1c-nextgen-7.3.10 \
   --kernel-version 7.3.10 \
   --output k1c-nextgen-7.3.10-rootfs.squashfs \
   --sqfstar sqfstar
 
-# 2. Rebrand and stamp the K1C-NG version from k1os.conf.
+# 2. Stamp DISTRO_VERSION/CODENAME and K1C-NG branding
 python tools/rebrand-rootfs.py \
   --rootfs-in k1c-nextgen-7.3.10-rootfs.squashfs \
-  --output k1c-ng-1.7.0-rebrand.squashfs \
-  --tar-out k1c-ng-1.7.0-rebrand.tar \
-  --sqfstar sqfstar \
-  --repo .
+  --output release-build/k1c-ng-rebrand.squashfs \
+  --tar-out release-build/rebrand.tar \
+  --sqfstar sqfstar --repo .
 
-# 3. Overlay the feature packages (power loss, chamber, diagnostics, safety,
-#    slicer profiles, docs, configs).
+# 3. Overlay all feature recipes, docs, configs, nginx/Moonraker/Klipper files and patches
 python tools/rootfs-overlay.py \
-  --rootfs-in k1c-ng-1.7.0-rebrand.squashfs \
-  --output k1c-ng-v1.7.0-rootfs.squashfs \
-  --tar-out k1c-ng-v1.7.0-rootfs.tar \
-  --sqfstar sqfstar \
-  --repo . \
-  --manifest tools/rootfs-features.manifest
+  --rootfs-in release-build/k1c-ng-rebrand.squashfs \
+  --output release-build/k1c-ng-vX.Y.Z-rootfs.squashfs \
+  --tar-out release-build/overlay.tar \
+  --sqfstar sqfstar --repo . --manifest tools/rootfs-features.manifest
 ```
 
-Verify before publishing:
+`sqfstar` (from squashfs-tools with xz support) and GNU `patch` must be in `PATH`. `rootfs-overlay.py` applies the Moonraker `file_manager.py` patch from `tools/rootfs-features.manifest`, adds the feature files, fixes CRLF text files and preserves rootfs metadata; its result is checked with PySquashfsImage (`/usr/lib/os-release`, `/etc/issue`, safety/CLI files, nginx timeout values, patched Moonraker file, profiles).
 
-- `k1c-ng-v1.7.0-xImage` still has the U-Boot header (`0x27051956`), name
-  `Linux-7.3.10`, load/entry `0x80f00000`;
-- `/usr/lib/os-release` in the rootfs reports `VERSION_ID=1.7.0`,
-  `PRETTY_NAME="K1C-NG 1.7.0 (helix)"` and the current `BUILD_ID`;
-  `/etc/issue` and `/etc/issue.net` also say `1.7.0`;
-- both images fit their slots (kernel ≤ 8 MiB, rootfs ≤ 300 MiB);
-- the rootfs contains the new Moonraker components, `k1os-*` CLIs,
-  `/usr/share/k1c-ng/slicer-profiles/` and the nginx `/slicer-profiles/` route.
-
-Collect the files under the updater names and create the checksums:
+## Package and verify
 
 ```sh
-cp xImage-k1c-nextgen-7.3.10 k1c-ng-v1.7.0-xImage
-cp k1c-ng-v1.7.0-rootfs.squashfs k1c-ng-v1.7.0-rootfs.squashfs
-sha256sum k1c-ng-v1.7.0-xImage k1c-ng-v1.7.0-rootfs.squashfs > SHA256SUMS
+mkdir -p release-vX.Y.Z
+cp image/k1c-ng-vX.Y.Z-xImage release-vX.Y.Z/
+cp release-build/k1c-ng-vX.Y.Z-rootfs.squashfs release-vX.Y.Z/
+cp release-vX.Y.Z/README-INSTALL.md release-vX.Y.Z/
+cp -r tools/flash-slot2.sh tools/usbboot release-vX.Y.Z/tools/  # mkdir -p tools first
+( cd release-vX.Y.Z && sha256sum k1c-ng-vX.Y.Z-xImage k1c-ng-vX.Y.Z-rootfs.squashfs > SHA256SUMS )
 ```
 
-Create `README-INSTALL.md` (short stock/K1C-NG install instructions) and zip
-the two images, `SHA256SUMS`, the README and `tools/flash-slot2.sh` plus
-`tools/usbboot/` into `k1c-ng-v1.7.0-release.zip`. Do not put the upstream
-`datel-os-*` or upstream `.ota.img` files in a K1C-NG release.
+Create `k1c-ng-vX.Y.Z-release.zip` containing those two images, `SHA256SUMS`, `README-INSTALL.md`, and `tools/` (`flash-slot2.sh`, `usbboot/README.md`, `usbboot/usbboot.py`). Ensure scripts are executable in the zip; verify `zipfile.ZipFile(...).testzip()` returns `None` and each extracted file matches the release directory. Fill `docs/RELEASE-NOTES-vX.Y.Z.md` with sizes/hashes, update README version references and `DISTRO_VERSION`, commit/push, tag `vX.Y.Z`, then publish with `gh release create` as described in [RELEASE.md](RELEASE.md).
 
-## Tagging and publishing
+## Flash and keep procedure (trial boot discipline)
 
-The tag must be `vX.Y.Z` and match `DISTRO_VERSION`. Commit the version bump
-and docs, push `main`, then create an annotated tag and the GitHub release
-manually with the GitHub CLI:
+1. Check the running slot with `grep -o 'root=/dev/mmcblk0p[0-9]*' /proc/cmdline`; never write it. K1C-NG machines often run slot 2 and update into slot 1, or vice versa.
+2. On an existing kept K1C-NG system, install with `k1os-update install <xImage> <rootfs.squashfs>` (or the in-UI updater); it writes the inactive slot, zeroes first blocks while writing, verifies read-back, switches the boot marker and reboots into a trial. On stock use `tools/flash-slot2.sh` with `SLOT=1`/`SLOT=2`, `IDLE=1`, `--write` then `--switch`.
+3. After reboot verify: `os-release` version, `root=/dev/mmcblk0pX`, `k1os-slot status` shows trial (`next` = other slot), systemd `running` with `0 failed`, UI/Klipper/Moonraker/nginx/camera active, display mode (K1C ST7701 `21522` kHz, K1 SE GC9503 `23220` kHz), `/dev/video0/1`, Klipper ready/standby, and upload through nginx returns HTTP 201.
+4. Run `k1os-slot keep`, reboot once more, and re-verify the kept slot. The previous system stays in the other slot as A/B fallback.
+5. Clean temporary update files from `/usr/data/k1os/update/`.
 
-```sh
-git tag -a v1.7.0 -m "K1C-NG 1.7.0"
-git push origin main v1.7.0
-gh release create v1.7.0 \
-  k1c-ng-v1.7.0-xImage k1c-ng-v1.7.0-rootfs.squashfs \
-  SHA256SUMS k1c-ng-v1.7.0-release.zip \
-  -R peva3/K1C-Next-Gen --title "K1C-NG v1.7.0" \
-  --notes-file RELEASE-NOTES-v1.7.0.md --latest
-```
+## Version history and diagnostics captured during releases
 
-After publishing, check that the release is visible and that the Moonraker
-updater on a running K1C-NG reports it:
-
-```sh
-gh release view v1.7.0 -R peva3/K1C-Next-Gen
-# K1C-NG before 1.7.0 reports available=true and latest=1.7.0; 1.7.0 reports up to date.
-curl -s http://<printer-ip>/server/k1os/update
-curl -s -X POST http://<printer-ip>/server/k1os/update/check
-```
-
-To install from the in-UI updater: Settings > System update, or for a kept
-K1C-NG slot use `k1os-update install` over SSH with the two downloaded images.
-The update writes the inactive slot, switches the boot marker and starts as a
-trial; run `k1os-slot keep` (or `SLOT_KEEP` in Mainsail) after checking it.
-A power cycle before keep returns to the previous slot.
-
-## Installing on a stock K1C
-
-Read [INSTALL.md](INSTALL.md) and [LIMITATIONS.md](LIMITATIONS.md) first. In
-short:
-
-1. Back up stock eMMC partitions p1..p8 off the printer and verify MD5 sums.
-   See [INSTALL.md](INSTALL.md#back-up-the-emmc) (the backup list assumes stock
-   boots slot 1; back up both slots p5..p8 if the printer boots slot 2).
-2. Set up SSH key login on stock and confirm the running slot:
-   `grep -o 'root=/dev/mmcblk0p[0-9]*' /proc/cmdline` — `p7` is slot 1,
-   `p8` is slot 2. The flash script writes the *other* slot: use `SLOT=2` when
-   stock runs slot 1, `SLOT=1` when stock runs slot 2 (some K1C units with
-   stock 1.3.5.22 boot slot 2).
-3. Run `tools/flash-slot2.sh` with `KERNEL=... ROOTFS=... PRINTER=...`
-   (prefix `IDLE=1` on stock without Moonraker): `check`, `--write`,
-   `--switch`, then a cold power cycle.
-4. On the new system run `k1os-slot keep` (or `SLOT_KEEP` in Mainsail). The
-   first cold start reflashes the three MCUs with K1C-NG open firmware.
-
-Recovery if a new kernel does not reach systemd: USB mask-ROM boot
-([tools/usbboot/README.md](../tools/usbboot/README.md)) can swap the slot
-marker; the trial boot only protects after the first systemd service under the
-stock bootloader.
+- **v1.7.0 / v1.7.1** — Linux 7.3.10 kernel and K1C-NG feature image; v1.7.1 fixed chamber macro names (`_KCHAMBER`, because Klipper splits command names at digits) and added `LOAD_CELL_ZERO`/per-printer load-cell tare.
+- **v1.7.2** — added K1 SE GC9503CV panel support and the Moonraker fresh-install `mainsail/general` seeding fix; K1C and K1 SE both verified on kept slot.
+- **v1.7.3** — nginx 600 s API/upload timeouts and non-blocking Moonraker upload metadata; large Cura uploads now return 201 quickly while object processing completes in the background.
+- **v1.7.4** — safety overshoot detection now ignores heater-off cool-down (power ≤ `overshoot_min_power` and not rising by `overshoot_min_rise`) while still catching a stuck-on heater; fixed the false `TURN_OFF_HEATERS` during `START_PRINT` probing cool-down.
+- **Release checks:** use `tools/release-test-checks.py` on a trial boot and a manual kept-boot check (systemd, Klipper/Moonraker state, MCU invalid/retransmit, G-code commands, camera snapshots, display mode, nginx upload). See [K1SE-PORT.md](K1SE-PORT.md) and [K1C-PORT.md](K1C-PORT.md) for hardware-specific verification evidence.

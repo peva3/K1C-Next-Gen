@@ -28,7 +28,7 @@ from v1.7.2.
 - Includes the K1C-NG 1.7.2 changes: K1 SE GC9503CV `lcm_id=1` display support
   (ST7701 `lcm_id=3` on K1/K1C unchanged), the fresh-install Moonraker
   `mainsail/general` seeding fix, the `K1C-NG:` safety console prefix,
-  remaining `Datel OS` string cleanup, and the v1.7.1 hotfixes
+  remaining legacy branding string cleanup, and the v1.7.1 hotfixes
   (`_KCHAMBER` macro names, `LOAD_CELL_ZERO`/per-printer load-cell tare).
 
 ## Download
@@ -58,5 +58,5 @@ Stock install, backups, limitations and recovery are described in
 `docs/LIMITATIONS.md`.
 
 K1C-NG code is MIT; the rootfs includes GPL components from K1C-NG 1.6.3
-(sources published with the upstream Datel OS v1.6.3 release); no bootloader,
+(GPL source archives are attached to K1C-NG releases from v1.7.4 onward); no bootloader,
 RTOS or `mmcblk0p9` content is included.

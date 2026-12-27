@@ -27,9 +27,8 @@ unchanged.
   (HTTP 404) by creating it with the `K1C-NG` printer name instead of
   leaving `k1os-seed-webcam.service` failed.
 - **Safety console prefix.** `k1os_safety` console messages now say `K1C-NG:`
-  rather than `Datel OS:`.
-- **Branding cleanup.** Remaining `Datel OS` strings in code/configs/docs were
-  changed to `K1C-NG` where user-visible; upstream source/licence attribution
+  rather than the legacy prefix; new messages say `K1C-NG:`.
+- **Branding cleanup.** Remaining legacy brand strings in code/configs/docs were changed to `K1C-NG` where user-visible; upstream source/licence attribution
   and old-default migration match strings remain.
 - Includes the v1.7.1 hotfixes: `_KCHAMBER` macro names (avoiding the
   `Unknown command:"_K1"` parse error) and the `LOAD_CELL_ZERO` macro plus
@@ -73,5 +72,5 @@ described in `README-INSTALL.md` in the release zip, and in `docs/INSTALL.md`,
 `docs/LIMITATIONS.md`.
 
 K1C-NG code is MIT; the rootfs includes GPL components from K1C-NG 1.6.3
-(sources published with the upstream Datel OS v1.6.3 release); no bootloader,
+(GPL source archives are attached to K1C-NG releases from v1.7.4 onward); no bootloader,
 RTOS or `mmcblk0p9` content is included.
