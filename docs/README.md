@@ -24,6 +24,7 @@ Start here if you are installing K1C-NG, updating a printer, or looking for a sp
 | [TWITCH.md](TWITCH.md) | Twitch live stream setup, overlay and automatic titles |
 | [BUZZER.md](BUZZER.md) | Buzzer notifications, `M300`/`BEEP`, `k1os-beep` |
 | [FAN-FEEDBACK.md](FAN-FEEDBACK.md) | Fan telemetry truth: what is available, commanded outputs, missing tachometer support and future options |
+| [CFS-SUPPORT.md](CFS-SUPPORT.md) | CFS (Creality Filament System) support scope: hardware/protocol, why Moonraker/Fluidd starts fail on stock CFS firmware, architecture options and phased plan |
 
 ## Hardware and porting notes
 
