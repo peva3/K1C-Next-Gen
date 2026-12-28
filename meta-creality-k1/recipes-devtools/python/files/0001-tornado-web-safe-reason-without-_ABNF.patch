@@ -1,0 +1,20 @@
+--- a/tornado/web.py
++++ b/tornado/web.py
+@@ -362,7 +362,16 @@
+         """
+         self._status_code = status_code
+         if reason is not None:
+-            if "<" in reason or not httputil._ABNF.reason_phrase.fullmatch(reason):
++            # Tornado 6.4.2 ships web.py referencing httputil._ABNF, which is
++            # missing from its httputil.py; every error response with a reason
++            # raised AttributeError.  Use _ABNF when present and fall back to
++            # the same RFC reason-phrase character check otherwise.
++            abnf = getattr(httputil, "_ABNF", None)
++            if abnf is not None:
++                reason_ok = abnf.reason_phrase.fullmatch(reason)
++            else:
++                reason_ok = re.fullmatch(r"[\t\x20-\x7e\x80-\xff]*", reason)
++            if "<" in reason or not reason_ok:
+                 # Logically this would be better as an exception, but this method
+                 # is called on error-handling paths that would need some refactoring
+                 # to tolerate internal errors cleanly.

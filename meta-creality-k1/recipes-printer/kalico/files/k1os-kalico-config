@@ -12,6 +12,7 @@ import glob, os, re, shutil, sys
 
 CFG = os.environ.get("K1OS_CONFIG_DIR", "/usr/data/k1os/printer_data/config")
 MARK = os.path.join(CFG, ".k1os-kalico")
+TARE_PENDING = os.path.join(CFG, ".k1os-tare-pending")
 FRAG = os.environ.get("K1OS_KALICO_FRAGMENT", "/etc/k1os/k1os_kalico.cfg")
 
 DROP_SECTIONS = {"prtouch_v2", "bl24c16f", "mcu rpi", "mcu leveling_mcu",
@@ -30,14 +31,12 @@ SEED_SAVE_CONFIG = {
     "input_shaper": (("shaper_type_x", "ei"), ("shaper_freq_x", "42.2"),
                      ("shaper_type_y", "mzv"), ("shaper_freq_y", "53.2")),
     # HX711 + Creality strain gauges: counts per gram varies a few percent
-    # between printers (it only scales the trigger force), and each printer's
-    # unloaded raw tare counts can differ enough that the seeded K1 tare makes
-    # the pre-probe force_safety_limit fail. Run LOAD_CELL_ZERO (diagnostics.cfg)
-    # or LOAD_CELL_CALIBRATE on a new printer; the tare is one value per gauge,
-    # in the order of dout_pins.
-    "load_cell_probe": (("counts_per_gram", "116.71463"),
-                        ("reference_tare_counts",
-                         "422186, 422186, 422185, 422185")),
+    # between printers (it only scales the trigger force).  No reference tare
+    # is seeded: each printer's unloaded raw counts differ enough that another
+    # printer's K1 tare makes the pre-probe force_safety_limit fail.  A fresh
+    # conversion writes .k1os-tare-pending so k1os-boot-fix measures the real
+    # tare with LOAD_CELL_CALIBRATE TARE=true SAVE=true before the first homing.
+    "load_cell_probe": (("counts_per_gram", "116.71463"),),
 }
 # Strain gauges under the K1 bed (dout_pins in k1os_kalico.cfg)
 LOAD_CELL_CHANNELS = 4
@@ -388,7 +387,14 @@ def main():
     add_mcu_baud_include(os.path.join(CFG, "printer.cfg"))
     add_filament_sensor_debounce(os.path.join(CFG, "printer.cfg"))
     open(MARK, "w").write(bak + "\n")
-    print("k1os-kalico-config: converted, backup in " + bak)
+    # k1os-boot-fix waits for Klipper/Moonraker, zeroes the load cells on this
+    # printer (unloaded) and saves reference_tare_counts before the first print.
+    with open(TARE_PENDING, "w") as f:
+        f.write(bak + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    print("k1os-kalico-config: converted, backup in " + bak
+          + "; first-boot load-cell zero pending")
     return 0
 
 

@@ -5,7 +5,9 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
 SRC_URI = "file://after-volatile-lib.conf file://usr-data.mount file://k1os-datadir.service file://k1os-datadir-setup \
-           file://k1os-wifi.service file://80-wlan.network \
+           file://k1os-fsck-data file://k1os-fsck-data.service \
+           file://k1os-boot-fix file://k1os-boot-fix.service file://k1os_boot_fix_test.py \
+           file://k1os-wifi.service file://80-wlan.network file://80-wired.network.d/10-k1os.conf \
            file://k1os-wpa_supplicant.conf file://k1os-wifi-modprobe.conf \
            file://serial-autologin.conf file://k1os-wifi-mac \
            file://k1os-slot file://k1os-slot-test.sh file://k1os-trial-boot.service file://k1os-slot-confirm.service \
@@ -22,7 +24,8 @@ S = "${WORKDIR}"
 inherit systemd allarch
 
 SYSTEMD_SERVICE:${PN} = "usr-data.mount k1os-datadir.service k1os-wifi.service \
-                         k1os-trial-boot.service k1os-slot-confirm.service k1os-bootlog.timer k1os-seed-webcam.service k1os-logstream.service k1os-health.timer k1os-zram-swap.service"
+                         k1os-trial-boot.service k1os-slot-confirm.service k1os-bootlog.timer k1os-seed-webcam.service k1os-logstream.service k1os-health.timer k1os-zram-swap.service \
+                         k1os-boot-fix.service"
 
 # k1os-slot decides which system the next power-up starts: its test runs
 # against files in place of the eMMC, on the build host.
@@ -34,12 +37,17 @@ do_compile() {
     # component that downloads a release and runs it
     python3 ${WORKDIR}/k1os-update-test.py ${WORKDIR}/k1os-update ${WORKDIR}/k1os-slot
     python3 ${WORKDIR}/k1os_update_test.py ${WORKDIR}/k1os_update.py ${WORKDIR}/k1os-update ${WORKDIR}/k1os-slot
+    # first-boot load-cell zeroing and warm-reboot MCU recovery
+    python3 ${WORKDIR}/k1os_boot_fix_test.py ${WORKDIR}/k1os-boot-fix
 }
 
 do_install() {
     install -d ${D}${systemd_system_unitdir} ${D}/usr/data ${D}${libexecdir}/k1os ${D}${sysconfdir}/k1os
-    install -m 0644 ${WORKDIR}/usr-data.mount ${WORKDIR}/k1os-datadir.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${WORKDIR}/usr-data.mount ${WORKDIR}/k1os-datadir.service \
+                   ${WORKDIR}/k1os-fsck-data.service ${WORKDIR}/k1os-boot-fix.service ${D}${systemd_system_unitdir}/
     install -m 0755 ${WORKDIR}/k1os-datadir-setup ${D}${libexecdir}/k1os/datadir-setup
+    install -m 0755 ${WORKDIR}/k1os-fsck-data ${D}${libexecdir}/k1os/fsck-data
+    install -m 0755 ${WORKDIR}/k1os-boot-fix ${D}${libexecdir}/k1os/boot-fix
     install -m 0755 ${WORKDIR}/k1os-wifi-mac ${D}${libexecdir}/k1os/wifi-mac
     install -m 0755 ${WORKDIR}/k1os-slot ${D}${libexecdir}/k1os/slot
     install -d ${D}${sbindir}
@@ -63,8 +71,9 @@ do_install() {
     install -d ${D}${sysconfdir}/systemd/journald.conf.d
     install -m 0644 ${WORKDIR}/10-k1os-journald.conf ${D}${sysconfdir}/systemd/journald.conf.d/
     install -m 0644 ${WORKDIR}/fw_env.config ${D}${sysconfdir}/fw_env.config
-    install -d ${D}${sysconfdir}/systemd/network
+    install -d ${D}${sysconfdir}/systemd/network/80-wired.network.d
     install -m 0644 ${WORKDIR}/80-wlan.network ${D}${sysconfdir}/systemd/network/
+    install -m 0644 ${WORKDIR}/80-wired.network.d/10-k1os.conf ${D}${sysconfdir}/systemd/network/80-wired.network.d/
     install -d ${D}${sysconfdir}/systemd/system/serial-getty@ttyS2.service.d
     install -m 0644 ${WORKDIR}/serial-autologin.conf ${D}${sysconfdir}/systemd/system/serial-getty@ttyS2.service.d/autologin.conf
     for u in systemd-backlight@.service systemd-rfkill.service; do
@@ -87,4 +96,4 @@ do_install() {
 
 FILES:${PN} += "${systemd_system_unitdir} /usr/data ${datadir}/moonraker ${datadir}/k1os"
 # libubootenv-bin: fw_printenv and fw_setenv for the open bootloader's boot counter
-RDEPENDS:${PN} += "python3-core util-linux-mountpoint wpa-supplicant openssh-keygen iproute2 libubootenv-bin"
+RDEPENDS:${PN} += "python3-core util-linux-mountpoint wpa-supplicant openssh-keygen iproute2 libubootenv-bin e2fsprogs-e2fsck"

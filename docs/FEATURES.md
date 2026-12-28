@@ -41,14 +41,17 @@ motion have not been tested.
 
 ### Load-cell zero on a new printer
 
-`[load_cell_probe]` is seeded with values measured on a reference K1; another
-printer's unloaded HX711 readings can differ enough that the first homing stops
-with `current absolute force of ...g exceeds force_safety_limit (+/-2000.0g)
-before probing!`. With the bed empty and the printer idle, run `LOAD_CELL_ZERO`
-in Mainsail (or `LOAD_CELL_CALIBRATE TARE=true SAVE=true` then `SAVE_CONFIG`):
-it measures this printer's readings, saves `reference_tare_counts` and restarts
-Klipper. For accurate force/trigger calibration use `LOAD_CELL_CALIBRATE` with
-a known weight (see `KALICO.md`).
+A fresh install no longer seeds another printer's load-cell tare: the
+conversion writes `.k1os-tare-pending`, and `k1os-boot-fix` measures this
+printer's unloaded readings with `LOAD_CELL_CALIBRATE TARE=true SAVE=true`
+once Klipper/Moonraker are ready, saves `reference_tare_counts` and clears the
+marker before the first homing. If the service could not run (for example a
+print was active) the marker remains and it retries on the next boot; the bed
+must be empty. Printers converted by an older release keep their existing tare;
+if homing stops with `current absolute force of ...g exceeds
+force_safety_limit (+/-2000.0g) before probing!`, run `LOAD_CELL_ZERO` in
+Mainsail with the bed empty and printer idle. For accurate force/trigger
+calibration use `LOAD_CELL_CALIBRATE` with a known weight (see `KALICO.md`).
 
 ## Opt-in chamber/material profiles (`k1os-chamber`)
 
@@ -129,7 +132,11 @@ out-of-box sensors only:
 Warnings log, optionally beep and print a console message. A sustained
 critical condition runs `critical_action` once per episode: default
 `heaters_off` (`TURN_OFF_HEATERS`), configurable to `none` or `emergency_stop`,
-with `dry_run` for testing. Overrides persist in `/usr/data/k1os/safety.env`.
+with `dry_run` for testing. `heaters_off` waits `heaters_off_fallback_seconds`
+(default 3 s) for the queued G-code; if it has not finished and heaters are
+still on (or Klipper cannot be queried), the supervisor calls Klippy's direct
+`emergency_stop` webhook instead of waiting behind a long macro. Overrides
+persist in `/usr/data/k1os/safety.env`.
 Macros: `SAFETY_STATUS`, `SAFETY_ACK`, `SAFETY_ENABLE`, `SAFETY_DISABLE`,
 `FAN_STATUS`, `FAN_HEALTH`. SSH: `k1os-safety status|fans|ack|enable|disable|config|set|unset`.
 The 1 Hz poll can miss very fast transients and cannot act if Moonraker/Klipper

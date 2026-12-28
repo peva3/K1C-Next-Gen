@@ -1,6 +1,6 @@
 # CFS (Creality Filament System) support — scope and plan
 
-Status: **scoped, not implemented** (2026-12-27). K1C-NG v1.7.5 does not yet
+Status: **scoped, not implemented** (2026-12-27). K1C-NG v1.7.6 does not yet
 drive a CFS unit. This note records what a CFS retrofit involves, why starting
 a print from Moonraker/Fluidd currently fails on rooted stock CFS firmware, and
 a phased path to first-class K1C-NG support.
@@ -104,7 +104,7 @@ Community references (all external, verify against your own hardware):
 
 ## Why K1C-NG cannot just install a Klipper extra
 
-Current K1C-NG (Linux 7.3.10, v1.7.5) gaps:
+Current K1C-NG (Linux 7.3.10, v1.7.6) gaps:
 
 1. **Kernel USB serial driver is missing.** The provided kernel configuration
    has `CONFIG_USB_SERIAL` disabled, so a CH340/CH341 adapter never appears as

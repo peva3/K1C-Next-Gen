@@ -1215,6 +1215,67 @@ def _max_abs_diff(a: Sequence[Sequence[Optional[float]]],
     return best
 
 
+def _saved_mesh_view(bed_mesh: Any) -> Tuple[Optional[str], Optional[Dict[str, Any]]]:
+    """Build an active-mesh-shaped view from a saved profile, if one exists.
+
+    zklippy reports no active mesh at standby while the saved profiles remain
+    in bed_mesh.profiles; this lets the status summary show the saved default
+    instead of warning that a healthy idle printer has no mesh.
+    """
+    if not isinstance(bed_mesh, dict):
+        return None, None
+    profiles = bed_mesh.get("profiles")
+    if not isinstance(profiles, dict) or not profiles:
+        return None, None
+    current = str(bed_mesh.get("profile_name") or "")
+    name = current if current in profiles else (
+        "default" if "default" in profiles else sorted(profiles)[0])
+    entry = profiles.get(name)
+    if not isinstance(entry, dict):
+        return None, None
+    points = entry.get("points")
+    if isinstance(points, str):
+        rows: List[List[float]] = []
+        for line in points.splitlines():
+            vals = []
+            for token in line.replace(";", ",").split(","):
+                token = token.strip()
+                if not token:
+                    continue
+                try:
+                    vals.append(float(token))
+                except ValueError:
+                    vals = []
+                    break
+            if vals:
+                rows.append(vals)
+        points = rows
+    matrix = _matrix_points(points)
+    if matrix is None:
+        return None, None
+    params = entry.get("mesh_params") if isinstance(entry.get("mesh_params"), dict) else {}
+    view: Dict[str, Any] = {
+        "profile_name": name,
+        "profiles": profiles,
+        "probed_matrix": matrix,
+    }
+    for axis in ("x", "y"):
+        lo = _as_float(params.get("min_" + axis))
+        hi = _as_float(params.get("max_" + axis))
+        if lo is not None and hi is not None:
+            view["mesh_min"] = [view.get("mesh_min", [0.0, 0.0])[0],
+                                view.get("mesh_min", [0.0, 0.0])[1]]
+            view["mesh_max"] = [view.get("mesh_max", [0.0, 0.0])[0],
+                                view.get("mesh_max", [0.0, 0.0])[1]]
+            if axis == "x":
+                view["mesh_min"][0] = lo
+                view["mesh_max"][0] = hi
+            else:
+                view["mesh_min"][1] = lo
+                view["mesh_max"][1] = hi
+    return name, view
+
+
 def analyze_mesh(bed_mesh: Any, thresholds: Optional[Dict[str, Any]] = None,
                  axis_limits: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Analyse a Klipper bed_mesh object status (as returned by objects/query).
@@ -1866,21 +1927,49 @@ def build_status(raw_status: Any, object_list: Optional[Sequence[str]] = None,
                 "TMC %s reports attention flags: %s" % (stepper, ", ".join(summary["attention"]))
             )
 
-    mesh = analyze_mesh(raw.get("bed_mesh"), thresholds=mesh_thresholds,
-                        axis_limits={"axis_maximum": obj("toolhead").get("axis_maximum"),
-                                     "axis_minimum": obj("toolhead").get("axis_minimum")})
+    cfg_root = obj("configfile").get("config")
+    config = cfg_root if isinstance(cfg_root, dict) else {}
+    axis_limits = {"axis_maximum": obj("toolhead").get("axis_maximum"),
+                   "axis_minimum": obj("toolhead").get("axis_minimum")}
+    mesh_raw = raw.get("bed_mesh")
+    mesh = analyze_mesh(mesh_raw, thresholds=mesh_thresholds,
+                        axis_limits=axis_limits)
+    if not mesh.get("available"):
+        saved_name, saved_view = _saved_mesh_view(mesh_raw)
+        if saved_view is not None:
+            mesh = analyze_mesh(saved_view, thresholds=mesh_thresholds,
+                                axis_limits=axis_limits)
+            mesh["saved_profile"] = saved_name
+            mesh["loaded"] = False
     if mesh.get("available"):
         if mesh.get("status") == "warn":
-            warnings.append("Bed mesh: " + "; ".join(mesh.get("warnings") or ["check mesh"]))
+            where = ""
+            if mesh.get("saved_profile") and mesh.get("loaded") is False:
+                where = " (saved profile %s)" % mesh["saved_profile"]
+            warnings.append(
+                "Bed mesh" + where + ": "
+                + "; ".join(mesh.get("warnings") or ["check mesh"]))
     else:
         warnings.append("Bed mesh: no active mesh")
 
     input_shaper = obj("input_shaper")
+    shaper_cfg = config.get("input_shaper")
+    if not isinstance(shaper_cfg, dict):
+        shaper_cfg = {}
     shaper: Dict[str, Any] = {}
     for axis, letter in (("x", "X"), ("y", "Y")):
         freq = _as_float(input_shaper.get("shaper_freq_" + axis))
         stype = input_shaper.get("shaper_type_" + axis)
         damping = _as_float(input_shaper.get("damping_ratio_" + axis))
+        # zklippy can report the SAVE_CONFIG input_shaper values as null in
+        # the live object while configfile.config still has them; fall back to
+        # the saved configuration before declaring the shaper unreported.
+        if freq is None:
+            freq = _as_float(shaper_cfg.get("shaper_freq_" + axis))
+        if stype is None:
+            stype = shaper_cfg.get("shaper_type_" + axis)
+        if damping is None:
+            damping = _as_float(shaper_cfg.get("damping_ratio_" + axis))
         if freq is None and stype is None:
             continue
         shaper[axis] = {
@@ -1910,10 +1999,21 @@ def build_status(raw_status: Any, object_list: Optional[Sequence[str]] = None,
             capabilities[cap] = module_available(raw, object_list, cap)
 
     lc_raw = obj("load_cell_probe")
+    lc_cfg = config.get("load_cell_probe")
+    if not isinstance(lc_cfg, dict):
+        lc_cfg = {}
     load_cell: Dict[str, Any] = {}
     for key in ("is_calibrated", "counts_per_gram", "trigger_force", "force_safety_limit"):
-        if lc_raw.get(key) is not None:
-            load_cell[key] = lc_raw[key]
+        value = lc_raw.get(key)
+        if value is None:
+            value = lc_cfg.get(key)
+        if value is None:
+            continue
+        if key in ("counts_per_gram", "trigger_force", "force_safety_limit"):
+            value = _as_float(value)
+            if value is None:
+                continue
+        load_cell[key] = value
     probe_raw = obj("probe")
     if probe_raw.get("last_z_result") is not None:
         load_cell["last_z_result"] = _as_float(probe_raw.get("last_z_result"))
@@ -2066,11 +2166,14 @@ def format_status_text(summary: Dict[str, Any]) -> str:
 
     mesh = summary.get("bed_mesh") or {}
     if mesh.get("available"):
+        mesh_label = '"%s"' % (mesh.get("profile_name") or "(none)")
+        if mesh.get("saved_profile") and mesh.get("loaded") is False:
+            mesh_label += " (saved; not loaded)"
         lines.append(
-            "Bed mesh: profile \"%s\" %dx%d, mean %+.3f mm, range %.3f mm (min %+.3f, max %+.3f), "
+            "Bed mesh: profile %s %dx%d, mean %+.3f mm, range %.3f mm (min %+.3f, max %+.3f), "
             "stdev %.3f mm, %s"
             % (
-                mesh.get("profile_name") or "(none)", mesh.get("cols", 0), mesh.get("rows", 0),
+                mesh_label, mesh.get("cols", 0), mesh.get("rows", 0),
                 mesh.get("mean", 0.0), mesh.get("range", 0.0), mesh.get("min", 0.0),
                 mesh.get("max", 0.0), mesh.get("stdev", 0.0), mesh.get("status", "ok").upper(),
             )

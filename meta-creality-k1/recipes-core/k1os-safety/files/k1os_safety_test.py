@@ -648,6 +648,7 @@ class FakeKlippy:
         self.gcodes: List[str] = []
         self.emergency_stops = 0
         self.fail_action = False
+        self.gcode_delay = False
         self.query_error: Optional[str] = None
         self.list_error: Optional[str] = None
 
@@ -675,6 +676,13 @@ class FakeKlippy:
         if self.fail_action and "TURN_OFF_HEATERS" in script:
             raise RuntimeError("Klippy Disconnected")
         self.gcodes.append(script)
+        if script == "TURN_OFF_HEATERS":
+            if self.gcode_delay:
+                # Simulate a command queued behind a long macro until cancelled.
+                await asyncio.Event().wait()
+            for heater in ("extruder", "heater_bed"):
+                self.status[heater]["target"] = 0.0
+                self.status[heater]["power"] = 0.0
         return ""
 
     async def emergency_stop(self) -> str:
@@ -727,6 +735,7 @@ def make_component(tmp: str, name: str = "c", values: Optional[Dict[str, Any]] =
     server = FakeServer(klippy)
     vals: Dict[str, Any] = {
         "buzzer": False,
+        "heaters_off_fallback_seconds": 0.05,
         "env_file": os.path.join(tmp, name + ".env"),
         "log_file": os.path.join(tmp, name + ".log"),
         "beep_cmd": os.path.join(tmp, "no-such-beep"),
@@ -947,6 +956,41 @@ async def test_component_critical_and_actions() -> None:
         st5b = comp5.status()
         check("fail: retried after cooldown", (st5b["last_action"]["ok"], st5b["action_count"]), (True, 2))
         check("fail: TURN_OFF_HEATERS sent on retry", kl5.gcodes.count("TURN_OFF_HEATERS"), 1)
+
+        # A queued TURN_OFF_HEATERS that cannot run (long macro) escalates to
+        # the direct emergency_stop webhook instead of waiting minutes.
+        comp6 = make_component(tmp, "queued", values={"heaters_off_fallback_seconds": 0.05})
+        kl6 = comp6._test_klippy
+        no_sound(comp6)
+        await comp6._on_klippy_ready()
+        kl6.status["temperature_sensor chamber_temp"]["temperature"] = 71.0
+        kl6.status["extruder"].update(temperature=220.0, target=225.0, power=1.0)
+        kl6.gcode_delay = True
+        await comp6._tick(now=0.0)
+        st6 = comp6.status()
+        check("queued: emergency_stop called", kl6.emergency_stops, 1)
+        check("queued: action ok and escalated",
+              (st6["last_action"]["ok"], st6["last_action"]["escalated"]), (True, True))
+        check_true("queued: detail mentions emergency stop",
+                   "emergency stop requested" in st6["last_action"]["detail"], st6["last_action"])
+        check_true("queued: escalation logged",
+                   "emergency stop requested" in open(comp6.log_file, encoding="utf-8").read())
+
+        # If heaters are already off, a still-queued TURN_OFF_HEATERS needs no
+        # emergency stop.
+        comp7 = make_component(tmp, "alreadyoff", values={"heaters_off_fallback_seconds": 0.05})
+        kl7 = comp7._test_klippy
+        no_sound(comp7)
+        await comp7._on_klippy_ready()
+        kl7.status["temperature_sensor chamber_temp"]["temperature"] = 71.0
+        kl7.gcode_delay = True
+        await comp7._tick(now=0.0)
+        st7 = comp7.status()
+        check("alreadyoff: no emergency_stop", kl7.emergency_stops, 0)
+        check("alreadyoff: action ok and not escalated",
+              (st7["last_action"]["ok"], st7["last_action"]["escalated"]), (True, False))
+        check_true("alreadyoff: detail says already off",
+                   "already off" in st7["last_action"]["detail"], st7["last_action"])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

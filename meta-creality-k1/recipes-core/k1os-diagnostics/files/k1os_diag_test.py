@@ -578,6 +578,42 @@ def test_status(core, workdir):
                    "ERROR: Heater extruder", "axis_twist_compensation unavailable"):
         check("status text: " + needle[:32], needle in text, text)
 
+    # zklippy at standby: live input_shaper fields are null and no mesh is
+    # loaded, while configfile has the saved shaper and profiles has the
+    # saved default mesh.  These are not warnings on a healthy idle printer.
+    idle_raw = copy.deepcopy(fixture["status"])
+    idle_raw["input_shaper"] = {key: None for key in idle_raw["input_shaper"]}
+    idle_raw["configfile"]["config"]["input_shaper"].update({
+        "shaper_type_y": "mzv", "shaper_freq_y": "55.6"})
+    idle_raw["configfile"]["config"]["load_cell_probe"]["trigger_force"] = "160"
+    idle_raw["load_cell_probe"].pop("trigger_force", None)
+    idle_raw["bed_mesh"] = {
+        "profile_name": "", "mesh_min": [0.0, 0.0], "mesh_max": [0.0, 0.0],
+        "probed_matrix": [[]], "mesh_matrix": [[]],
+        "profiles": {"default": {
+            "points": fixture["status"]["bed_mesh"]["probed_matrix"],
+            "mesh_params": {"min_x": 5.0, "max_x": 215.0,
+                            "min_y": 5.0, "max_y": 215.0}}},
+    }
+    idle = core.build_status(idle_raw, object_list=fixture["objects"],
+                             info=fixture["info"], kernel="7.3.10")
+    check("status idle: no warnings", idle["warnings"] == [], idle["warnings"])
+    check("status idle: shaper from configfile",
+          idle["input_shaper"]["x"]["type"] == "ei"
+          and abs(idle["input_shaper"]["x"]["freq"] - 42.2) < 0.01
+          and idle["input_shaper"]["y"]["type"] == "mzv"
+          and abs(idle["input_shaper"]["y"]["freq"] - 55.6) < 0.01,
+          idle["input_shaper"])
+    check("status idle: saved mesh fallback",
+          idle["bed_mesh"]["available"] is True
+          and idle["bed_mesh"].get("saved_profile") == "default"
+          and idle["bed_mesh"].get("loaded") is False
+          and idle["bed_mesh"]["status"] == "ok", idle["bed_mesh"])
+    check("status idle: text marks saved mesh",
+          'profile "default" (saved; not loaded)' in idle["text"], idle["text"])
+    check("status idle: load cell trigger from configfile",
+          idle["load_cell"].get("trigger_force") == 160.0, idle["load_cell"])
+
     # Warning variants.
     raw2 = copy.deepcopy(fixture["status"])
     raw2["tmc2209 stepper_z"]["drv_status"] = {"cs_actual": 16, "stst": 0, "otpw": 1}

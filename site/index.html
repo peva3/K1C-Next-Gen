@@ -25,7 +25,7 @@
   "alternateName": "K1C Next Gen",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Linux 7.3.10 (MIPS, Ingenic X2000)",
-  "softwareVersion": "1.7.4",
+  "softwareVersion": "1.7.6",
   "license": "https://opensource.org/license/mit/",
   "url": "https://peva3.github.io/K1C-Next-Gen/",
   "codeRepository": "https://github.com/peva3/K1C-Next-Gen",
@@ -208,11 +208,11 @@
         <h1>Your K1C or K1 SE,<br><span>built from source.</span></h1>
         <p class="lead">K1C-NG is an independent open-source firmware for Creality K1C and K1 SE printers: Linux 7.3.10, Klipper on open MCU firmware, a working touchscreen on both panels, Mainsail, camera, power-loss recovery, safety supervision and ready-to-import slicer profiles.</p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/peva3/K1C-Next-Gen/releases/latest">Download v1.7.4</a>
+          <a class="btn primary" href="https://github.com/peva3/K1C-Next-Gen/releases/latest">Download v1.7.6</a>
           <a class="btn" href="#install">How to install</a>
           <a class="btn" href="https://github.com/peva3/K1C-Next-Gen#readme">GitHub repository</a>
         </div>
-        <div class="meta">Latest: <b>1.7.4</b> · Linux 7.3.10 · K1C + K1 SE displays · MIT and GPL</div>
+        <div class="meta">Latest: <b>1.7.6</b> · Linux 7.3.10 · K1C + K1 SE displays · MIT and GPL</div>
       </div>
       <svg class="hero-logo" viewBox="0 0 64 64" role="img" aria-label="K1C-NG logo"><path d="M30 6c-6 0-9 3-9 3l3 9c-2 4-2 9 0 13 3 7 9 12 12 19h6c-3-8-1-14 2-20 2-4 2-10-1-15h-3c-1-4-4-9-10-9z" fill="#d7263d"/>
   <path d="M21 9c3-4 10-5 14-1 2 2 2 5 0 7-4-1-9-1-12 1z" fill="#f2b705"/>
@@ -318,7 +318,7 @@
       <div class="steps">
         <div class="step">
           <h3>Download and verify</h3>
-          <p>Get the <a href="https://github.com/peva3/K1C-Next-Gen/releases/latest">latest release</a>: <code>k1c-ng-v1.7.4-xImage</code>, <code>k1c-ng-v1.7.4-rootfs.squashfs</code> and <code>SHA256SUMS</code>, or the all-in-one <code>k1c-ng-v1.7.4-release.zip</code>.</p>
+          <p>Get the <a href="https://github.com/peva3/K1C-Next-Gen/releases/latest">latest release</a>: <code>k1c-ng-v1.7.6-xImage</code>, <code>k1c-ng-v1.7.6-rootfs.squashfs</code> and <code>SHA256SUMS</code>, or the all-in-one <code>k1c-ng-v1.7.6-release.zip</code>.</p>
           <pre>sha256sum -c SHA256SUMS</pre>
         </div>
         <div class="step">
@@ -328,9 +328,9 @@
         <div class="step">
           <h3>Write the inactive slot over SSH</h3>
           <p>Stock K1C and K1 SE usually run slot 2, so write slot 1. Replace <code>&lt;printer-ip&gt;</code> with your printer address.</p>
-          <pre>KERNEL=k1c-ng-v1.7.4-xImage ROOTFS=k1c-ng-v1.7.4-rootfs.squashfs \
+          <pre>KERNEL=k1c-ng-v1.7.6-xImage ROOTFS=k1c-ng-v1.7.6-rootfs.squashfs \
   PRINTER=root@&lt;printer-ip&gt; SLOT=1 IDLE=1 tools/flash-slot2.sh --write
-KERNEL=k1c-ng-v1.7.4-xImage ROOTFS=k1c-ng-v1.7.4-rootfs.squashfs \
+KERNEL=k1c-ng-v1.7.6-xImage ROOTFS=k1c-ng-v1.7.6-rootfs.squashfs \
   PRINTER=root@&lt;printer-ip&gt; SLOT=1 IDLE=1 tools/flash-slot2.sh --switch</pre>
         </div>
         <div class="step">

@@ -1,19 +1,22 @@
 # K1C-NG TODO
 
 Project: **[K1C-NG](https://github.com/peva3/K1C-Next-Gen)** for the Creality K1C and K1 SE.
-Current milestone: **K1C-NG 1.7.5 released (Linux 7.3.10): filament runout
-debounce fix, safety overshoot and upload fixes, K1 SE GC9503CV support;
-K1C on 1.7.5 kept slot 2, K1 SE on 1.7.4 kept slot 1.**
+Current milestone: **K1C-NG 1.7.6 released (Linux 7.3.10): deep-sweep
+reliability and safety fixes (Tornado error responses, upload-and-start
+metadata wait, safety emergency-stop fallback, automatic first-boot load-cell
+zero, warm-reboot MCU recovery, pre-mount e2fsck, IPv6/DNS/diagnostics/update
+idle fixes); K1C on 1.7.6 kept slot 1, K1 SE on 1.7.4 kept slot 1 (left while
+printing).**
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 ## Status snapshot
 
 - Repository: `peva3/K1C-Next-Gen` (independent K1C-NG project; see `README.md`).
-- K1C (2023, board `CR4CU220812S12`, X2000): **K1C-NG 1.7.5 (helix), Linux
-  7.3.10, kept slot 2** (`p6`/`p8`, marker `ota:kernel2`, root
-  `/dev/mmcblk0p8`, `keep: yes`); ST7701 `lcm_id=3` display (`21522` kHz),
-  `/dev/video0/1` camera live, systemd running 0 failed. Slot 1 holds v1.7.4
+- K1C (2023, board `CR4CU220812S12`, X2000): **K1C-NG 1.7.6 (helix), Linux
+  7.3.10, kept slot 1** (`p5`/`p7`, marker `ota:kernel`, root
+  `/dev/mmcblk0p7`, `keep: yes`); ST7701 `lcm_id=3` display (`21522` kHz),
+  `/dev/video0/1` camera live, systemd running 0 failed. Slot 2 holds v1.7.5
   as the A/B fallback. Original stock backups p1..p8 are kept off-printer.
 - K1 SE (open frame, no chamber; board `CR4CU220812S12`, GC9503CV `lcm_id=1`):
   **K1C-NG 1.7.4 (helix), Linux 7.3.10, kept slot 1** (`p5`/`p7`), display and
@@ -29,7 +32,7 @@ Last updated: 2026-12-27
   `259bd3bf660f5e5d85326658b4ecf74f28131b31`) plus `k1c-extra.cfg`
   (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`) and the K1 SE
   GC9503 panel patch; machine prefers `7.3%`.
-- Releases: v1.7.5 is current; see `docs/RELEASE-NOTES-v1.7.5.md`,
+- Releases: v1.7.6 is current; see `docs/RELEASE-NOTES-v1.7.6.md`,
   `docs/K1C-RELEASE.md` and `docs/CFS-SUPPORT.md`. No GitHub Actions workflows
   (releases are manual).
 
@@ -323,6 +326,41 @@ integrated centrally:
   `LOAD_CELL_ZERO` present, existing per-printer tare preserved, Klipper
   ready. Slot 1 holds v1.7.0 as A/B fallback.
 
+### v1.7.6 (2026-12-28)
+
+- [x] Deep read-only sweep of the idle K1C and local codebase found and fixed:
+      Tornado 6.4.2 `httputil._ABNF` error-response AttributeError; v1.7.3
+      upload-and-start metadata race; safety `heaters_off` queued behind long
+      macros; fresh-install reference tare; warm-reboot MCU shutdown; ext4
+      `/usr/data` unchecked/no journal warning; Tornado IPv6 secondary-address
+      `EAFNOSUPPORT`; Moonlight announcements; duplicate DNS/networkd hostname
+      noise; idle diagnostics false warnings; updater active-calibration race;
+      safety ready-log reconnect note.
+- [x] Safety: `heaters_off_fallback_seconds` (default 3 s) waits for queued
+      `TURN_OFF_HEATERS`, then escalates to direct `emergency_stop` if heaters
+      remain on or state is unknown; no e-stop if heaters already off; tests
+      **614 checks passed**.
+- [x] Diagnostics: saved `input_shaper`/`bed_mesh` profile/load-cell config
+      fallbacks at idle; tests **207 passed, 0 failed**.
+- [x] Boot fixes: new `k1os-boot-fix` service/test (23 checks) for first-boot
+      load-cell zero (`.k1os-tare-pending`) and warm-reboot MCU shutdown;
+      fresh conversions no longer seed reference tare; `k1os-fsck-data.service`
+      runs `e2fsck -p` before `usr-data.mount`; Tornado/tcpclient patch drops
+      unsupported address families; DNS points at resolved stub.
+- [x] Built v1.7.6 rootfs (`52,236,288 B`, SHA-256
+      `ef565025361ddc03c02b1b56f460c54cec385dd608c3a4d9ae128e266e65e330`;
+      `K1C-NG 1.7.6 (helix)`), unchanged kernel, release zip `57,586,816 B`
+      SHA-256 `33f92eabb30de6b38d51d20e5ecf283cb905002a19a36cc4c287660aa5325b59`.
+- [x] K1C trial (`slot 1`, marker back to slot 2) passed 23/23 release checks,
+      upload HTTP 201 2.4 s, Tornado 503 status check, fsck repaired first boot
+      and clean second boot, boot-fix active, diagnostics saved shaper/mesh;
+      kept slot 1 and rebooted, verified 1.7.6 kept running 0 failed, Moonraker
+      ready no warnings/failed components, no new Tornado/IPv6 errors. K1 SE
+      was actively printing and was left untouched on v1.7.4 kept slot 1.
+- [x] Updated docs, README, site, release notes; publish v1.7.6 release
+      (manual, no Actions) with xImage/rootfs/SHA256SUMS/release zip and GPL
+      source archives.
+
 ### v1.7.5 (2026-12-27)
 
 - [x] Diagnosed random K1C pauses: mainboard `PC15` filament switch
@@ -347,14 +385,14 @@ integrated centrally:
       https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.5
       (commit `2abda99`, tag `v1.7.5`) with xImage, rootfs, SHA256SUMS,
       release zip and GPL source archives.
-- [x] Updated K1C 192.168.1.120 to v1.7.5 via the updater (slot 2, slot 1
+- [x] Updated K1C to v1.7.5 via the updater (slot 2, slot 1
       v1.7.4 fallback): trial boot verified 1.7.5 helix p8, systemd 0 failed,
       UI/Klipper/Moonraker/nginx/camera active, ST7701 21522 kHz, camera
       `/dev/video0/1`; filament migration verified (`filament_sensor` kept
       `pause_on_runout: false`/PC15, added `debounce_delay: 1.0`;
       `filament_sensor_2` true/PA10/debounce 0.5); upload HTTP 201 2.16 s;
       `k1os-slot keep` + reboot confirmed kept slot 2; safety action
-      `heaters_off`, alerts none. K1 SE 192.168.1.231 remains v1.7.4 kept
+      `heaters_off`, alerts none. K1 SE remains v1.7.4 kept
       slot 1.
 - [x] Added CFS support scope/research document `docs/CFS-SUPPORT.md` and
       linked it from `docs/README.md` (RS485 protocol, stock `BOX_START_PRINT`
@@ -493,13 +531,11 @@ integrated centrally:
       25-point bed mesh, `SHAPER_CALIBRATE` (X 2hump_ei 51.8 Hz, Y mzv
       55.6 Hz), extruder quick PID (Kp=24.368 Ki=2.354 Kd=63.050), SAVE_CONFIG.
       Private homing investigation report kept off the public repo.
-- [ ] Follow-up from homing investigation: fresh-install tare seeding still
-      uses reference-K1 counts (causes the 19,500 g failure until
-      `LOAD_CELL_ZERO` is run); make initial setup safe (auto-tare or ship
-      no seeded counts + prompt) and consider deferring `k1os_update` while an
-      initial-setup G-code sequence is busy (it only checks print state, so it
-      interrupted `SHAPER_CALIBRATE` at 20:06). Also check minor `safety.log`
-      missing "Klipper is ready" line after a Moonraker reconnect.
+- [x] Follow-up from homing investigation (resolved in v1.7.6): fresh
+      conversions no longer seed reference-K1 tare; `k1os-boot-fix` auto-zeroes
+      via `LOAD_CELL_CALIBRATE TARE=true SAVE=true`; `k1os_update.require_idle`
+      also refuses while `idle_timeout.state == "Printing"` (calibration/macro);
+      safety logs "Klipper is ready" after reconnect.
 - [x] Probed the Creality K1 SE read-only and backed up stock p1..p8 (MD5
       verified, off-printer) plus stock Klipper config. Result: board/S12,
       X2000, RAM, stock DTB (byte-identical to K1/K1C), eMMC layout, Wi-Fi,
@@ -535,11 +571,9 @@ integrated centrally:
       booted K1 SE, verified GC9503 mode `480x800`/50 Hz/23220 kHz,
       rendered framebuffer UI, `k1cng-ui` ready, 23/23 release checks,
       kept and deployed v1.7.2. See `docs/K1SE-PORT.md`.
-- [ ] Follow-up: defer `k1os_update` while the initial-setup G-code sequence
-      is running (it only checks print state and interrupted SHAPER_CALIBRATE
-      during the K1C self-check); also tidy the minor `safety.log` missing
-      ready-line-after-reconnect and `K1C-NG:` prefix leftovers in safety/fan
-      console responses.
+- [x] Follow-up resolved in v1.7.6: updater waits while G-code is busy
+      (`idle_timeout` state), safety ready line logged after reconnect, and
+      console responses already enforce the single `K1C-NG:` prefix.
 
 ## Phase 5 - Remaining work / follow-ups
 

@@ -1,0 +1,17 @@
+[Unit]
+Description=K1C-NG first-boot load-cell zero and warm-reboot MCU recovery
+Requires=k1os-datadir.service
+After=k1os-datadir.service klipper.service moonraker.service
+# Only once the persistent config exists; the script waits for Moonraker itself.
+ConditionPathExists=/usr/data/k1os/printer_data/config
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/k1os/boot-fix
+TimeoutStartSec=240
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

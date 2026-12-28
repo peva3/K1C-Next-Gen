@@ -14,8 +14,8 @@ You need:
 - The release files from [our Releases](https://github.com/peva3/K1C-Next-Gen/releases):
 
 ```bash
-gh release download v1.7.5 -R peva3/K1C-Next-Gen -D release-v1.7.5/
-cd release-v1.7.5/
+gh release download v1.7.6 -R peva3/K1C-Next-Gen -D release-v1.7.6/
+cd release-v1.7.6/
 sha256sum -c SHA256SUMS
 ```
 
@@ -64,10 +64,10 @@ Set `KERNEL`, `ROOTFS`, `PRINTER`, `SLOT`; use your SSH key (`KEY=` and `PUBKEY=
 
 ```bash
 # Example: stock running slot 2 -> write slot 1
-KERNEL=k1c-ng-v1.7.5-xImage ROOTFS=k1c-ng-v1.7.5-rootfs.squashfs \
+KERNEL=k1c-ng-v1.7.6-xImage ROOTFS=k1c-ng-v1.7.6-rootfs.squashfs \
   PRINTER=root@<printer-ip> SLOT=1 IDLE=1 tools/flash-slot2.sh --write
 
-KERNEL=k1c-ng-v1.7.5-xImage ROOTFS=k1c-ng-v1.7.5-rootfs.squashfs \
+KERNEL=k1c-ng-v1.7.6-xImage ROOTFS=k1c-ng-v1.7.6-rootfs.squashfs \
   PRINTER=root@<printer-ip> SLOT=1 IDLE=1 tools/flash-slot2.sh --switch
 ```
 
@@ -90,13 +90,14 @@ ssh root@<printer-ip> k1os-slot status
 
 ### First-start checklist and known first-boot fixes
 
-- **MCU shutdown after a warm reboot:** if Klipper reports `Can not update MCU 'mcu' config as it is shutdown`, run `FIRMWARE_RESTART` in Mainsail/console or restart `klipper.service`; this is a known warm-reboot state, not a bad flash.
-- **Load-cell force error on first homing:** if the first `G28` aborts with `current absolute force of ... exceeds force_safety_limit`, the seeded tare does not match this printer. With the bed empty run `LOAD_CELL_ZERO` in the console (or `LOAD_CELL_CALIBRATE TARE=true SAVE=true` then `SAVE_CONFIG`). Do not print until `LOAD_CELL_READ` shows near-zero force.
+- **MCU shutdown after a warm reboot:** if Klipper reports `Can not update MCU 'mcu' config as it is shutdown`, v1.7.6+ `k1os-boot-fix` automatically sends `FIRMWARE_RESTART` (up to two attempts) once Moonraker is up. If it still reports the error, run `FIRMWARE_RESTART` in Mainsail/console or restart `klipper.service`; this is a known warm-reboot state, not a bad flash.
+- **Load-cell zero on first boot:** fresh v1.7.6+ installs zero the load cells automatically (`k1os-boot-fix`, marker `.k1os-tare-pending`) once Klipper/Moonraker are ready, before the first homing; keep the bed empty during the first boot. Printers upgraded from an older release keep their saved tare. If the first `G28` still aborts with `current absolute force of ... exceeds force_safety_limit`, run `LOAD_CELL_ZERO` in the console with the bed empty (or `LOAD_CELL_CALIBRATE TARE=true SAVE=true` then `SAVE_CONFIG`). Do not print until `LOAD_CELL_READ` shows near-zero force.
 - **First-start self-check:** the guided check homes, probes a 25-point mesh, calibrates input shaping and heater PID. It can take ~10–25 minutes, especially the bed `PID_CALIBRATE ... METHOD=quick` step. Do not start a print while it is still running — Klipper queues new commands behind the self-check request and the print start may look like it did nothing. Wait for the guide to finish, or restart `klipper.service` to abort it before starting a print.
 - **Random pause / `Filament Sensor filament_sensor: runout event detected`:** the mainboard `PC15` runout switch can glitch while filament is present and Klipper's default is no debounce. K1C-NG sets `debounce_delay: 1.0` on both filament switches automatically (existing values preserved). If `filament_sensor` still false-triggers, set `pause_on_runout: false` and remove its `runout_gcode` in `/usr/data/k1os/printer_data/config/printer.cfg` while keeping `filament_sensor_2` (`nozzle_mcu:PA10`) active, then inspect/replace the PC15 switch/wiring; restart `klipper.service` after editing.
 - **K1 SE:** no chamber thermistor, chamber fan or auxiliary fans; `k1os-chamber` stays disabled by default and `k1os_safety` skips the absent chamber sensor. Use the **K1 SE** panel automatically (`lcm_id=1`).
-- **Camera on a fresh boot:** occasionally the USB camera fails its first probe and no `/dev/video*` appears. Reboot the printer; if it persists, check `dmesg | grep -i uvc` and `systemctl status k1os-camera`.
+- **Camera on a fresh boot:** occasionally the USB camera fails its first probe and no `/dev/video*` appears (the Linux 7.3.10 `dwc2` USB controller soft-reset issue affects about 1 in 45 boots and can also affect the K1C USB Ethernet adapter). Reboot the printer; if it persists, check `dmesg | grep -i uvc` and `systemctl status k1os-camera`.
 - **Ethernet on K1C:** the USB Ethernet adapter (RTL8156, interface `enu1u2c2`) works through `cdc_ncm`; Wi-Fi is 2.4 GHz on both printers.
+- **`/usr/data` maintenance:** the shared ext4 partition has no journal. v1.7.6+ runs `e2fsck -p` before mounting it on every boot (`k1os-fsck-data.service`), which clears the "mounting unchecked fs" warning and repairs simple inconsistencies. For deeper repairs or to add a journal, unmount it from a maintenance boot and run `e2fsck -f` / `tune2fs` (not in the image).
 
 ## 5. Updating an existing K1C-NG printer
 

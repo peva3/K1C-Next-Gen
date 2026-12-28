@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""K1C-NG boot-time repairs, run once per boot after Moonraker starts.
+
+1. First boot after the stock config conversion: the seeded K1 load-cell tare
+   does not match another printer, so the conversion leaves a marker and this
+   script measures the real unloaded tare with LOAD_CELL_CALIBRATE and saves
+   it with SAVE_CONFIG before the user's first homing.
+2. Warm reboot from stock into K1C-NG: the main MCU can stay in shutdown and
+   Klipper starts with "Can not update MCU 'mcu' config as it is shutdown".
+   Issue FIRMWARE_RESTART once (limited retries) instead of leaving the UI in
+   an error state.  Unrelated Klipper errors are never touched.
+
+Uses only the Python standard library and Moonraker's local HTTP API.
+MIT License, part of K1C-NG.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any, Callable, Dict, Optional, Tuple
+
+DEFAULT_URL = "http://127.0.0.1:7125"
+DEFAULT_MARKER = "/usr/data/k1os/printer_data/config/.k1os-tare-pending"
+DEFAULT_CONFIG = "/usr/data/k1os/printer_data/config/printer.cfg"
+SAVE_CONFIG_MARK = "#*# <---------------------- SAVE_CONFIG ---------------------->"
+MCU_BOOT_SHUTDOWN_RE = re.compile(
+    r"can not update mcu\b.*\bconfig\b.*\bshutdown\b"
+    r"|\bmcu\b.*\bis in a shutdown state\b",
+    re.IGNORECASE,
+)
+TARE_SAVED_RE = re.compile(
+    r"^#\*#\s*reference_tare_counts\s*=\s*-?\d+"
+    r"(?:\s*,\s*-?\d+){3}\s*$"
+)
+
+
+def log(message: str) -> None:
+    print(f"k1os-boot-fix: {message}", flush=True)
+
+
+def is_mcu_shutdown_boot_error(message: Any) -> bool:
+    """True for the warm-reboot MCU shutdown config error only."""
+    return bool(MCU_BOOT_SHUTDOWN_RE.search(str(message or "")))
+
+
+def _request_json(url: str, data: Optional[bytes] = None,
+                  timeout: float = 10.0) -> Any:
+    req = urllib.request.Request(url, data=data, method="POST" if data is not None else "GET")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        body = resp.read()
+    if not body:
+        return {}
+    return json.loads(body.decode("utf-8", "replace"))
+
+
+def printer_info(base_url: str, timeout: float = 5.0) -> Dict[str, Any]:
+    data = _request_json(base_url.rstrip("/") + "/printer/info", timeout=timeout)
+    if isinstance(data, dict) and isinstance(data.get("result"), dict):
+        return data["result"]
+    return data if isinstance(data, dict) else {}
+
+
+def print_state(base_url: str, timeout: float = 5.0) -> str:
+    query = urllib.parse.urlencode({"print_stats": "state"})
+    data = _request_json(
+        base_url.rstrip("/") + "/printer/objects/query?" + query, timeout=timeout)
+    try:
+        return str(data["result"]["status"]["print_stats"]["state"])
+    except (KeyError, TypeError):
+        return "unknown"
+
+
+def post_script(base_url: str, script: str, timeout: float = 30.0) -> Any:
+    query = urllib.parse.urlencode({"script": script})
+    return _request_json(
+        base_url.rstrip("/") + "/printer/gcode/script?" + query,
+        data=b"", timeout=timeout)
+
+
+def post_firmware_restart(base_url: str, timeout: float = 15.0) -> Any:
+    return _request_json(
+        base_url.rstrip("/") + "/printer/firmware_restart",
+        data=b"", timeout=timeout)
+
+
+def tare_saved(config_path: str) -> bool:
+    """Whether printer.cfg's SAVE_CONFIG block has a 4-gauge reference tare."""
+    try:
+        text = open(config_path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return False
+    if SAVE_CONFIG_MARK not in text:
+        return False
+    tail = text.split(SAVE_CONFIG_MARK, 1)[1]
+    in_load_cell = False
+    for line in tail.splitlines():
+        m = re.match(r"^#\*#\s*\[([^\]]+)\]", line)
+        if m:
+            in_load_cell = m.group(1).strip().lower() == "load_cell_probe"
+            continue
+        if in_load_cell and TARE_SAVED_RE.match(line.strip()):
+            return True
+    return False
+
+
+def _remove_marker(marker: str) -> None:
+    try:
+        os.remove(marker)
+    except FileNotFoundError:
+        pass
+    except OSError as exc:
+        log(f"could not remove {marker}: {exc}")
+
+
+def recover_mcu(base_url: str, timeout: float, poll: float,
+                delay: float, attempts: int,
+                post_restart: Optional[Callable[[str], Any]] = None,
+                info_fn: Optional[Callable[[str], Dict[str, Any]]] = None,
+                sleep: Callable[[float], None] = time.sleep,
+                clock: Callable[[], float] = time.monotonic) -> Dict[str, Any]:
+    """Wait for Klipper; FIRMWARE_RESTART a warm-reboot MCU shutdown once/twice."""
+    if post_restart is None:
+        post_restart = post_firmware_restart
+    if info_fn is None:
+        info_fn = printer_info
+    deadline = clock() + timeout
+    restarts = 0
+    last_state = "unknown"
+    while clock() < deadline:
+        try:
+            info = info_fn(base_url)
+        except Exception:
+            info = {}
+        state = str(info.get("state") or "unknown")
+        message = str(info.get("state_message") or "")
+        last_state = state
+        if state == "ready":
+            if restarts:
+                log(f"Klipper is ready after FIRMWARE_RESTART ({restarts} attempt(s))")
+                try:
+                    post_script(base_url, 'RESPOND TYPE=echo MSG="K1C-NG: recovered main MCU after warm reboot"', timeout=5.0)
+                except Exception:
+                    pass
+            return info
+        if state in ("error", "shutdown") and info:
+            if is_mcu_shutdown_boot_error(message) and restarts < attempts:
+                restarts += 1
+                log("main MCU stayed in shutdown after warm reboot; "
+                    f"FIRMWARE_RESTART ({restarts}/{attempts})")
+                try:
+                    post_restart(base_url)
+                except Exception as exc:
+                    log(f"FIRMWARE_RESTART request ended: {exc}")
+                sleep(delay)
+                continue
+            log(f"Klipper is {state}: {message[:200]}")
+            return info
+        sleep(poll)
+    log(f"Klipper did not become ready within {timeout:g} s (last state: {last_state})")
+    return {}
+
+
+def run_first_tare(base_url: str, marker: str, config_path: str, timeout: float,
+                   poll: float, tare_delay: float, attempts: int,
+                   post_script_fn: Optional[Callable[..., Any]] = None,
+                   state_fn: Optional[Callable[[str], str]] = None,
+                   info_fn: Optional[Callable[[str], Dict[str, Any]]] = None,
+                   sleep: Callable[[float], None] = time.sleep,
+                   clock: Callable[[], float] = time.monotonic) -> bool:
+    """Measure and save the load-cell tare once, on a marked fresh install."""
+    if post_script_fn is None:
+        post_script_fn = post_script
+    if state_fn is None:
+        state_fn = print_state
+    if info_fn is None:
+        info_fn = printer_info
+    if not os.path.exists(marker):
+        return False
+    if tare_saved(config_path):
+        _remove_marker(marker)
+        log("load-cell tare was already saved; cleared pending marker")
+        return True
+    for attempt in range(1, attempts + 1):
+        # Wait for Klipper to be ready after a restart before trying again.
+        deadline = clock() + timeout
+        ready = False
+        while clock() < deadline:
+            try:
+                info = info_fn(base_url)
+            except Exception:
+                info = {}
+            if info.get("state") == "ready":
+                ready = True
+                break
+            sleep(poll)
+        if not ready:
+            log("first-boot tare: Klipper did not become ready")
+            return False
+        if tare_delay > 0:
+            sleep(tare_delay)
+        if not os.path.exists(marker):
+            return True
+        if tare_saved(config_path):
+            _remove_marker(marker)
+            log("load-cell tare is saved; cleared pending marker")
+            return True
+        try:
+            state = state_fn(base_url)
+        except Exception:
+            state = "unknown"
+        if state in ("printing", "paused"):
+            log(f"first-boot tare: a print is {state}, leaving the marker for next boot")
+            return False
+        log(f"first-boot load-cell zero (attempt {attempt}/{attempts})")
+        try:
+            post_script_fn(base_url, "LOAD_CELL_CALIBRATE TARE=true SAVE=true", timeout=60.0)
+        except Exception as exc:
+            log(f"LOAD_CELL_CALIBRATE request failed: {exc}")
+            sleep(delay_poll(poll))
+            continue
+        try:
+            post_script_fn(base_url, "SAVE_CONFIG", timeout=20.0)
+        except Exception as exc:
+            # SAVE_CONFIG restarts Klipper; the HTTP request may be cut off.
+            log(f"SAVE_CONFIG request ended: {exc}")
+        wait_until = clock() + 30.0
+        saved = False
+        while clock() < wait_until:
+            if tare_saved(config_path):
+                saved = True
+                break
+            sleep(poll)
+        if saved:
+            _remove_marker(marker)
+            log("first-boot load-cell zero saved to printer.cfg")
+            try:
+                post_script_fn(
+                    base_url,
+                    'RESPOND TYPE=echo MSG="K1C-NG: first-boot load-cell zero saved"',
+                    timeout=5.0)
+            except Exception:
+                pass
+            return True
+        log("first-boot tare was not written to printer.cfg yet")
+        sleep(poll)
+    return False
+
+
+def delay_poll(poll: float) -> float:
+    return poll if poll > 0 else 0.1
+
+
+def main(argv: Optional[list] = None) -> int:
+    ap = argparse.ArgumentParser(description="K1C-NG boot-time MCU recovery and first tare")
+    ap.add_argument("--url", default=os.environ.get("K1OS_MOONRAKER_URL", DEFAULT_URL))
+    ap.add_argument("--marker", default=DEFAULT_MARKER)
+    ap.add_argument("--config", default=os.environ.get("K1OS_CONFIG", DEFAULT_CONFIG))
+    ap.add_argument("--timeout", type=float, default=90.0)
+    ap.add_argument("--poll", type=float, default=1.0)
+    ap.add_argument("--tare-delay", type=float, default=2.0)
+    ap.add_argument("--recovery-delay", type=float, default=2.0)
+    ap.add_argument("--recovery-attempts", type=int, default=2)
+    ap.add_argument("--tare-attempts", type=int, default=2)
+    args = ap.parse_args(argv)
+    base = args.url.rstrip("/")
+    info = recover_mcu(base, args.timeout, args.poll, args.recovery_delay,
+                       args.recovery_attempts)
+    if os.path.exists(args.marker):
+        if info.get("state") == "ready":
+            run_first_tare(base, args.marker, args.config, args.timeout,
+                           args.poll, args.tare_delay, args.tare_attempts)
+        else:
+            log("first-boot tare deferred: Klipper is not ready")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

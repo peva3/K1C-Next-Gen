@@ -1,6 +1,17 @@
 # K1C-NG feature overlay manifest (read by tools/rootfs-overlay.py).
 # Format: type|repo source|rootfs destination|mode (auto = 0755 for .py/.sh, else 0644)
 
+# k1os-base: ext4 pre-mount check, first-boot tare / warm-reboot recovery, network
+file|meta-creality-k1/recipes-core/k1os-base/files/k1os-fsck-data|/usr/libexec/k1os/fsck-data|0755
+file|meta-creality-k1/recipes-core/k1os-base/files/k1os-fsck-data.service|/usr/lib/systemd/system/k1os-fsck-data.service|0644
+file|meta-creality-k1/recipes-core/k1os-base/files/usr-data.mount|/usr/lib/systemd/system/usr-data.mount|0644
+file|meta-creality-k1/recipes-core/k1os-base/files/k1os-boot-fix|/usr/libexec/k1os/boot-fix|0755
+file|meta-creality-k1/recipes-core/k1os-base/files/k1os-boot-fix.service|/usr/lib/systemd/system/k1os-boot-fix.service|0644
+symlink|-|/etc/systemd/system/multi-user.target.wants/k1os-boot-fix.service|/usr/lib/systemd/system/k1os-boot-fix.service
+file|meta-creality-k1/recipes-core/k1os-base/files/80-wlan.network|/etc/systemd/network/80-wlan.network|0644
+file|meta-creality-k1/recipes-core/k1os-base/files/80-wired.network.d/10-k1os.conf|/etc/systemd/network/80-wired.network.d/10-k1os.conf|0644
+symlink|-|/etc/resolv.conf|../run/systemd/resolve/stub-resolv.conf
+
 # k1os-diagnostics
 file|meta-creality-k1/recipes-core/k1os-diagnostics/files/k1os-diag|/usr/bin/k1os-diag|0755
 file|meta-creality-k1/recipes-core/k1os-diagnostics/files/k1os_diag_core.py|/usr/share/moonraker/moonraker/components/k1os_diag_core.py|0644
@@ -44,4 +55,7 @@ file|docs/FEATURES.md|/usr/share/doc/k1c-ng/FEATURES.md|0644
 file|meta-creality-k1/recipes-printer/mainsail/files/mainsail.nginx|/etc/nginx/sites-enabled/mainsail|0644
 file|meta-creality-k1/recipes-printer/kalico/files/k1os_kalico.cfg|/etc/k1os/k1os_kalico.cfg|0644
 file|meta-creality-k1/recipes-printer/kalico/files/k1os-kalico-config|/usr/libexec/k1os/kalico-config|0755
-patch|meta-creality-k1/recipes-printer/moonraker/files/0003-file_manager-do-not-block-upload-on-metadata.patch|/usr/share/moonraker/moonraker/components/file_manager/file_manager.py|0644
+file|meta-creality-k1/recipes-printer/moonraker/files/k1os-announcements.conf|/etc/k1os/moonraker.d/k1os-announcements.conf|0644
+patch|tools/rootfs-patches/tornado-web-safe-reason-phrase.patch|/usr/lib/python3.12/site-packages/tornado/web.py|0644
+patch|tools/rootfs-patches/tornado-tcpclient-skip-unsupported-families.patch|/usr/lib/python3.12/site-packages/tornado/tcpclient.py|0644
+patch|tools/rootfs-patches/0003-file_manager-upload-metadata-race.patch|/usr/share/moonraker/moonraker/components/file_manager/file_manager.py|0644

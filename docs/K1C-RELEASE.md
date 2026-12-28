@@ -4,16 +4,24 @@ K1C-NG is released from **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next
 
 ## Current release
 
-As of **v1.7.5** (Linux 7.3.10):
+As of **v1.7.6** (Linux 7.3.10):
 
 | Asset | Size | SHA-256 |
 |---|---|---|
-| `k1c-ng-v1.7.5-xImage` | 5,347,808 B | `cdeb1c1c515735c983c72fa9d9f41d365ec3195b06bb00b4e813bb093e3c8a4e` |
-| `k1c-ng-v1.7.5-rootfs.squashfs` | 52,228,096 B | `0e058c990a6440e635f42ffc17b3364f6720f968de2169d6eeca7cc2cc0926dd` |
-| `SHA256SUMS` | 183 B | — |
-| `k1c-ng-v1.7.5-release.zip` | 57,598,030 B | `22a5630a867de590d396587d3693ebcc3d2b93ee251ee372778400e05a7e499b` |
+| `k1c-ng-v1.7.6-xImage` | 5,347,808 B | `cdeb1c1c515735c983c72fa9d9f41d365ec3195b06bb00b4e813bb093e3c8a4e` |
+| `k1c-ng-v1.7.6-rootfs.squashfs` | 52,236,288 B | `ef565025361ddc03c02b1b56f460c54cec385dd608c3a4d9ae128e266e65e330` |
+| `SHA256SUMS` | 183 B | `04994119e9044ed9c0478143bb611933e83705aa9b42397fb1efa580a82057c3` |
+| `k1c-ng-v1.7.6-release.zip` | 57,586,816 B | `33f92eabb30de6b38d51d20e5ecf283cb905002a19a36cc4c287660aa5325b59` |
 
-The v1.7.5 rootfs reports `K1C-NG 1.7.5 (helix)` and includes the v1.7.3 non-blocking upload fixes and the v1.7.5 safety overshoot cool-down guard. The kernel is unchanged from v1.7.2/v1.7.3 and supports K1C (`lcm_id=3`, ST7701) and K1 SE (`lcm_id=1`, GC9503CV) at runtime. Release URL: <https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.5>. GPL source archives are attached to the release as `k1c-ng-v1.7.5-zklippy-src.tar.gz` and `k1c-ng-v1.7.5-k1cng-ui-src.tar.gz`.
+The v1.7.6 rootfs reports `K1C-NG 1.7.6 (helix)` and includes the deep-sweep
+fixes (Tornado error responses, upload-and-start metadata wait, safety
+emergency-stop fallback, automatic first-boot load-cell zero, warm-reboot MCU
+recovery, pre-mount e2fsck, IPv6/DNS/diagnostics/update-idle fixes). The kernel
+is unchanged from v1.7.2/v1.7.3/v1.7.5 and supports K1C (`lcm_id=3`, ST7701)
+and K1 SE (`lcm_id=1`, GC9503CV) at runtime. Release URL:
+<https://github.com/peva3/K1C-Next-Gen/releases/tag/v1.7.6>. GPL source
+archives are attached as `k1c-ng-v1.7.6-zklippy-src.tar.gz` and
+`k1c-ng-v1.7.6-k1cng-ui-src.tar.gz`.
 
 ## What goes into a release
 
@@ -82,5 +90,6 @@ Create `k1c-ng-vX.Y.Z-release.zip` containing those two images, `SHA256SUMS`, `R
 - **v1.7.0 / v1.7.1** — Linux 7.3.10 kernel and K1C-NG feature image; v1.7.1 fixed chamber macro names (`_KCHAMBER`, because Klipper splits command names at digits) and added `LOAD_CELL_ZERO`/per-printer load-cell tare.
 - **v1.7.2** — added K1 SE GC9503CV panel support and the Moonraker fresh-install `mainsail/general` seeding fix; K1C and K1 SE both verified on kept slot.
 - **v1.7.3** — nginx 600 s API/upload timeouts and non-blocking Moonraker upload metadata; large Cura uploads now return 201 quickly while object processing completes in the background.
+- **v1.7.6** ? deep-sweep reliability release: Tornado `_ABNF` error-response compatibility, upload-and-start waits for Cura metadata, safety `heaters_off` escalates to direct emergency stop when queued, first-boot load-cell zero and warm-reboot MCU recovery via `k1os-boot-fix`, `/usr/data` pre-mount `e2fsck -p`, Tornado IPv6 family filtering and Moonlight announcements off, DNS stub resolver, diagnostics saved shaper/mesh/load-cell fallbacks, updater waits while calibration/macros hold the G-code queue. K1C trial+kept verified; K1 SE left on v1.7.4 while printing.
 - **v1.7.5** — safety overshoot detection now ignores heater-off cool-down (power ≤ `overshoot_min_power` and not rising by `overshoot_min_rise`) while still catching a stuck-on heater; fixed the false `TURN_OFF_HEATERS` during `START_PRINT` probing cool-down.
 - **Release checks:** use `tools/release-test-checks.py` on a trial boot and a manual kept-boot check (systemd, Klipper/Moonraker state, MCU invalid/retransmit, G-code commands, camera snapshots, display mode, nginx upload). See [K1SE-PORT.md](K1SE-PORT.md) and [K1C-PORT.md](K1C-PORT.md) for hardware-specific verification evidence.

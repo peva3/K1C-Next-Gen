@@ -54,11 +54,12 @@ class Http:
 
 
 class Klippy:
-    def __init__(self): self.state = "standby"
+    def __init__(self): self.state = "standby"; self.idle_state = "Idle"
     async def query_objects(self, objects, default=None):
         if self.state is None:
             raise ServerError("Klippy Disconnected", 503)
-        return {"print_stats": {"state": self.state}}
+        return {"print_stats": {"state": self.state},
+                "idle_timeout": {"state": self.idle_state}}
 
 
 class Slot:
@@ -177,6 +178,17 @@ async def main():
             check(f"print state {state}: refused", (e.code, word in str(e)), (409, True))
     check("refusals wrote nothing", open(T + "/p6", "rb").read(16), old[:16])
     server.klippy.state = "standby"
+
+    # print_stats stays standby during calibration/macros; idle_timeout is
+    # "Printing" while G-code is running, so an update must also wait.
+    server.klippy.idle_state = "Printing"
+    try:
+        await comp.start_install()
+        check("G-code busy: refused", "ran", "refused")
+    except ServerError as e:
+        check("G-code busy: refused", (e.code, "G-code command is running" in str(e), "calibration" in str(e)),
+              (409, True, True))
+    server.klippy.idle_state = "Idle"
 
     # a download that does not match SHA256SUMS is never written
     server.http.corrupt = "https://example.invalid/k1c-ng-v1.2.0-rootfs.squashfs"

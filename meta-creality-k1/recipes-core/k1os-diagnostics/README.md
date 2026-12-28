@@ -118,6 +118,13 @@ Notes on parsing:
   sections, because those modules have no `get_status()` and therefore do not
   appear in `printer.objects.list` even when configured. (Object-list
   membership is only a fallback when `configfile` is unavailable.)
+* zklippy reports `input_shaper` fields as null and `bed_mesh.profile_name`
+  as empty at standby on a healthy idle printer. Status falls back to the
+  saved `configfile.config.input_shaper` values and to the saved
+  `bed_mesh.profiles` (usually `default`, shown as "saved; not loaded") so it
+  does not warn about a missing shaper or mesh while idle. `load_cell_probe`
+  trigger/limit values also fall back to the saved config when the live
+  object omits them.
 
 ### `k1os-diag mesh [--json] [threshold options]`
 

@@ -84,6 +84,10 @@ TUNABLES: Dict[str, Dict[str, Any]] = {
     "warn_repeat_seconds": {"kind": "float", "default": 300.0, "min": 10.0, "max": 3600.0},
     "crit_repeat_seconds": {"kind": "float", "default": 300.0, "min": 10.0, "max": 3600.0},
     "action_cooldown_seconds": {"kind": "float", "default": 15.0, "min": 0.0, "max": 300.0},
+    # How long heaters_off waits for the queued TURN_OFF_HEATERS to finish
+    # before checking the heater state and falling back to emergency_stop.
+    # G-code waits behind a running macro; the direct webhook does not.
+    "heaters_off_fallback_seconds": {"kind": "float", "default": 3.0, "min": 0.0, "max": 60.0},
     # optional low-confidence MCU serial warnings
     "mcu_stats": {"kind": "bool", "default": True},
     "mcu_invalid_delta": {"kind": "int", "default": 5, "min": 1, "max": 100000},
@@ -1163,9 +1167,10 @@ class K1osSafety:
         return "disconnected"
 
     async def _on_klippy_ready(self) -> None:
+        was_ready = self.klippy_ready
         self.klippy_ready = True
         self.klippy_shutdown = False
-        if not self._ready_logged:
+        if not was_ready:
             self._ready_logged = True
             self._logger.write("info", "Klipper is ready")
         try:
@@ -1374,6 +1379,89 @@ class K1osSafety:
             except Exception:
                 pass
 
+    async def _attempt_emergency_stop(self) -> tuple:
+        """Call Klipper's direct emergency_stop webhook, off the G-code queue."""
+        try:
+            await asyncio.wait_for(self.klippy_apis.emergency_stop(), timeout=5.0)
+            return True, "emergency stop requested"
+        except Exception as exc:
+            return False, f"emergency stop failed: {exc}"
+
+    async def _query_heater_state(self) -> Optional[Dict[str, Any]]:
+        """Read the heater targets/power without waiting on the G-code mutex."""
+        try:
+            status = await asyncio.wait_for(
+                self.klippy_apis.query_objects({
+                    "extruder": ["target", "power"],
+                    "heater_bed": ["target", "power"],
+                }),
+                timeout=2.0,
+            )
+        except Exception:
+            return None
+        return status if isinstance(status, dict) else None
+
+    @staticmethod
+    def _heaters_still_on(status: Optional[Dict[str, Any]]) -> bool:
+        """True when a heater is still commanded on, or state is unknown."""
+        if not isinstance(status, dict):
+            return True
+        seen = False
+        for name in HEATERS:
+            obj = status.get(name)
+            if not isinstance(obj, dict):
+                continue
+            seen = True
+            target = _finite(obj.get("target"))
+            power = _finite(obj.get("power"))
+            if ((target is not None and target > 0.0)
+                    or (power is not None and power > 0.05)):
+                return True
+        return not seen
+
+    async def _cancel_action_task(self, task: asyncio.Future) -> None:
+        if not task.done():
+            task.cancel()
+        try:
+            await task
+        except (asyncio.CancelledError, Exception):
+            pass
+
+    async def _action_heaters_off(self) -> tuple:
+        """Turn heaters off without letting a busy G-code queue delay it.
+
+        TURN_OFF_HEATERS is ordinary G-code and can wait behind a long macro.
+        Wait a short grace period for it; if it has not finished and heaters
+        are still on (or Klipper cannot be queried), use the direct
+        emergency_stop webhook, which responds even while G-code waits.
+        """
+        task = asyncio.ensure_future(
+            self.klippy_apis.run_gcode("TURN_OFF_HEATERS"))
+        try:
+            grace = max(0.0, float(self.settings.get(
+                "heaters_off_fallback_seconds", 3.0)))
+        except (TypeError, ValueError):
+            grace = 3.0
+        done, _ = await asyncio.wait({task}, timeout=grace)
+        if task in done:
+            try:
+                task.result()
+                return True, "TURN_OFF_HEATERS sent"
+            except Exception as exc:
+                estop_ok, estop_detail = await self._attempt_emergency_stop()
+                return estop_ok, (
+                    f"TURN_OFF_HEATERS failed: {exc}; {estop_detail}")
+        status = await self._query_heater_state()
+        await self._cancel_action_task(task)
+        if self._heaters_still_on(status):
+            estop_ok, estop_detail = await self._attempt_emergency_stop()
+            return estop_ok, (
+                f"TURN_OFF_HEATERS not confirmed after {grace:g} s "
+                f"(heaters still on or state unknown); {estop_detail}")
+        return True, (
+            f"heaters already off; TURN_OFF_HEATERS still queued after "
+            f"{grace:g} s")
+
     async def _run_action(self, ev: Dict[str, Any], now: float) -> None:
         mode = str(ev.get("action", "none"))
         dry = bool(ev.get("dry_run", False))
@@ -1386,32 +1474,25 @@ class K1osSafety:
             self.last_action = {
                 "action": mode, "dry_run": True, "ok": True, "at": wall,
                 "alerts": alerts, "detail": "dry run: no G-code sent",
+                "escalated": False,
             }
             await self._console(
                 f"SAFETY critical (dry run): would run {mode}", force=True)
             return
         ok = False
         detail = ""
+        escalated = False
         if mode == "heaters_off":
-            try:
-                await self.klippy_apis.run_gcode("TURN_OFF_HEATERS")
-                ok = True
-                detail = "TURN_OFF_HEATERS sent"
-            except Exception as exc:
-                detail = f"TURN_OFF_HEATERS failed: {exc}"
+            ok, detail = await self._action_heaters_off()
+            escalated = ok and "emergency stop" in detail
         elif mode == "emergency_stop":
-            try:
-                await self.klippy_apis.emergency_stop()
-                ok = True
-                detail = "emergency stop requested"
-            except Exception as exc:
-                detail = f"emergency stop failed: {exc}"
+            ok, detail = await self._attempt_emergency_stop()
         else:
             return
         self.action_count += 1
         self.last_action = {
             "action": mode, "dry_run": False, "ok": ok, "at": wall,
-            "alerts": alerts, "detail": detail,
+            "alerts": alerts, "detail": detail, "escalated": escalated,
         }
         if ok:
             self._logger.write(
