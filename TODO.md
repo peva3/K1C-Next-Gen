@@ -5,8 +5,7 @@ Current milestone: **K1C-NG 1.7.6 released (Linux 7.3.10): deep-sweep
 reliability and safety fixes (Tornado error responses, upload-and-start
 metadata wait, safety emergency-stop fallback, automatic first-boot load-cell
 zero, warm-reboot MCU recovery, pre-mount e2fsck, IPv6/DNS/diagnostics/update
-idle fixes); K1C on 1.7.6 kept slot 1, K1 SE on 1.7.4 kept slot 1 (left while
-printing).**
+idle fixes); K1C on 1.7.6 kept slot 1, K1 SE on 1.7.6 kept slot 2.**
 
 Last updated: 2026-12-28
 
@@ -19,10 +18,12 @@ Last updated: 2026-12-28
   `/dev/video0/1` camera live, systemd running 0 failed. Slot 2 holds v1.7.5
   as the A/B fallback. Original stock backups p1..p8 are kept off-printer.
 - K1 SE (open frame, no chamber; board `CR4CU220812S12`, GC9503CV `lcm_id=1`):
-  **K1C-NG 1.7.4 (helix), Linux 7.3.10, kept slot 1** (`p5`/`p7`), display and
-  GT911 touch verified, GC9503 `23220` kHz mode, camera live after reboot,
-  systemd running 0 failed. Slot 2 holds v1.7.3 as A/B fallback; stock p1..p8
-  backups are kept off-printer. See `docs/K1SE-PORT.md`.
+  **K1C-NG 1.7.6 (helix), Linux 7.3.10, kept slot 2** (`p6`/`p8`, marker
+  `ota:kernel2`, root `/dev/mmcblk0p8`), display and GT911 touch verified,
+  GC9503 `23220` kHz mode, `/dev/video0/1` camera frames live, systemd running
+  0 failed, safety OK with chamber absent skipped, chamber disabled, saved
+  tare preserved. Slot 1 holds v1.7.4 as A/B fallback; stock p1..p8 backups
+  are kept off-printer. See `docs/K1SE-PORT.md`.
 - Key hardware finding: K1C stock FDT is byte-identical to the K1 reference
   DTB in `hardware/k1-stock.dtb`; pinmux, GPIO consumers, vendor module params,
   and SoC peripherals match the K1. K1C differences are model config and
@@ -355,8 +356,18 @@ integrated centrally:
       upload HTTP 201 2.4 s, Tornado 503 status check, fsck repaired first boot
       and clean second boot, boot-fix active, diagnostics saved shaper/mesh;
       kept slot 1 and rebooted, verified 1.7.6 kept running 0 failed, Moonraker
-      ready no warnings/failed components, no new Tornado/IPv6 errors. K1 SE
-      was actively printing and was left untouched on v1.7.4 kept slot 1.
+      ready no warnings/failed components, no new Tornado/IPv6 errors.
+- [x] After the K1 SE print finished, updated K1 SE to v1.7.6 (slot 2; slot 1
+      v1.7.4 fallback): trial boot verified 1.7.6 helix p8, GC9503 `23220` kHz
+      display, GT911 `/dev/input/event0/1`, `/dev/video0/1` camera frames live,
+      k1cng-ui/Klipper/Moonraker/nginx/camera/Wi-Fi active, systemd 0 failed;
+      Moonraker ready no warnings/failed components; safety OK with chamber
+      absent skipped, chamber off; saved tare preserved and no pending marker;
+      fsck repaired first boot and clean after keep; kept slot 2 and rebooted,
+      re-verified 1.7.6 kept with clean fsck, no unchecked-fs warning, no new
+      Tornado/IPv6/network warnings. `k1os-diag status` shows saved shaper and
+      saved mesh; mesh warning reflects the existing saved profile's 0.898 mm
+      range (real data, not a false idle warning).
 - [x] Updated docs, README, site, release notes; publish v1.7.6 release
       (manual, no Actions) with xImage/rootfs/SHA256SUMS/release zip and GPL
       source archives.

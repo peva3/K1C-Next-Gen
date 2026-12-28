@@ -92,9 +92,13 @@ passed, systemd 0 failed, Moonraker no warnings/failed components, upload
 through nginx returned HTTP 201 in 2.4 s, Tornado 503 response works,
 `/usr/data` fsck clean on the second boot, `k1os-boot-fix` finished after
 Moonraker readiness, and the new diagnostic status reports saved shaper and
-mesh values. The K1 SE was actively printing during this validation and was
-deliberately left untouched on v1.7.4; no K1 SE-specific code changed and the
-shared rootfs includes the v1.7.2 GC9503 display support.
+mesh values. After its print finished, the K1 SE was also updated: trial and
+kept boots on slot 2 (slot 1 v1.7.4 fallback), GC9503 `23220` kHz display,
+GT911 touch, `/dev/video0/1` live camera frames, k1cng-ui/Klipper/Moonraker/
+nginx/camera/Wi-Fi active, systemd 0 failed, Moonraker no warnings/failed
+components, safety OK with the absent chamber sensor skipped and chamber
+feature off, saved load-cell tare preserved, fsck clean after keep, and no new
+Tornado/IPv6/network warnings.
 
 K1C-NG code is MIT; the rootfs includes GPL components, with source archives
 `k1c-ng-v1.7.6-zklippy-src.tar.gz` and `k1c-ng-v1.7.6-k1cng-ui-src.tar.gz`
