@@ -1,8 +1,14 @@
 --- a/usr/share/moonraker/moonraker/components/file_manager/file_manager.py
 +++ b/usr/share/moonraker/moonraker/components/file_manager/file_manager.py
-@@ -914,8 +914,27 @@
+@@ -905,9 +905,32 @@ class FileManager:
+             if e.status_code == 403:
                  raise self.server.error(
                      "File is loaded, upload not permitted", 403)
++        # K1C-NG: a second upload of the same name must wait until the first
++        # metadata/object processing finishes, otherwise it overwrites the file
++        # the extractor is reading and its own metadata request is coalesced
++        # into the old pending one.
++        await self.gcode_metadata.wait_for_metadata(upload_info['filename'])
          finfo = await self._process_uploaded_file(upload_info)
 -        await self.gcode_metadata.parse_metadata(
 -            upload_info['filename'], finfo).wait()
@@ -14,8 +20,7 @@
 +        # finish, then let slow extraction continue in the background.
 +        # When this upload also starts (or queues) the print, metadata must be
 +        # complete first: Cura's preprocessor rewrites the G-code with object
-+        # markers, and starting while it runs loses EXCLUDE_OBJECT data and
-+        # races the rewrite.
++        # markers, and starting while it runs loses EXCLUDE_OBJECT data.
 +        mevt = self.gcode_metadata.parse_metadata(
 +            upload_info['filename'], finfo)
 +        if upload_info['start_print']:
@@ -30,3 +35,19 @@
          started: bool = False
          queued: bool = False
          if upload_info['start_print']:
+@@ -2385,6 +2408,15 @@ class MetadataStorage:
+     def is_file_processing(self, fname: str) -> bool:
+         return fname in self.pending_requests
+ 
++    async def wait_for_metadata(self, fname: str) -> None:
++        # Wait until no metadata/object-processing request for this filename is
++        # pending.  The pending entry is removed before its event is set, so a
++        # plain event wait is sufficient; loop in case another request for the
++        # same name is queued while this task was asleep.
++        while fname in self.pending_requests:
++            evt = self.pending_requests[fname][1]
++            await evt.wait()
++
+     def register_gcode_processor(
+         self, name: str, config: Dict[str, Any] | None
+     ) -> None:

@@ -72,9 +72,9 @@ the mesh checks.
 
 `M106 P<n>` maps 1:1, so OrcaSlicer's auxiliary fan `P2` is right; the exhaust `P3` is routed to `fan1`. The `output_pin` sliders in Mainsail send raw PWM: `fan1` spins from about 50/255, `fan2` from about 180/255.
 
-### Fan speed feedback
+### Fan speed
 
-There is none: K1C-NG knows what a fan was told to do, not whether it turns. **A hotend or mainboard fan that stops is not noticed by itself**, and `rpm` in the status of `heater_fan hotend_fan` is always empty.
+There is none in current K1C-NG images: K1C-NG knows what a fan was told to do, not whether it turns. **A hotend or mainboard fan that stops is not noticed by itself**, and `rpm` in the status of `heater_fan hotend_fan` is always empty.
 
 The wiring is there. Creality's configuration names two tachometer inputs, the same on the K1, K1C, K1 SE and K1 Max:
 
