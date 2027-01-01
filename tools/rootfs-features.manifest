@@ -55,3 +55,4 @@ file|meta-creality-k1/recipes-printer/kalico/files/k1os-kalico-config|/usr/libex
 patch|tools/rootfs-patches/tornado-web-safe-reason-phrase.patch|/usr/lib/python3.12/site-packages/tornado/web.py|0644
 patch|tools/rootfs-patches/tornado-tcpclient-skip-unsupported-families.patch|/usr/lib/python3.12/site-packages/tornado/tcpclient.py|0644
 patch|tools/rootfs-patches/0003-file_manager-upload-metadata-race.patch|/usr/share/moonraker/moonraker/components/file_manager/file_manager.py|0644
+patch|tools/rootfs-patches/0004-metadata-atomic-object-processing.patch|/usr/share/moonraker/moonraker/components/file_manager/metadata.py|0644

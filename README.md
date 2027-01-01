@@ -4,7 +4,7 @@
 
 **Independent open firmware for the Creality K1C and K1 SE.** K1C-NG replaces the stock system with a current Linux kernel, Klipper on open MCU firmware, the touch screen, Mainsail/Moonraker and a hardware-encoded camera — while keeping an A/B slot to fall back to the previous system.
 
-**Latest release: [v1.7.6](https://github.com/peva3/K1C-Next-Gen/releases/latest)** · Linux 7.3.10 · K1C + K1 SE · MIT and GPL
+**Latest release: [v1.7.7](https://github.com/peva3/K1C-Next-Gen/releases/latest)** · Linux 7.3.10 · K1C + K1 SE · MIT and GPL
 
 K1C-NG is developed and released at **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**. The project notes the base codebase it started from in [docs/LICENSES.md](docs/LICENSES.md) and in the source files of the image; day-to-day development, downloads, issues and documentation live here.
 
@@ -66,9 +66,9 @@ K1C and K1 SE share the same mainboard family, partition layout, three MCUs, loa
 
 1. **Read** [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and [docs/INSTALL.md](docs/INSTALL.md). Back up the stock eMMC (`p1`–`p8`) off-printer and verify MD5s before writing anything.
 2. **Download** a release from [Releases](https://github.com/peva3/K1C-Next-Gen/releases):
-   - `k1c-ng-v1.7.6-xImage` — kernel for slot 1 (`mmcblk0p5`) or slot 2 (`mmcblk0p6`)
-   - `k1c-ng-v1.7.6-rootfs.squashfs` — root filesystem for slot 1 (`mmcblk0p7`) or slot 2 (`mmcblk0p8`)
-   - `k1c-ng-v1.7.6-release.zip` — both images plus `SHA256SUMS`, install notes, flashing script and USB recovery helper
+   - `k1c-ng-v1.7.7-xImage` — kernel for slot 1 (`mmcblk0p5`) or slot 2 (`mmcblk0p6`)
+   - `k1c-ng-v1.7.7-rootfs.squashfs` — root filesystem for slot 1 (`mmcblk0p7`) or slot 2 (`mmcblk0p8`)
+   - `k1c-ng-v1.7.7-release.zip` — both images plus `SHA256SUMS`, install notes, flashing script and USB recovery helper
    - `SHA256SUMS` — checksums used by the updater
 3. **Check which slot stock boots**: `grep -o 'root=/dev/mmcblk0p[0-9]*' /proc/cmdline` on stock. `p7` = slot 1, `p8` = slot 2. Stock K1C 1.3.5.22 and K1 SE usually boot slot 2, so write **slot 1**.
 4. **Flash the inactive slot** over SSH with `tools/flash-slot2.sh` (`SLOT=1`, `IDLE=1` on stock, `--write` then `--switch`); see [docs/INSTALL.md](docs/INSTALL.md) for full commands and the newer updater path.

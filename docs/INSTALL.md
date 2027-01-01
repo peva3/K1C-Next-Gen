@@ -14,8 +14,8 @@ You need:
 - The release files from [our Releases](https://github.com/peva3/K1C-Next-Gen/releases):
 
 ```bash
-gh release download v1.7.6 -R peva3/K1C-Next-Gen -D release-v1.7.6/
-cd release-v1.7.6/
+gh release download v1.7.7 -R peva3/K1C-Next-Gen -D release-v1.7.7/
+cd release-v1.7.7/
 sha256sum -c SHA256SUMS
 ```
 
@@ -64,10 +64,10 @@ Set `KERNEL`, `ROOTFS`, `PRINTER`, `SLOT`; use your SSH key (`KEY=` and `PUBKEY=
 
 ```bash
 # Example: stock running slot 2 -> write slot 1
-KERNEL=k1c-ng-v1.7.6-xImage ROOTFS=k1c-ng-v1.7.6-rootfs.squashfs \
+KERNEL=k1c-ng-v1.7.7-xImage ROOTFS=k1c-ng-v1.7.7-rootfs.squashfs \
   PRINTER=root@<printer-ip> SLOT=1 IDLE=1 tools/flash-slot2.sh --write
 
-KERNEL=k1c-ng-v1.7.6-xImage ROOTFS=k1c-ng-v1.7.6-rootfs.squashfs \
+KERNEL=k1c-ng-v1.7.7-xImage ROOTFS=k1c-ng-v1.7.7-rootfs.squashfs \
   PRINTER=root@<printer-ip> SLOT=1 IDLE=1 tools/flash-slot2.sh --switch
 ```
 

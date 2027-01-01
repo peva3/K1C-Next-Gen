@@ -40,8 +40,8 @@ Start here if you are installing K1C-NG, updating a printer, or looking for a sp
 | Document | Contents |
 |---|---|
 | [HISTORY.md](HISTORY.md) | Version history, including the inherited base code and K1C-NG changes |
-| [RELEASE-NOTES-v1.7.6.md](RELEASE-NOTES-v1.7.6.md) | Current release notes and checksums (earlier release notes are alongside it) |
-| [RELEASE-NOTES-v1.7.3.md](RELEASE-NOTES-v1.7.3.md), [v1.7.2](RELEASE-NOTES-v1.7.2.md), [v1.7.1](RELEASE-NOTES-v1.7.1.md), [v1.7.0](RELEASE-NOTES-v1.7.0.md) | Earlier K1C-NG releases |
+| [RELEASE-NOTES-v1.7.7.md](RELEASE-NOTES-v1.7.7.md) | Current release notes and checksums (earlier release notes are alongside it) |
+| [RELEASE-NOTES-v1.7.6.md](RELEASE-NOTES-v1.7.6.md), [v1.7.3](RELEASE-NOTES-v1.7.3.md), [v1.7.2](RELEASE-NOTES-v1.7.2.md), [v1.7.1](RELEASE-NOTES-v1.7.1.md), [v1.7.0](RELEASE-NOTES-v1.7.0.md) | Earlier K1C-NG releases |
 | [NOTES.md](NOTES.md) | Engineering log and measurements inherited with the base system |
 | [LICENSES.md](LICENSES.md) | Licensing and source availability for every component in the image |
 | [K1C-UPGRADE.md](K1C-UPGRADE.md) | Detailed record of the original K1C upgrade and rebrand |

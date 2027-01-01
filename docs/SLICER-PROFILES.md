@@ -17,7 +17,7 @@ import the files in Cura on a computer.
 The profile values come from a Cura 5.14.1 PLA 0.20 mm profile that was in daily use for real
 prints on a Creality K1C running stock Creality firmware (same `START_PRINT` / `END_PRINT` macros),
 and the same profile was tried on a K1 SE. Files were imported and sliced with Cura 5.14.1
-(setting version 27). **It has not yet been printed on K1C-NG**; intended for K1C-NG v1.7.6 and later. Print a small test first.
+(setting version 27). **It has not yet been printed on K1C-NG**; included from K1C-NG v1.7.7. Print a small test first.
 
 Other slicers, other materials and the K1, K1 SE, K1 Max and K1 Max SE are not covered by this
 profile.

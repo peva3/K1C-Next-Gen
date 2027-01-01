@@ -21,7 +21,7 @@ does not set pressure advance; the value in `printer.cfg` applies.
 The profile settings were tuned and used for real prints from Cura 5.14.1 on a Creality K1C
 running stock Creality firmware (and tried on a K1 SE). The printer definition and profile were
 imported and sliced in Cura 5.14.1 (setting version 27), but **this profile has not yet been
-printed on K1C-NG itself**. K1C-NG version intended: v1.7.6 and later; test a small print first.
+printed on K1C-NG itself**. K1C-NG version: v1.7.7 and later; test a small print first.
 
 ## Install
 

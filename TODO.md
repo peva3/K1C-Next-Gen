@@ -1,11 +1,12 @@
 # K1C-NG TODO
 
 Project: **[K1C-NG](https://github.com/peva3/K1C-Next-Gen)** for the Creality K1C and K1 SE.
-Current milestone: **K1C-NG 1.7.6 released (Linux 7.3.10): deep-sweep
+Current milestone: **K1C-NG 1.7.7 released (Linux 7.3.10): upstream PR review
 reliability and safety fixes (Tornado error responses, upload-and-start
 metadata wait, safety emergency-stop fallback, automatic first-boot load-cell
 zero, warm-reboot MCU recovery, pre-mount e2fsck, IPv6/DNS/diagnostics/update
-idle fixes); K1C on 1.7.6 kept slot 1, K1 SE on 1.7.6 kept slot 2.**
+fixes backported; static/rootfs verification passed, hardware trial pending
+(both printers offline). K1C and K1 SE remain on 1.7.6 kept slots 1/2.**
 
 Last updated: 2026-12-28
 
@@ -33,7 +34,7 @@ Last updated: 2026-12-28
   `259bd3bf660f5e5d85326658b4ecf74f28131b31`) plus `k1c-extra.cfg`
   (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`) and the K1 SE
   GC9503 panel patch; machine prefers `7.3%`.
-- Releases: v1.7.6 is current; see `docs/RELEASE-NOTES-v1.7.6.md`,
+- Releases: v1.7.7 is current; see `docs/RELEASE-NOTES-v1.7.7.md`,
   `docs/K1C-RELEASE.md` and `docs/CFS-SUPPORT.md`. No GitHub Actions workflows
   (releases are manual).
 
@@ -326,6 +327,37 @@ integrated centrally:
   `_KCHAMBER_START`/`_KCHAMBER_BEFORE_PRINT` no longer parse as `_K1`,
   `LOAD_CELL_ZERO` present, existing per-printer tare preserved, Klipper
   ready. Slot 1 holds v1.7.0 as A/B fallback.
+
+### v1.7.7 (2027-01-01)
+
+- [x] Backported all upstream PR review fixes to the fork source (`9c7b149`):
+      safety warnings-only default + lowered-target overshoot cool-down fix;
+      power-loss recovery opt-in + safe X/Y-only home and saved Z; chamber
+      `MATERIAL=` selection, Klipper soak timer and exact-stock hooks;
+      diagnostics worker-thread analysis and fixture cleanup; Moonraker atomic
+      metadata rewrite and upload waits; fsck bitmask/mount ordering; usbboot
+      re-enumeration; MCU recovery refinements; Cura-only repository profiles;
+      trimmed CFS/FPU/fan docs and manifest cleanup.
+- [x] Fixed fork rootfs and recipe patch parity: split the rootfs metadata
+      atomic-rewrite patch (`0004-metadata-atomic-object-processing.patch`) and
+      added it to `tools/rootfs-features.manifest` so the release rootfs has
+      atomic object processing (verified `mkstemp`/`os.replace`/`os.chmod`).
+- [x] Built v1.7.7 rootfs (`52,170,752 B`, SHA-256
+      `ab4d15c9e5dd89403381af41f1058d5cf6fddbb4c3cb33710399c0debc5623ab`;
+      `K1C-NG 1.7.7 (helix)`, `BUILD_ID=20270101`) from verified base 1.6.3 +
+      Linux 7.3.10, rebranded and overlaid; unchanged kernel reused
+      (`cdeb1c1c...`); release zip `57,524,098 B` SHA-256
+      `05388f8a238e26807555b0120c462d545e38b37eff89f79fadda4d003fd6a06e`.
+- [x] Static rootfs verification passed (os-release/issue, safety default
+      `none` and `prev_temp`, powerloss opt-in + `POWERLOSS_RESUME_HOME`,
+      patched `file_manager.py` and `metadata.py`, fsck unit, FAN doc, no old
+      slicer leftovers, no profiles installed in image). Host tests passed
+      before packaging.
+- [ ] Hardware trial boot/keep on K1C and K1 SE blocked: both printers were
+      unreachable/powered off; keep previous v1.7.6 slots as fallback.
+- [x] Updated docs, README, site, release notes and release build record;
+      published v1.7.7 release (manual, no Actions) with xImage/rootfs/
+      SHA256SUMS/release zip and rolled-forward GPL source archives.
 
 ### v1.7.6 (2026-12-28)
 
