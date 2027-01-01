@@ -46,6 +46,8 @@ IMAGE_INSTALL += "k1os-buzzer"
 # Prometheus metrics (printer, MCUs, system) on port 9101, off until turned
 # on from the touch screen or Mainsail.
 IMAGE_INSTALL += "k1os-metrics"
+# Power-loss recovery: checkpoint Moonraker component, resume CLI and macros.
+IMAGE_INSTALL += "k1os-powerloss"
 
 IMAGE_ROOTFS_EXTRA_SPACE = "0"
 

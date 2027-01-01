@@ -226,6 +226,9 @@ LATER_INCLUDES = (
      "# Phase correction of the X/Y motors' microstep error (zklippy):\n"
      "# PHASE_CORRECTION_CALIBRATE measures it with the toolhead's accelerometer,\n"
      "# after that it is on.\n"),
+    ("/usr/share/k1os/powerloss*.cfg",
+     "# Power-loss recovery macros: POWERLOSS_STATUS/RESUME/DISCARD and session\n"
+     "# toggles, handled by Moonraker's k1os_powerloss component.\n"),
 )
 
 
