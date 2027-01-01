@@ -22,7 +22,6 @@ Start here if you are installing K1C-NG, updating a printer, or looking for a sp
 | [CAMERA.md](CAMERA.md) | Camera snapshots/MJPEG/WebRTC, OrcaSlicer device tab and timelapse |
 | [TWITCH.md](TWITCH.md) | Twitch live stream setup, overlay and automatic titles |
 | [BUZZER.md](BUZZER.md) | Buzzer notifications, `M300`/`BEEP`, `k1os-beep` |
-| [FAN-FEEDBACK.md](FAN-FEEDBACK.md) | Fan telemetry truth: what is available, commanded outputs, missing tachometer support and future options |
 | [CFS-SUPPORT.md](CFS-SUPPORT.md) | CFS (Creality Filament System) on the K1: known hardware and RS485 protocol, references, missing pieces in K1C-NG |
 
 ## Hardware and porting notes

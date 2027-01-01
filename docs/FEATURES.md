@@ -156,11 +156,11 @@ not triggered on the printer.
 Direct fan RPM feedback is **not** possible on the current open firmware and
 closed zklippy binary: stock Creality used a proprietary `fan_feedback` host
 extra and `fancheck` MCU commands on nozzle MCU `PB4` and main MCU `PC6`; the
-open MCU firmware has only generic pulse counters and zklippy has no host
-support for either. `FAN_STATUS`/`FAN_HEALTH` report commanded fan outputs and
-state this limitation honestly; no RPM is invented. Details, evidence and
-future options (port pulse-counter/FanTachometer to zklippy, MCU autonomous
-watchdog, external tach hardware) are in [FAN-FEEDBACK.md](FAN-FEEDBACK.md).
+open MCU firmware has Klipper's pulse counter, but zklippy has no fan
+tachometer support. `FAN_STATUS`/`FAN_HEALTH` report commanded fan outputs and
+state this limitation honestly; no RPM is invented and a stopped hotend or
+mainboard fan is not noticed by itself. Details and warnings are in
+[KALICO.md](KALICO.md#fan-speed-feedback).
 
 ## Filament runout sensors
 

@@ -26,7 +26,6 @@ file|meta-creality-k1/recipes-core/k1os-safety/files/k1os-safety|/usr/bin/k1os-s
 file|meta-creality-k1/recipes-core/k1os-safety/files/k1os-safety-moonraker.conf|/etc/k1os/moonraker.d/k1os-safety.conf|0644
 file|meta-creality-k1/recipes-core/k1os-safety/files/k1os_safety.cfg|/usr/share/k1os/safety.cfg|0644
 file|meta-creality-k1/recipes-core/k1os-safety/README.md|/usr/share/doc/k1os-safety/README.md|0644
-file|docs/FAN-FEEDBACK.md|/usr/share/doc/k1os-safety/FAN-FEEDBACK.md|0644
 
 # k1os-chamber (opt-in, default disabled)
 file|meta-creality-k1/recipes-core/k1os-chamber/files/k1os_chamber.py|/usr/share/moonraker/moonraker/components/k1os_chamber.py|0644
