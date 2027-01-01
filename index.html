@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K1C-NG — open firmware for Creality K1C and K1 SE | Linux 7.3 + Klipper</title>
+<meta name="description" content="K1C-NG is independent open-source firmware for the Creality K1C and K1 SE: Linux 7.3.10, Klipper on open MCU firmware, K1 SE GC9503 and K1C ST7701 touchscreens, Mainsail, camera, power-loss recovery, safety supervisor and a ready-to-import Cura profile.">
+<meta name="keywords" content="K1C-NG, Creality K1C firmware, Creality K1 SE firmware, K1 SE display fix, K1C Klipper, K1 SE Klipper, Ingenic X2000 Linux 7.3, open source 3D printer firmware, Mainsail, Moonraker, Kalico, zklippy, GC9503, ST7701, 3D printer firmware">
+<meta name="author" content="K1C-NG contributors">
+<link rel="canonical" href="https://peva3.github.io/K1C-Next-Gen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="K1C-NG">
+<meta property="og:title" content="K1C-NG — open firmware for Creality K1C and K1 SE">
+<meta property="og:description" content="Linux 7.3.10, Klipper, touchscreen UI, camera, power-loss recovery, safety and slicer profiles for Creality K1C and K1 SE.">
+<meta property="og:url" content="https://peva3.github.io/K1C-Next-Gen/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="K1C-NG — open firmware for Creality K1C and K1 SE">
+<meta name="twitter:description" content="Independent open-source firmware for Creality K1C and K1 SE: Linux 7.3.10, Klipper, touchscreen, Mainsail, camera, safety and slicer profiles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Ctitle%3EK1C-NG%3C/title%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231c1c1c%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2241%22%20font-size%3D%2226%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22700%22%20fill%3D%22%23f2b705%22%3EK1%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "K1C-NG",
+  "alternateName": "K1C Next Gen",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Linux 7.3.10 (MIPS, Ingenic X2000)",
+  "softwareVersion": "1.7.7",
+  "license": "https://opensource.org/license/mit/",
+  "url": "https://peva3.github.io/K1C-Next-Gen/",
+  "codeRepository": "https://github.com/peva3/K1C-Next-Gen",
+  "releaseNotes": "https://github.com/peva3/K1C-Next-Gen/releases/latest",
+  "description": "Open-source firmware for Creality K1C and K1 SE 3D printers with Linux 7.3.10, Klipper, Mainsail, camera, safety supervisor, power-loss recovery and slicer profiles.",
+  "author": {"@type": "Organization", "name": "K1C-NG contributors"},
+  "keywords": "Creality K1C, Creality K1 SE, Klipper, Mainsail, Moonraker, Kalico, Linux 7.3, Ingenic X2000, GC9503, ST7701"
+}
+</script>
+<style>
+  :root {
+    --bg: #0e0e10;
+    --bg-2: #16161a;
+    --card: #1b1b20;
+    --line: #2a2a31;
+    --text: #ececf1;
+    --muted: #a3a3ad;
+    --red: #d7263d;
+    --yellow: #f2b705;
+    --radius: 14px;
+    --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--yellow); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+  /* top bar */
+  header.bar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(14, 14, 16, .85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; letter-spacing: .2px; }
+  .brand svg { width: 30px; height: 30px; }
+  nav a { color: var(--muted); margin-left: 22px; font-size: 15px; }
+  nav a:hover { color: var(--text); text-decoration: none; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 96px 0 88px; }
+  .hero::before {
+    content: ""; position: absolute; inset: -40% -10% auto auto; width: 720px; height: 720px;
+    background: radial-gradient(closest-side, rgba(215, 38, 61, .28), transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: auto auto -50% -10%; width: 620px; height: 620px;
+    background: radial-gradient(closest-side, rgba(242, 183, 5, .14), transparent 70%);
+    pointer-events: none;
+  }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.3fr .7fr; gap: 40px; align-items: center; }
+  .eyebrow { color: var(--yellow); font-weight: 600; font-size: 14px; letter-spacing: 1.6px; text-transform: uppercase; }
+  h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.04; margin: 14px 0 18px; letter-spacing: -1.5px; }
+  h1 span { color: var(--red); }
+  .lead { font-size: 20px; color: var(--muted); max-width: 44ch; margin: 0 0 32px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 22px; border-radius: 999px; font-weight: 600; font-size: 16px;
+    border: 1px solid var(--line); color: var(--text); background: var(--bg-2);
+  }
+  .btn:hover { text-decoration: none; border-color: #3a3a44; }
+  .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.primary:hover { background: #c01f35; }
+  .hero-logo { justify-self: center; width: min(320px, 70vw); filter: drop-shadow(0 30px 60px rgba(0,0,0,.6)); }
+  .meta { margin-top: 26px; color: var(--muted); font-size: 14px; }
+  .meta b { color: var(--text); font-weight: 600; }
+
+  section { padding: 80px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -.8px; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 40px; max-width: 65ch; }
+
+  /* features */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px; transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: #3a3a44; transform: translateY(-2px); }
+  .icon {
+    width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center;
+    background: rgba(215, 38, 61, .14); color: var(--red); margin-bottom: 14px;
+  }
+  .card:nth-child(3n+2) .icon { background: rgba(242, 183, 5, .14); color: var(--yellow); }
+  .card:nth-child(3n) .icon { background: rgba(236, 236, 241, .08); color: var(--text); }
+  .icon svg { width: 22px; height: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* install */
+  .steps { counter-reset: step; display: grid; gap: 14px; max-width: 840px; }
+  .step {
+    position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 22px 20px 70px;
+  }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 20px; top: 18px; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 700; font-size: 15px;
+    background: var(--red); color: #fff;
+  }
+  .step h3 { margin: 4px 0 6px; font-size: 17px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  pre {
+    margin: 12px 0 0; padding: 14px 16px; border-radius: 10px; overflow-x: auto;
+    background: #0a0a0c; border: 1px solid var(--line);
+    font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #e6e6ea;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  p code, li code { background: #24242b; padding: 1px 6px; border-radius: 6px; }
+
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; max-width: 840px; }
+  .note { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; background: var(--bg-2); }
+  .note h3 { margin: 0 0 8px; font-size: 16px; }
+  .note ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+  .note li { margin: 4px 0; }
+  .note.warn { border-color: rgba(242, 183, 5, .35); }
+
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+  .shots figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  @media (max-width: 860px) { .shots { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .shots { grid-template-columns: 1fr; } }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; align-items: center; }
+  footer nav a { margin: 0 18px 0 0; }
+
+  @media (max-width: 860px) {
+    .hero { padding: 64px 0; }
+    .hero .wrap { grid-template-columns: 1fr; }
+    .hero-logo { grid-row: 1; width: 160px; justify-self: start; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .notes { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    nav a:not(.gh) { display: none; }
+    .grid { grid-template-columns: 1fr; }
+    .lead { font-size: 18px; }
+    .step { padding-left: 62px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#"><svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M30 6c-6 0-9 3-9 3l3 9c-2 4-2 9 0 13 3 7 9 12 12 19h6c-3-8-1-14 2-20 2-4 2-10-1-15h-3c-1-4-4-9-10-9z" fill="#d7263d"/>
+  <path d="M21 9c3-4 10-5 14-1 2 2 2 5 0 7-4-1-9-1-12 1z" fill="#f2b705"/>
+  <path d="M34 11l20 7-20 5z" fill="#f2b705"/>
+  <circle cx="29" cy="14" r="2.6" fill="#ffffff"/>
+  <circle cx="29.8" cy="14" r="1.2" fill="#1c1c1c"/>
+  <path d="M27 31c2 3 5 6 7 10 2-2 2-6 1-9z" fill="#ffffff" opacity=".9"/></svg> K1C-NG</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#screen">Screen</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/peva3/K1C-Next-Gen">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Open firmware for Creality K1C &amp; K1 SE</div>
+        <h1>Your K1C or K1 SE,<br><span>built from source.</span></h1>
+        <p class="lead">K1C-NG is an independent open-source firmware for Creality K1C and K1 SE printers: Linux 7.3.10, Klipper on open MCU firmware, a working touchscreen on both panels, Mainsail, camera, power-loss recovery, safety supervision and ready-to-import slicer profiles.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/peva3/K1C-Next-Gen/releases/latest">Download v1.7.7</a>
+          <a class="btn" href="#install">How to install</a>
+          <a class="btn" href="https://github.com/peva3/K1C-Next-Gen#readme">GitHub repository</a>
+        </div>
+        <div class="meta">Latest: <b>1.7.7</b> · Linux 7.3.10 · K1C + K1 SE displays · MIT and GPL</div>
+      </div>
+      <svg class="hero-logo" viewBox="0 0 64 64" role="img" aria-label="K1C-NG logo"><path d="M30 6c-6 0-9 3-9 3l3 9c-2 4-2 9 0 13 3 7 9 12 12 19h6c-3-8-1-14 2-20 2-4 2-10-1-15h-3c-1-4-4-9-10-9z" fill="#d7263d"/>
+  <path d="M21 9c3-4 10-5 14-1 2 2 2 5 0 7-4-1-9-1-12 1z" fill="#f2b705"/>
+  <path d="M34 11l20 7-20 5z" fill="#f2b705"/>
+  <circle cx="29" cy="14" r="2.6" fill="#ffffff"/>
+  <circle cx="29.8" cy="14" r="1.2" fill="#1c1c1c"/>
+  <path d="M27 31c2 3 5 6 7 10 2-2 2-6 1-9z" fill="#ffffff" opacity=".9"/></svg>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>What you get</h2>
+      <p class="sub">Everything the K1C and K1 SE do on stock firmware, rebuilt from open source, plus reliability and workflow features made for these printers.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div>
+          <h3>Linux 7.3.10</h3>
+          <p>A current kernel for the Ingenic X2000 with CDC-NCM USB Ethernet and both K1C ST7701 and K1 SE GC9503CV panel support at runtime.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-6 6 6v11"/><path d="M10 21v-6h4v6"/></svg></div>
+          <h3>Klipper, all open</h3>
+          <p>Open firmware on all three MCUs, load-cell probing with <code>LOAD_CELL_CALIBRATE</code>, input shaping, phase correction and the fast native <code>zklippy</code> host.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+          <h3>Touch screen on K1C &amp; K1 SE</h3>
+          <p><code>k1cng-ui</code> on the printer's own display: progress ring, temperature graphs, files with thumbnails, control, filament, calibration, settings and first-start self-check.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg></div>
+          <h3>Mainsail &amp; Moonraker</h3>
+          <p>Browser interface with the K1C-NG theme, printer name, camera and thumbnails configured automatically. Large Cura uploads return quickly while object processing runs in the background.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+          <h3>Camera &amp; timelapse</h3>
+          <p>Snapshots and low-latency WebRTC video from the X2000's hardware encoder; timelapses rendered on the printer and a Twitch stream with print overlay.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg></div>
+          <h3>Power-loss recovery</h3>
+          <p>Checkpoints every 10 seconds to persistent storage. After a power cut, <code>POWERLOSS_RESUME</code> continues from the next complete layer; auto-resume stays off by default.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>Safety supervisor</h3>
+          <p><code>k1os_safety</code> watches temperatures, heater overshoot, sensor faults and Klipper/MCU link health, logs and beeps, and shuts heaters off on sustained critical conditions.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 14 15 20 7"/><polyline points="14 7 20 7 20 13"/></svg></div>
+          <h3>Diagnostics</h3>
+          <p><code>k1os-diag</code> analyses resonance CSV data into SVG graphs, checks bed mesh and temperatures, and reports MCU/TMC health; <code>DIAG_STATUS</code> and <code>DIAG_MESH</code> work in Mainsail.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <h3>Slicer profile</h3>
+          <p>A Cura 5.14 PLA 0.20 profile and Creality K1C printer definition are in the repository under <code>profiles/</code>. The settings are field-tested on stock K1C and K1 SE hardware; the profile has not yet been printed on K1C-NG.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg></div>
+          <h3>Chamber profiles, opt-in</h3>
+          <p>For the enclosed K1C, material-aware chamber guidance helps control passive heat-soak and the exhaust fan. Off by default, so open-frame K1 SE printers are unaffected.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 4-9 4-9-4 9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 18l9 4 9-4"/></svg></div>
+          <h3>Safe A/B updates</h3>
+          <p>Settings → System update downloads a new version into the inactive slot, verifies checksums and boots as a trial. A power cycle returns to the previous slot until you keep it.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <h3>Open source</h3>
+          <p>MIT-licensed K1C-NG code and recipes, with GPL sources attached to releases. Built and released manually with <code>gh</code>; no hidden vendor cloud dependency.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen">
+    <div class="wrap">
+      <h2>The screen</h2>
+      <p class="sub"><code>k1cng-ui</code> is K1C-NG's touch interface on the printer: print status, files with thumbnails, control, guided filament loading, calibration and settings.</p>
+      <div class="shots">
+        <figure><img src="screenshots/home-printing.png" alt="K1C-NG touch UI home while printing" loading="lazy" width="800" height="480"><figcaption>Home while printing</figcaption></figure>
+        <figure><img src="screenshots/home.png" alt="K1C-NG touch UI home ready to print" loading="lazy" width="800" height="480"><figcaption>Home, ready to print</figcaption></figure>
+        <figure><img src="screenshots/print.png" alt="Print files on K1C-NG touch UI" loading="lazy" width="800" height="480"><figcaption>Print: the files</figcaption></figure>
+        <figure><img src="screenshots/control.png" alt="K1C-NG touch UI control" loading="lazy" width="800" height="480"><figcaption>Control</figcaption></figure>
+        <figure><img src="screenshots/filament.png" alt="Filament loading on K1C-NG touch UI" loading="lazy" width="800" height="480"><figcaption>Filament</figcaption></figure>
+        <figure><img src="screenshots/settings.png" alt="K1C-NG touch UI settings" loading="lazy" width="800" height="480"><figcaption>Settings</figcaption></figure>
+        <figure><img src="screenshots/temperature.png" alt="Setting temperature on K1C-NG touch UI" loading="lazy" width="800" height="480"><figcaption>Setting a temperature</figcaption></figure>
+        <figure><img src="screenshots/setup.png" alt="First-start self-check on K1C-NG" loading="lazy" width="800" height="480"><figcaption>First-start guide</figcaption></figure>
+        <figure><img src="screenshots/update.png" alt="System update on K1C-NG" loading="lazy" width="800" height="480"><figcaption>System update</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="sub">K1C-NG goes into the printer's inactive system slot; the stock slot stays intact as the way back. Supported on K1C and K1 SE with mainboard CR4CU220812S12.</p>
+
+      <div class="steps">
+        <div class="step">
+          <h3>Download and verify</h3>
+          <p>Get the <a href="https://github.com/peva3/K1C-Next-Gen/releases/latest">latest release</a>: <code>k1c-ng-v1.7.7-xImage</code>, <code>k1c-ng-v1.7.7-rootfs.squashfs</code> and <code>SHA256SUMS</code>, or the all-in-one <code>k1c-ng-v1.7.7-release.zip</code>.</p>
+          <pre>sha256sum -c SHA256SUMS</pre>
+        </div>
+        <div class="step">
+          <h3>Back up the stock eMMC</h3>
+          <p>Save partitions p1–p8 off-printer and compare MD5s before writing anything. See the <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/INSTALL.md">full install guide</a> for commands.</p>
+        </div>
+        <div class="step">
+          <h3>Write the inactive slot over SSH</h3>
+          <p>Stock K1C and K1 SE usually run slot 2, so write slot 1. Replace <code>&lt;printer-ip&gt;</code> with your printer address.</p>
+          <pre>KERNEL=k1c-ng-v1.7.7-xImage ROOTFS=k1c-ng-v1.7.7-rootfs.squashfs \
+  PRINTER=root@&lt;printer-ip&gt; SLOT=1 IDLE=1 tools/flash-slot2.sh --write
+KERNEL=k1c-ng-v1.7.7-xImage ROOTFS=k1c-ng-v1.7.7-rootfs.squashfs \
+  PRINTER=root@&lt;printer-ip&gt; SLOT=1 IDLE=1 tools/flash-slot2.sh --switch</pre>
+        </div>
+        <div class="step">
+          <h3>Power off and on</h3>
+          <p>A cold start reflashes the three MCUs to open firmware and boots K1C-NG as a trial. Open <code>http://&lt;printer-ip&gt;/</code> or use the touchscreen. If Klipper reports the MCU is shut down, run <code>FIRMWARE_RESTART</code> once.</p>
+        </div>
+        <div class="step">
+          <h3>Keep it once checked</h3>
+          <p>When you are happy, run <code>k1os-slot keep</code> over SSH or type <code>SLOT_KEEP</code> in Mainsail's console. Until then, a power cycle returns to the previous system.</p>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note">
+          <h3>You need</h3>
+          <ul>
+            <li>Creality K1C or K1 SE with mainboard CR4CU220812S12 and a supported panel (ST7701 <code>lcm_id=3</code> or GC9503CV <code>lcm_id=1</code>)</li>
+            <li>Root SSH access on stock firmware and a verified p1–p8 eMMC backup</li>
+            <li>About 4 GB free on <code>/usr/data</code></li>
+          </ul>
+        </div>
+        <div class="note warn">
+          <h3>Good to know</h3>
+          <ul>
+            <li>K1C and K1 SE are both supported; other panels stay dark on the touchscreen while Mainsail/SSH still work</li>
+            <li>No boot counter on the stock bootloader: a kernel hang before systemd needs USB mask-ROM recovery</li>
+            <li>All details: <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/LIMITATIONS.md">limitations</a>, <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/INSTALL.md">full install guide</a>, <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/FEATURES.md">features</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>K1C-NG · independent project, not affiliated with Creality · our code is MIT, image components keep their own <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/LICENSES.md">licenses</a></div>
+    <nav>
+      <a href="https://github.com/peva3/K1C-Next-Gen/releases">Releases</a>
+      <a href="https://github.com/peva3/K1C-Next-Gen/blob/main/docs/README.md">Documentation</a>
+      <a href="https://github.com/peva3/K1C-Next-Gen">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
