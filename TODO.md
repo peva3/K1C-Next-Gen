@@ -211,7 +211,7 @@ was also flashed and passed 23/23 checks before the K1C-NG rebuild replaced it.
 ## Phase 6 - New feature development (started 2026-12-26)
 
 User-selected roadmap items from the hardware/ecosystem research (details in
-`docs/FPU-CLOCK-RESEARCH.md` and the research notes):
+`docs/DIAGNOSTICS.md` and the research notes):
 1. Power-loss recovery/resume.
 2. Material-aware chamber/heat-soak profiles, opt-in only (default off; K1SE
    has no enclosure).
@@ -633,7 +633,7 @@ integrated centrally:
       fixed 0.9 V rail, reproduced on our K1C (1 wrong result in 34,174 warm
       two-thread rounds at 1200 MHz; clock restored and verified at 912 MHz),
       cross-checked stock K1C/Kalico and NebulaOS X2000 data, and added
-      `docs/FPU-CLOCK-RESEARCH.md`. No safe software-only 1200 MHz workaround
+      `docs/DIAGNOSTICS.md`. No safe software-only 1200 MHz workaround
       found; keep 912 MHz (or consider 864 MHz for extra margin).
 - [ ] Update this TODO after every milestone.
 

@@ -18,7 +18,6 @@ file|meta-creality-k1/recipes-core/k1os-diagnostics/files/k1os_diag_core.py|/usr
 file|meta-creality-k1/recipes-core/k1os-diagnostics/files/k1os_diagnostics.py|/usr/share/moonraker/moonraker/components/k1os_diagnostics.py|0644
 file|meta-creality-k1/recipes-core/k1os-diagnostics/files/diagnostics.cfg|/usr/share/k1os/diagnostics.cfg|0644
 file|meta-creality-k1/recipes-core/k1os-diagnostics/files/k1os-diagnostics-moonraker.conf|/etc/k1os/moonraker.d/k1os-diagnostics.conf|0644
-file|meta-creality-k1/recipes-core/k1os-diagnostics/files/diagnostics_axis_twist.cfg.example|/usr/share/doc/k1os-diagnostics/diagnostics_axis_twist.cfg.example|0644
 file|meta-creality-k1/recipes-core/k1os-diagnostics/README.md|/usr/share/doc/k1os-diagnostics/README.md|0644
 
 # k1os-safety
@@ -45,8 +44,6 @@ file|meta-creality-k1/recipes-core/k1os-powerloss/files/k1os-powerloss-moonraker
 file|meta-creality-k1/recipes-core/k1os-powerloss/files/k1os_powerloss.cfg|/usr/share/k1os/powerloss.cfg|0644
 file|meta-creality-k1/recipes-core/k1os-powerloss/README.md|/usr/share/doc/k1os-powerloss/README.md|0644
 
-# k1c-ng-slicer-profiles (top-level profiles tree)
-tree|profiles|/usr/share/k1c-ng/slicer-profiles|auto
 
 # Feature overview document
 file|docs/FEATURES.md|/usr/share/doc/k1c-ng/FEATURES.md|0644
@@ -55,7 +52,6 @@ file|docs/FEATURES.md|/usr/share/doc/k1c-ng/FEATURES.md|0644
 file|meta-creality-k1/recipes-printer/mainsail/files/mainsail.nginx|/etc/nginx/sites-enabled/mainsail|0644
 file|meta-creality-k1/recipes-printer/kalico/files/k1os_kalico.cfg|/etc/k1os/k1os_kalico.cfg|0644
 file|meta-creality-k1/recipes-printer/kalico/files/k1os-kalico-config|/usr/libexec/k1os/kalico-config|0755
-file|meta-creality-k1/recipes-printer/moonraker/files/k1os-announcements.conf|/etc/k1os/moonraker.d/k1os-announcements.conf|0644
 patch|tools/rootfs-patches/tornado-web-safe-reason-phrase.patch|/usr/lib/python3.12/site-packages/tornado/web.py|0644
 patch|tools/rootfs-patches/tornado-tcpclient-skip-unsupported-families.patch|/usr/lib/python3.12/site-packages/tornado/tcpclient.py|0644
 patch|tools/rootfs-patches/0003-file_manager-upload-metadata-race.patch|/usr/share/moonraker/moonraker/components/file_manager/file_manager.py|0644

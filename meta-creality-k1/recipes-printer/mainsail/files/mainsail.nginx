@@ -92,15 +92,6 @@ server {
     # ?action=stream, a picture as ?action=snapshot, and WebRTC signalling as
     # POST /webcam/webrtc, where X-Real-IP tells it which of its addresses the
     # viewer can reach.
-    # K1C-NG: downloadable slicer profiles (Cura, OrcaSlicer, PrusaSlicer).
-    # Read-only static files; no credentials here. Diagnostic reports stay in
-    # /usr/data/k1os/diagnostics (the k1os tree is private to root, not served).
-    location /slicer-profiles/ {
-        alias /usr/share/k1c-ng/slicer-profiles/;
-        autoindex on;
-        add_header Cache-Control "no-store";
-    }
-
     location /webcam/ {
         limit_conn mjpeg_viewers 2;
         postpone_output 0;

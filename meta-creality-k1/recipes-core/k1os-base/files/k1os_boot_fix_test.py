@@ -157,13 +157,32 @@ try:
     check("unrelated error: no FIRMWARE_RESTART", len(restarted) == 1, restarted)
     check("unrelated error: state reported", info.get("state") == "shutdown", info)
 
-    # Regex checks.
-    check("regex: warm boot message matches",
-          mod.is_mcu_shutdown_boot_error("Can not update MCU 'mcu' config as it is shutdown"))
-    check("regex: shutdown state matches",
-          mod.is_mcu_shutdown_boot_error("MCU 'mcu' is in a shutdown state"))
-    check("regex: runtime shutdown does not match",
-          not mod.is_mcu_shutdown_boot_error("MCU 'mcu' shutdown: Timer too close"))
+    # Warm-reboot recovery settle logic and message helpers.
+    class Fake:
+        """A clock that only sleep() moves, and Klipper's state as a function of it."""
+        def __init__(self, state_at): self.t = 0.0; self.state_at = state_at; self.restarts = []
+        def info(self, _b): return self.state_at(self)
+        def restart(self, _b): self.restarts.append(self.t)
+        def sleep(self, s): self.t += s
+        def run(self, timeout=90):
+            return mod.recover_mcu("http://x", timeout, 1.0, 2.0, 2,
+                                   post_restart=self.restart, info_fn=self.info,
+                                   sleep=self.sleep, clock=lambda: self.t)
+    ERR = {"state": "error", "state_message": "Can not update MCU 'mcu' config as it is shutdown"}
+    READY = {"state": "ready", "state_message": "Printer is ready"}
+    f = Fake(lambda s: ERR if not s.restarts or s.t < s.restarts[0] + 5 else ({} if s.t < s.restarts[0] + 8 else READY))
+    out = f.run()
+    check("old error: one restart only", len(f.restarts) == 1, f.restarts)
+    check("old error: ready afterwards", out.get("state") == "ready", out)
+    f = Fake(lambda s: ERR if not s.restarts or s.t >= s.restarts[0] + 4 and len(s.restarts) == 1 else ({"state": "startup"} if s.t < s.restarts[-1] + 4 else READY))
+    out = f.run()
+    check("new error: second restart", len(f.restarts) == 2 and f.restarts[1] - f.restarts[0] < mod.SETTLE, f.restarts)
+    check("new error: ready afterwards", out.get("state") == "ready", out)
+    f = Fake(lambda s: ERR); f.run()
+    check("no effect: two restarts, settle time apart", len(f.restarts) == 2 and f.restarts[1] - f.restarts[0] >= mod.SETTLE, f.restarts)
+    check("message: MCU named", mod.shutdown_mcu("Can not update MCU 'nozzle_mcu' config as it is shutdown\nOnce the...") == "nozzle_mcu")
+    check("message: runtime shutdown ignored", mod.shutdown_mcu("MCU 'mcu' shutdown: Timer too close") is None)
+    check("message: log line ignored", mod.shutdown_mcu("MCU 'mcu' is in a shutdown state - attempting reset") is None)
 
     # 3. First-boot tare: commands sent, config saved, marker removed.
     S.reset()
@@ -249,7 +268,7 @@ try:
     check("cli recovery: exit 0", rc == 0, rc)
     check("cli recovery: restarted once", S.restarts == 1, S.restarts)
     check("cli recovery: console notice sent",
-          any("recovered main MCU" in s for s in S.scripts), S.scripts)
+          any("MCU mcu recovered after a warm restart" in s for s in S.scripts), S.scripts)
 
     check("tare_saved: respects SAVE_CONFIG sections",
           mod.tare_saved(cfg) is False)

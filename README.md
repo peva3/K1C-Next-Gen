@@ -15,11 +15,11 @@ K1C-NG is developed and released at **[peva3/K1C-Next-Gen](https://github.com/pe
 - **K1C and K1 SE touchscreen support**: ST7701 (`lcm_id=3`) on K1/K1C and GC9503CV (`lcm_id=1`) on K1 SE, with GT911 touch. The K1C-NG touch UI (`k1cng-ui`) replaces the stock interface with print controls, temperature graphs, file thumbnails, guided filament loading, calibration, settings and first-start self-check.
 - **Mainsail + Moonraker** in the browser, preconfigured with the printer name, camera and K1C-NG theme.
 - **Camera, timelapse and Twitch**: MJPEG/WebRTC snapshots and video encoded on the X2000's Helix hardware encoder; timelapses rendered on the printer.
-- **Power-loss recovery**: checkpoints the active print to `/usr/data/k1os/powerloss` every 10 seconds and offers manual `POWERLOSS_RESUME` at the next complete layer after a power loss (auto-resume off by default).
-- **Safety supervisor** (`k1os_safety`): monitors chamber and MCU temperatures, heater overshoot/undershoot, sensor faults, Klipper disconnects and MCU serial errors; logs, beeps, prints console messages and runs a configurable critical action (`heaters_off` by default). Heater-off cool-down during the start sequence is ignored.
+- **Power-loss recovery**: opt-in checkpointing of the active print to `/usr/data/k1os/powerloss` every 10 seconds and manual `POWERLOSS_RESUME` at the next saved Z/layer after a power loss (disabled by default until validated on real prints; auto-resume off).
+- **Safety supervisor** (`k1os_safety`): monitors chamber and MCU temperatures, heater overshoot/undershoot, sensor faults, Klipper disconnects and MCU serial errors; logs, beeps and prints console messages. It only monitors and warns by default (`critical_action: none`); `heaters_off` / `emergency_stop` are opt-in after checking thresholds over real prints. Heater-off cool-down during the start sequence is ignored.
 - **Opt-in chamber and material profiles** (`k1os-chamber`): default **off** so open-frame K1 SE printers are unaffected; when enabled, provides PLA/PETG/TPU/ABS/ASA/PA/PC guidance, chamber fan policy, venting and bounded heat-soak support for the K1C's passive enclosure.
-- **Mechanical diagnostics** (`k1os-diag`): resonance CSV analysis with SVG plots, bed-mesh checks, status summary and load-cell zero (`LOAD_CELL_ZERO`). Zklippy-supported features only — Python Klipper extras are not loaded.
-- **Slicer profiles**: ready-to-import Cura, OrcaSlicer and PrusaSlicer profiles under `/usr/share/k1c-ng/slicer-profiles/` (also in [`profiles/`](profiles/)). The Cura PLA 0.20 baseline is a field-tested profile (225 °C, bed 45/55 °C, 150 mm/s, 0.8 mm retraction) verified on stock K1C and K1 SE hardware.
+- **Mechanical diagnostics** (`k1os-diag`): resonance CSV analysis with SVG plots, bed-mesh checks, status summary. Zklippy-supported features only — Python Klipper extras are not loaded.
+- **Slicer profile**: a Cura 5.14 PLA 0.20 profile and Creality K1C printer definition in [`profiles/`](profiles/) (not installed on the printer; see [docs/SLICER-PROFILES.md](docs/SLICER-PROFILES.md)). The settings were field-tested on stock K1C/K1 SE firmware, but the profile has not yet been printed on K1C-NG.
 - **Reliable large uploads**: nginx and Moonraker let Cura object processing continue in the background for upload-only requests, so a 37 MB G-code upload returns HTTP 201 in seconds instead of timing out; upload-and-start waits for metadata before starting the print.
 - **Reliability and safety hardening**: Tornado HTTP error responses fixed, safety critical actions fall back to direct emergency stop if queued G-code is stuck, first-boot load-cell zeroing and warm-reboot MCU recovery are automatic, `/usr/data` is checked before mount, and the updater waits while calibration or macros are running.
 - **Safe A/B updates**: two system slots; a new release starts as a trial and a power cycle returns to the previous slot until you keep it. Updater checks GitHub releases in this repository.
@@ -93,7 +93,7 @@ Already running K1C-NG Keep the running slot first (`k1os-slot keep`), then upda
 | Path | Contents |
 |---|---|
 | `meta-creality-k1/` | Yocto layer: machine/distro config, kernel recipe and K1C-NG patches, Klipper/zklippy metadata, Moonraker, Mainsail, touch UI, service packages (`k1os-powerloss`, `k1os-chamber`, `k1os-diagnostics`, `k1os-safety`) |
-| `profiles/` | Cura, OrcaSlicer and PrusaSlicer profiles and validation/installation tools |
+| `profiles/` | The Creality K1C Cura 5.14 profile and its installer helper |
 | `tools/` | `flash-slot2.sh`, `assemble-rootfs.py`, `rebrand-rootfs.py`, `rootfs-overlay.py`, `usbboot/`, `fptest/`, site/release helpers |
 | `hardware/` | Stock device tree, module parameters, GPIO state and display reference |
 | `docs/` | Documentation |

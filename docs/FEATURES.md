@@ -8,17 +8,20 @@ hardware or GitHub Actions.
 
 ## Power-loss recovery and resume (`k1os-powerloss`)
 
-While a print runs, Moonraker's `k1os_powerloss` component saves a small
-checkpoint (about 1-2 KB, fsynced every 10 s when state changes) under
-`/usr/data/k1os/powerloss/`. On the next boot with an incomplete checkpoint it
-plays the attention beep and announces the interrupted file, layer and
-progress. It never moves the printer by itself (`auto_resume: false`).
+Checkpointing is opt-in (`enabled: false` by default until eMMC write load and
+resume are measured on real prints). When enabled, Moonraker's `k1os_powerloss`
+component saves a small checkpoint (about 1-2 KB, fsynced every 10 s when state
+changes) under `/usr/data/k1os/powerloss/`. On the next boot with an incomplete
+checkpoint it plays the attention beep and announces the interrupted file,
+layer and progress. It never moves the printer by itself (`auto_resume:
+false`).
 
 Mainsail macros / console:
 
 - `POWERLOSS_STATUS` - saved print, layer and progress
-- `POWERLOSS_RESUME` - heat, home, optionally load the saved `default` mesh,
-  prime and continue from the next complete layer
+- `POWERLOSS_RESUME` - heat, lift Z and home X/Y only, restore the saved Z
+  without probing, optionally load the saved `default` mesh, prime and continue
+  from the next complete layer
 - `POWERLOSS_DISCARD` - clear the checkpoint without resuming
 - `POWERLOSS_ENABLE` / `POWERLOSS_DISABLE` - session toggle
 - `POWERLOSS_CHECKPOINT` - save now
@@ -31,7 +34,7 @@ The resume file is generated beside the original G-code as
 present and unchanged; resume is manual by default and experimental. It
 restarts at a layer boundary (exact byte/layer for the next complete layer
 when layer stats exist, otherwise the containing layer's start), restores
-heating, homing, fans, absolute/relative XYZ/E, feedrate and M220/M221. It does
+heating, safe X/Y-only homing, fans, absolute/relative XYZ/E, feedrate and M220/M221. It does
 not replay the start block, object-exclusion state, skew/thermal tweaks or
 multi-extruder E tracking. Read `meta-creality-k1/recipes-core/k1os-powerloss/README.md`
 before relying on it for an expensive print. **Hardware check:** live dummy
@@ -49,7 +52,7 @@ marker before the first homing. If the service could not run (for example a
 print was active) the marker remains and it retries on the next boot; the bed
 must be empty. Printers converted by an older release keep their existing tare;
 if homing stops with `current absolute force of ...g exceeds
-force_safety_limit (+/-2000.0g) before probing!`, run `LOAD_CELL_ZERO` in
+force_safety_limit (+/-2000.0g) before probing!`, run `LOAD_CELL_CALIBRATE TARE=true SAVE=true` then `SAVE_CONFIG` in
 Mainsail with the bed empty and printer idle. For accurate force/trigger
 calibration use `LOAD_CELL_CALIBRATE` with a known weight (see `KALICO.md`).
 
@@ -69,9 +72,13 @@ SSH: `k1os-chamber status|profiles|profile|enable|disable|vent|help`.
 State lives in `/usr/data/k1os/chamber.env`.
 
 When enabled, `_KCHAMBER_START` (inside `CX_ROUGH_G28`) applies the profile
-fan policy and `_KCHAMBER_BEFORE_PRINT` (inside `CX_PRINT_DRAW_ONE_LINE`)
-performs the bounded heat-soak wait. Hooks are guarded by macro existence so
-an older slot sharing `/usr/data` is unaffected. **Hardware check:** default
+fan policy and selects the profile when the slicer passes
+`START_PRINT ... MATERIAL=<material>`; `_KCHAMBER_BEFORE_PRINT` (inside
+`CX_PRINT_DRAW_ONE_LINE`) performs the bounded heat-soak wait, bounded on the
+Klipper side by a `delayed_gcode` timer as well as by the Moonraker monitor.
+`k1os-kalico-config` adds hooks only to unmodified stock macros and leaves
+edited macros alone. Hooks are guarded by macro existence so an older slot
+sharing `/usr/data` is unaffected. **Hardware check:** default
 reported off, `CHAMBER_STATUS` worked, `CHAMBER_ENABLE PROFILE=PLA` changed
 `chamber_fan` target 35 -> 30 C and `CHAMBER_DISABLE` restored 35 C; actual
 heat-soak/printing is covered by unit tests only.
@@ -96,21 +103,16 @@ heat-soak/printing is covered by unit tests only.
   `gcode_shell_command` and Python Shake&Tune-style extras are unavailable.
   `SHAPER_CALIBRATE` and `TEST_RESONANCES` do work.
 
-## Slicer profiles (`k1c-ng-slicer-profiles`)
+## Slicer profile
 
-Ready-to-import profiles for Cura 5.x, OrcaSlicer 2.3+ and PrusaSlicer 2.6+ are
-packaged at `/usr/share/k1c-ng/slicer-profiles/` and served read-only at
-`http://<printer-ip>/slicer-profiles/`. The PLA 0.20 baseline is the
-field-tested Cura 5.14 profile used on stock K1C and K1 SE firmware (225 C,
-bed 55/45 C, 0.2 mm layers, 150 mm/s, 8000/3000/2000/1000 mm/s^2 accel, 97 %
-flow / 105 % first layer, 0.8 mm retract at 40 mm/s, z-hop 0.4 mm, 100 % part
-fan, grid 50 %, skirt and supports off as the effective default; a tree
-support profile is also included). PETG, ABS, ASA, TPU and 0.16/0.28 mm PLA
-variants are derived inside K1C limits. See [SLICER-PROFILES.md](SLICER-PROFILES.md)
-for installation (including `profiles/tools/install_cura_profiles.py`), the
-exact mapping and validation results (2794 static checks passed). OrcaSlicer
-and PrusaSlicer presets were validated statically, not sliced/printed in those
-apps yet.
+`profiles/` in the repository holds one Cura 5.14 profile for the Creality K1C:
+the printer definition **Creality K1C**, the 0.4 mm nozzle variant, **K1C PLA
+0.20 Standard** and an optional installer script. The profile calls the stock
+`START_PRINT` / `END_PRINT` macros and does not override pressure advance. It is
+not installed on the printer. The settings were field-tested on stock K1C
+firmware (and tried on a K1 SE) and sliced in Cura 5.14.1, but have not yet
+been printed on K1C-NG. OrcaSlicer and PrusaSlicer presets were removed because
+they were never sliced or printed. See [SLICER-PROFILES.md](SLICER-PROFILES.md).
 
 ## Safety supervisor (`k1os-safety`)
 
@@ -121,30 +123,33 @@ out-of-box sensors only:
 - chamber temperature (warn 60 C, critical 70 C; skipped when the sensor is
   absent, e.g. K1 SE), main MCU temperature (warn 75 C, critical 85 C);
 - heater overshoot (+15 C warn / +25 C critical sustained 3 s); when the
-  heater is commanded off (`power <= 0.05`) and the temperature is not rising
-  by at least 1 C above its recent low, the rule is suppressed, so the normal
-  `START_PRINT` cooling step (225 C -> 140 C for probing) does not trigger it;
+  heater is commanded off (`power <= 0.05`) and the temperature has not risen
+  by at least 1 C above its recent low or is falling, the hold timers reset,
+  so the normal `START_PRINT` target drop (225 C -> 140 C for probing) does
+  not trigger it while a heater stuck on and still rising is caught;
 - heater stuck/undershoot warning (target high, power >= 90 %, no rise);
 - bad/missing temperature sensor faults (3 s);
 - Klipper disconnect warning after 20 s;
 - low-confidence MCU serial error counters.
 
-Warnings log, optionally beep and print a console message. A sustained
-critical condition runs `critical_action` once per episode: default
-`heaters_off` (`TURN_OFF_HEATERS`), configurable to `none` or `emergency_stop`,
-with `dry_run` for testing. `heaters_off` waits `heaters_off_fallback_seconds`
+Warnings log, optionally beep and print a console message. By default the
+supervisor only monitors and warns (`critical_action: none`), so a false
+critical cannot cancel a print; automatic actions are opt-in after checking
+the thresholds over real prints, including ABS. When enabled, `heaters_off`
+runs `TURN_OFF_HEATERS` once per episode and waits `heaters_off_fallback_seconds`
 (default 3 s) for the queued G-code; if it has not finished and heaters are
 still on (or Klipper cannot be queried), the supervisor calls Klippy's direct
-`emergency_stop` webhook instead of waiting behind a long macro. Overrides
-persist in `/usr/data/k1os/safety.env`.
+`emergency_stop` webhook instead of waiting behind a long macro.
+`emergency_stop` is the other opt-in action; `dry_run` logs and announces the
+configured action without sending G-code. Overrides persist in
+`/usr/data/k1os/safety.env`.
 Macros: `SAFETY_STATUS`, `SAFETY_ACK`, `SAFETY_ENABLE`, `SAFETY_DISABLE`,
 `FAN_STATUS`, `FAN_HEALTH`. SSH: `k1os-safety status|fans|ack|enable|disable|config|set|unset`.
 The 1 Hz poll can miss very fast transients and cannot act if Moonraker/Klipper
-is down; default `heaters_off` can abort heating on a false positive, so tune
-thresholds or use `dry_run` before relying on it. **Hardware check:** normal
-idle supervision, status/JSON, macros, log and CLI were exercised with no
-false alerts; a forced critical action was unit-tested, not triggered on the
-printer.
+is down; check thresholds and use `dry_run` before enabling actions.
+**Hardware check:** normal idle supervision, status/JSON, macros, log and CLI
+were exercised with no false alerts; forced critical actions were unit-tested,
+not triggered on the printer.
 
 ### Fan tachometer status (item 7)
 

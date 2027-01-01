@@ -49,7 +49,7 @@ The rootfs is read-only SquashFS with a shared writable `/usr/data` (p10). Never
    `sqfstar` (squashfs-tools with xz) and GNU `patch` must be on `PATH`. `rootfs-overlay.py` patches existing files (for example Moonraker `file_manager.py`) without losing metadata.
 
 4. Build or reuse the kernel: the K1C/K1 SE image uses the Linux 7.3.10 kernel built with the recipe configuration and the GC9503 panel patch (`meta-creality-k1/recipes-kernel/linux/files/0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch`). Rootfs-only patch releases reuse the previous kernel image and its SHA-256.
-5. Verify the rootfs before shipping: mount/read it with PySquashfsImage and check `/usr/lib/os-release` (`K1C-NG X.Y.Z (helix)`, `VERSION_ID`), `/etc/issue`, the patched Moonraker `file_manager.py`, nginx timeouts, safety/CLI/profile files and permissions. Run the feature host tests under `meta-creality-k1/recipes-core/*/files/*_test.py` and `profiles/tools/validate_profiles.py`.
+5. Verify the rootfs before shipping: mount/read it with PySquashfsImage and check `/usr/lib/os-release` (`K1C-NG X.Y.Z (helix)`, `VERSION_ID`), `/etc/issue`, the patched Moonraker `file_manager.py`, nginx timeouts, safety/CLI files and permissions. Run the feature host tests under `meta-creality-k1/recipes-core/*/files/*_test.py`.
 
 ## Package and publish
 

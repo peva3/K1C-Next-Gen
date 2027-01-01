@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Install the K1C-NG Cura printer definition and profiles into Cura's user
+"""Install the Creality K1C Cura printer definition and profile into Cura's user
 configuration directory (cross-platform, standard library only).
 
 What it installs, per Cura configuration directory (for example
 ``%APPDATA%/cura/5.14`` on Windows, ``~/Library/Application Support/Cura/5.14``
 on macOS, ``~/.local/share/cura/5.14`` on Linux):
 
-  definitions/creality_k1c_k1cng.def.json
-  extruders/creality_k1c_k1cng_extruder_0.def.json
-  variants/creality_k1c_k1cng_0.4.inst.cfg
+  definitions/creality_k1c.def.json
+  extruders/creality_k1c_extruder_0.def.json
+  variants/creality_k1c_0.4.inst.cfg
   quality_changes/<container>.inst.cfg   (the containers of every
                                           profiles/*.curaprofile, unless
                                           --no-profiles is given)
@@ -39,7 +39,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROFILES_DIR = os.path.dirname(HERE)
 CURA_DIR = os.path.join(PROFILES_DIR, "cura")
-DEFINITION_ID = "creality_k1c_k1cng"
+DEFINITION_ID = "creality_k1c"
 OWNED_NAMES = (
     DEFINITION_ID + ".def.json",
     DEFINITION_ID + "_extruder_0.def.json",
@@ -204,7 +204,7 @@ def do_uninstall(cura_dir, with_profiles, dry_run):
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Install the K1C-NG Cura printer definition and profiles into Cura's user configuration.")
+        description="Install the Creality K1C Cura printer definition and profile into Cura's user configuration.")
     ap.add_argument("--cura-config-dir", action="append", default=[],
                     help="Cura user configuration directory (the one holding cura.cfg, cura.log, "
                          "definitions/, quality_changes/); may be given more than once")
@@ -236,7 +236,7 @@ def main():
               "Linux: ~/.local/share/cura/5.14).", file=sys.stderr)
         return 1
 
-    print("K1C-NG Cura profiles from %s" % PROFILES_DIR)
+    print("K1C Cura profile from %s" % PROFILES_DIR)
     ok = True
     for t in targets:
         if args.uninstall:
@@ -244,9 +244,9 @@ def main():
         else:
             ok = do_install(t, not args.no_profiles, args.dry_run, args.force) and ok
     if not args.uninstall:
-        print("\nNext: start (or restart) Cura, add a printer and pick \"Creality K1C (K1C-NG)\" with the\n"
-              "0.4 mm nozzle. The profiles appear in the print settings list as \"K1C-NG PLA 0.20 Standard\"\n"
-              "and so on (Quality: Custom). Filament: Generic PLA / PETG / ABS / TPU.\n"
+        print("\nNext: start (or restart) Cura, add a printer and pick \"Creality K1C\" with the\n"
+              "0.4 mm nozzle. The profile appears in the print settings list as \"K1C PLA 0.20 Standard\"\n"
+              "(Quality: Custom). Filament: Generic PLA.\n"
               "The .curaprofile files in %s can also be imported by hand." % os.path.join(CURA_DIR, "profiles"))
     return 0 if ok else 1
 

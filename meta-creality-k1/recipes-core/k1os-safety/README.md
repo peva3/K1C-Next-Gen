@@ -6,11 +6,13 @@ sensor, heater temperatures and PWM duty (`extruder`, `heater_bed`), MCU serial
 statistics, Klipper availability and the on-board buzzer. It runs inside
 Moonraker as the `k1os_safety` component (root, Python 3.12), logs to the
 journal and `/usr/data/k1os/log/safety.log`, warns through the buzzer and the
-Klipper console, and on a sustained critical condition (by default) runs
-`TURN_OFF_HEATERS` once per critical episode. If that queued G-code has not
-finished after `heaters_off_fallback_seconds` (default 3 s) and heaters are
-still commanded on, it falls back to Klipper's direct `emergency_stop` webhook
-so a long macro cannot delay a thermal cutout. It never sends motion commands.
+Klipper console. By default it only monitors and warns (`critical_action:
+none`): automatic critical actions are opt-in so thresholds can be checked
+over real prints, including ABS. When `heaters_off` is enabled it runs
+`TURN_OFF_HEATERS` once per critical episode; if that queued G-code has not
+finished after `heaters_off_fallback_seconds` (default 3 s; opt-in action) and heaters are
+still commanded on, it falls back to Klipper's direct `emergency_stop` webhook.
+It never sends motion commands.
 
 Fan tachometer RPM feedback is **not available** on K1C-NG: zklippy has no
 `fan_feedback` or generic pulse-counter support, and the open MCU firmware has
@@ -56,7 +58,7 @@ without restarting Moonraker.
 |---|---|---|
 | `enabled` | `true` | Monitoring on. `false` pauses alerts and actions. |
 | `poll_interval` | `1.0` s | Klipper status poll period (0.5–10 s). |
-| `critical_action` | `heaters_off` | `none`, `heaters_off` (`TURN_OFF_HEATERS`, with fallback below) or `emergency_stop` (direct Klippy `emergency_stop` webhook); once per critical episode. |
+| `critical_action` | `none` | `none` (warnings/alerts only, default), `heaters_off` (`TURN_OFF_HEATERS`, with fallback below) or `emergency_stop` (direct Klippy `emergency_stop` webhook); opt-in, once per critical episode. |
 | `dry_run` | `false` | Log/announce the action that *would* run; send no G-code. |
 | `buzzer` | `true` | `/usr/bin/k1os-beep error` on critical, `attention` on warning (once when raised/escalated/eased; repeats do not beep). |
 | `console` | `true` | `RESPOND TYPE=echo` console lines (SAFETY_* commands always answer). |
@@ -137,11 +139,13 @@ Notification/action behaviour:
   buzzer). `SAFETY_ACK` marks active alerts acknowledged (no more repeats until
   they clear or escalate).
 - On any critical alert, the engine takes the configured `critical_action`
-  **once per critical episode**, then latches. `dry_run` logs and announces
-  without sending G-code. If the G-code fails, the latch is released and the
-  action is retried after `action_cooldown_seconds`. When no critical alert is
-  active the latch clears (`action_reset`); a later critical condition acts
-  again after the cooldown. `critical_action: none` records no last action.
+  **once per critical episode**, then latches. The default
+  `critical_action: none` only logs/announces the alert and records no last
+  action; `heaters_off` and `emergency_stop` are opt-in. `dry_run` logs and
+  announces the configured action without sending G-code. If the G-code fails,
+  the latch is released and the action is retried after
+  `action_cooldown_seconds`. When no critical alert is active the latch clears
+  (`action_reset`); a later critical condition acts again after the cooldown.
 - Actions only ever run `TURN_OFF_HEATERS` (via `klippy_apis.run_gcode`) or
   Klippy's emergency stop; no motion commands, no `M112`. `heaters_off` waits
   `heaters_off_fallback_seconds` for the queued G-code; if it has not completed
@@ -226,14 +230,15 @@ config fragment and recipe install paths. No printer or serial port is touched.
 - **Thermal proxies, not fan RPM**: chamber/MCU/heater checks cannot prove a
   fan failed. A hotend fan stall may show up later as heater anomaly, clogs or
   heat creep; chamber overheating with the chamber fan off is only a hint.
-- **Default critical action turns heaters off** (`heaters_off`), escalating to
-  emergency stop if the queued command is stuck. A false critical (e.g. a real
-  chamber above 70 °C, an out-of-range thermistor value, sustained +25 °C
-  overshoot) will cancel heating and pause a print's thermal state, and an
-  escalation shuts down the MCU/print; this is deliberate for safety and
-  configurable via `critical_action`, `dry_run`, `heaters_off_fallback_seconds`
-  or per-threshold settings. Chamber warning at 60 °C can occur on
-  long high-temperature prints in a warm room (warning only).
+- **Automatic critical actions are opt-in.** The default `critical_action:
+  none` only warns and alerts, because the thresholds have not yet been
+  validated over a broad set of real prints (including ABS). Setting
+  `heaters_off` turns heaters off and can escalate to emergency stop if the
+  queued command is stuck; a false critical will cancel heating and an
+  escalation shuts down the MCU/print. Set `critical_action`/`dry_run`/
+  `heaters_off_fallback_seconds` or per-threshold settings deliberately.
+  Chamber warning at 60 C can occur on long high-temperature prints in a warm
+  room (warning only).
 - **Stuck/undershoot is heuristic and warning-only**; normal heat-up is guarded
   by the rise qualifier, but unusual heater setups may need tuning.
 - **MCU serial warnings are low-confidence**; thresholds are deliberately

@@ -12,6 +12,7 @@ K1C-NG's own code, recipes, scripts, documentation and artwork are under the MIT
 | Mbed TLS 3.6.2 (DTLS handshake for WebRTC inside `k1os-camera`) | Apache-2.0 | Upstream Mbed TLS project |
 | Zig 0.17.1 (build tool only) | MIT | ziglang.org |
 | Spleen bitmap font | BSD-2-Clause | fcambus/spleen |
+| `tools/usbboot/usbboot.py` mask-ROM recovery helper | GPL-2.0-or-later | Python port of [ballaswag/ingenic-usbboot](https://github.com/ballaswag/ingenic-usbboot) commit `c65eaa3` (Aidan MacDonald, Amaury Pouly); K1C-NG changes remain GPL-2.0-or-later |
 | Wi-Fi firmware `brcmfmac43430-sdio.bin` | linux-firmware license (binary) | linux-firmware |
 | AP6212A NVRAM | vendor calibration data, no stated license | Ingenic SDK / stock firmware |
 | Yocto poky, meta-openembedded | MIT and per-package licenses | Upstream Yocto Project |

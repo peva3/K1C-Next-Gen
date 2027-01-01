@@ -8,10 +8,10 @@ K1C-NG is developed in this repository as a set of source recipes plus a reprodu
 |---|---|
 | `meta-creality-k1/conf/` | Distro (`k1os.conf`) and machine (`creality-k1.conf`) configuration, including the pinned Linux version and K1C-NG branding |
 | `meta-creality-k1/recipes-kernel/linux/` | `linux-x2000_7.3.bb` (Linux 7.3.10 pin), `files/k1c-extra.cfg` (USB CDC-NCM) and `files/0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch` |
-| `meta-creality-k1/recipes-core/` | `k1os-base` (slots, trial boot, datadir setup, updater, webcam seeding, health), `k1c-ng-branding`, `k1os-buzzer`, `k1os-powerloss`, `k1os-chamber`, `k1os-diagnostics`, `k1os-safety`, `k1c-ng-slicer-profiles` |
+| `meta-creality-k1/recipes-core/` | `k1os-base` (slots, trial boot, datadir setup, updater, webcam seeding, health), `k1c-ng-branding`, `k1os-buzzer`, `k1os-powerloss`, `k1os-chamber`, `k1os-diagnostics`, `k1os-safety` |
 | `meta-creality-k1/recipes-printer/` | `kalico`/`zklippy` metadata and Klipper conversion, `moonraker`, `mainsail`, `datel-ui` recipe (installs `k1cng-ui`), `k1os-camera`, `k1os-stream`, `k1os-helix`, `moonraker-timelapse`, MCU firmware recipe |
 | `tools/` | `assemble-rootfs.py`, `rebrand-rootfs.py`, `rootfs-overlay.py` + `rootfs-features.manifest`, `flash-slot2.sh`, `usbboot/`, `publish-site.sh`, release/test helpers |
-| `profiles/` | Cura, OrcaSlicer and PrusaSlicer profiles with validator and installer |
+| `profiles/` | Creality K1C Cura 5.14 profile and installer helper |
 | `site/` | Project website source published to GitHub Pages |
 | `docs/` | User and developer documentation |
 
@@ -21,7 +21,7 @@ Recipes record third-party source URLs, commits and licenses so a from-source Yo
 
 - **Version:** Linux 7.3.10, pinned by `SRCREV` in `linux-x2000_7.3.bb`, with configuration matching `k1_defconfig` plus `k1c-extra.cfg` (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`).
 - **K1 SE panel support:** `0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch` adds the GC9503CV init sequence, reset timing and 480×800 mode recovered from the stock K1 SE panel module, selected at runtime from `lcm_id=1`; `lcm_id=3` keeps the original ST7701 K1/K1C path. The DTB is unchanged.
-- **Configuration gates:** `linux-x2000_7.3.bb` fails the build if options the image depends on are missing (SquashFS XZ, brcmfmac, built-in regulatory.db, USB video class, K1OS Helix, zram, LRU gen, scheduling stats, GPIO/I2C chardev, LEDs, pstore/ramoops, PM, watchdog, panic pretimeout governor) and verifies the CPU clock assignment (`assigned-clock-rates = <912000000>`) that avoids the X2000 FPU marginality at 1200 MHz. See [FPU-CLOCK-RESEARCH.md](FPU-CLOCK-RESEARCH.md).
+- **Configuration gates:** `linux-x2000_7.3.bb` fails the build if options the image depends on are missing (SquashFS XZ, brcmfmac, built-in regulatory.db, USB video class, K1OS Helix, zram, LRU gen, scheduling stats, GPIO/I2C chardev, LEDs, pstore/ramoops, PM, watchdog, panic pretimeout governor) and verifies the CPU clock assignment (`assigned-clock-rates = <912000000>`) that avoids the X2000 FPU marginality at 1200 MHz. See [DIAGNOSTICS.md](DIAGNOSTICS.md#cpu-clock-and-floating-point).
 - **Build toolchain:** the kernel was cross-compiled with `mipsel-linux-gnu-gcc` 12.4 (Ubuntu 24.04) and the exact config used for the release; the resulting `uzImage.bin` is the `xImage` asset. The K1 SE GC9503 patch build is maintained in `vm-build/run` locally and can be rebuilt from the recipe patch.
 - **Module ABI:** modules in `/usr/lib/modules/7.3.10` are built from the same tree/config; keep kernel and rootfs modules paired when changing either.
 
@@ -59,17 +59,17 @@ python tools/rootfs-overlay.py \
 - **Image install list:** `meta-creality-k1/recipes-core/images/k1-image.bb` installs `k1os-base`, `k1c-ng-branding`, `zklippy`, `moonraker`, `mainsail`, `datel-ui`, `nginx`, camera/timelapse/stream packages and the new `k1os-*` feature recipes.
 - **Klipper configuration:** `meta-creality-k1/recipes-printer/kalico/files/k1os_kalico.cfg` is the default fragment; it includes `/usr/share/k1os/{powerloss,chamber,diagnostics,safety}*.cfg` via wildcards so an older slot without a file still starts. `k1os-kalico-config` adds the same includes to existing printers' `/usr/data/k1os/printer_data/config/k1os_kalico.cfg` and idempotently patches chamber hooks (`_KCHAMBER_START`, `_KCHAMBER_BEFORE_PRINT`) into `CX_ROUGH_G28` / `CX_PRINT_DRAW_ONE_LINE`. Never use digits in macro names invoked from G-code (Klipper splits command names at digits).
 - **Moonraker components:** Python components live in `/usr/share/moonraker/moonraker/components/` (`k1os_powerloss.py`, `k1os_chamber.py`, `k1os_diagnostics.py`, `k1os_diag_core.py`, `k1os_safety.py`, existing `k1os_*`). Each ships a config fragment in `/etc/k1os/moonraker.d/k1os-*.conf`; `k1os-datadir-setup` appends missing sections to `/usr/data/k1os/printer_data/config/moonraker.conf` once. Klipper macros call remote methods via `action_call_remote_method("k1os_...")` and print responses with `RESPOND TYPE=echo`.
-- **nginx:** `meta-creality-k1/recipes-printer/mainsail/files/mainsail.nginx` serves `/slicer-profiles/` from `/usr/share/k1c-ng/slicer-profiles/` and raises proxy read/send timeouts to 600 s for `/server/...` and `/upload/` so large uploads do not 504.
+- **nginx:** `meta-creality-k1/recipes-printer/mainsail/files/mainsail.nginx` raises proxy read/send timeouts to 600 s for `/server/...` and `/upload/` so large uploads do not 504.
 - **Moonraker uploads:** `meta-creality-k1/recipes-printer/moonraker/files/0003-file_manager-do-not-block-upload-on-metadata.patch` makes `_finish_gcode_upload` wait at most 2 s for metadata; slow Cura object preprocessing continues in the background and rewrites the G-code atomically.
-- **Host tests:** each feature recipe carries Python/shell tests under `files/`; run them on the build host before release. `profiles/tools/validate_profiles.py` validates slicer profiles against Cura resources when available.
+- **Host tests:** each feature recipe carries Python/shell tests under `files/`; run them on the build host before release. `profiles/tools/install_cura_profiles.py --help` installs the single Cura K1C profile into a Cura user configuration directory.
 
 ## Feature architecture notes
 
 - **Power-loss recovery** (`k1os-powerloss`): checkpoints active print state every 10 s under `/usr/data/k1os/powerloss/`, detects incomplete prints at boot, generates a safe resumed G-code stream in the gcodes directory on `POWERLOSS_RESUME`, and keeps `auto_resume: false`. Tests cover layer selection, E rebasing, corrupt/missing files and cleanup.
-- **Chamber profiles** (`k1os-chamber`): default disabled; opt-in state in `/usr/data/k1os/chamber.env`; uses `SET_TEMPERATURE_FAN_TARGET` on `chamber_fan`, bounded temperature waits and passive K1C limits. K1 SE lacks chamber hardware and is unaffected.
-- **Diagnostics** (`k1os-diagnostics`): stdlib-only CSV parser/analyzer with SVG output, bed-mesh report, load-cell check and `LOAD_CELL_ZERO` macro. Zklippy lacks Python extras, `axis_twist_compensation`, `skew_correction`, `BED_MESH_CHECK` and `save_variables`; only supported features are used.
-- **Safety** (`k1os-safety`): 1 s polling of chamber/MCU/heater/sensor/MCU serial data; overshoot detection ignores heater-off cool-down (power at/below `overshoot_min_power` and temperature not rising by `overshoot_min_rise`) while still catching a stuck-on heater; critical action defaults to `TURN_OFF_HEATERS` once per episode and is configurable/dry-run.
-- **Slicer profiles:** Cura definition/profiles, OrcaSlicer JSON bundle and PrusaSlicer INI bundle; the Cura PLA 0.20 profile carries field-tested settings; validator locks geometry, temperatures, speeds, flow and retraction values.
+- **Chamber profiles** (`k1os-chamber`): default disabled; opt-in state in `/usr/data/k1os/chamber.env`; uses `SET_TEMPERATURE_FAN_TARGET` on `chamber_fan`, MATERIAL profile selection at print start, bounded temperature waits (Moonraker monitor plus Klipper delayed timer) and passive K1C limits. K1 SE lacks chamber hardware and is unaffected.
+- **Diagnostics** (`k1os-diagnostics`): stdlib-only CSV parser/analyzer with SVG output, bed-mesh report and load-cell status; analysis runs in Moonraker's worker thread so it does not block the event loop. Zklippy lacks Python extras, `axis_twist_compensation`, `skew_correction`, `BED_MESH_CHECK` and `save_variables`; only supported features are used.
+- **Safety** (`k1os-safety`): 1 s polling of chamber/MCU/heater/sensor/MCU serial data; overshoot detection ignores heater-off cool-down (power at/below `overshoot_min_power` and temperature not rising by `overshoot_min_rise`) while still catching a stuck-on heater; critical actions are opt-in (`critical_action: none` by default, warnings only); `heaters_off`/`emergency_stop` are configurable and dry-run supported.
+- **Slicer profile:** one Cura 5.14 Creality K1C definition and PLA 0.20 profile in `profiles/` (not installed on the printer); it does not override pressure advance.
 
 ## Image internals
 

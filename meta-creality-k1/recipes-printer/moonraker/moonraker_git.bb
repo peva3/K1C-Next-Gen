@@ -12,7 +12,6 @@ SRC_URI = "git://github.com/Arksine/moonraker.git;protocol=https;branch=master \
            file://0001-file_manager-build-file-listings-off-the-event-loop.patch \
            file://0002-machine-poll-service-states-every-10-s.patch \
            file://0003-file_manager-do-not-block-upload-on-metadata.patch \
-           file://k1os-announcements.conf \
           "
 SRCREV = "73e8d797660c157ba5740820bef4238c5537e731"
 PV = "0.11.0+git${SRCPV}"
@@ -35,13 +34,12 @@ do_install() {
         echo "v0.11.0-git${SRCPV}" > ${D}${datadir}/moonraker/moonraker/.version
     python3 -m compileall -q -j 0 -s ${D} -p / ${D}${datadir}/moonraker/moonraker || true
 
-    install -d ${D}${systemd_system_unitdir} ${D}${sysconfdir}/k1os/moonraker.d
+    install -d ${D}${systemd_system_unitdir} ${D}${sysconfdir}/k1os
     install -m 0644 ${WORKDIR}/moonraker.service ${D}${systemd_system_unitdir}/
     install -m 0644 ${WORKDIR}/moonraker.conf ${D}${sysconfdir}/k1os/moonraker.conf
-    install -m 0644 ${WORKDIR}/k1os-announcements.conf ${D}${sysconfdir}/k1os/moonraker.d/k1os-announcements.conf
 }
 
-FILES:${PN} += "${datadir}/moonraker ${systemd_system_unitdir} ${sysconfdir}/k1os/moonraker.d"
+FILES:${PN} += "${datadir}/moonraker ${systemd_system_unitdir}"
 
 RDEPENDS:${PN} += " \
     k1os-base \

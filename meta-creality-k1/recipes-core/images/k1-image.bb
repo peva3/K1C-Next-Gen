@@ -52,11 +52,9 @@ IMAGE_INSTALL += "k1os-metrics"
 # - vibration/mesh diagnostics (DIAG_STATUS/DIAG_MESH macros, adxl345 resonance
 #   analysis, bed mesh checks; k1os-diag CLI + Moonraker component);
 # - safety supervisor for chamber/MCU/heater/sensor/link monitoring with
-#   buzzer/log/console alerts and conservative critical action (FAN_STATUS/
-#   FAN_HEALTH telemetry; no tach RPM path yet);
-# - out-of-box slicer profiles for Cura, OrcaSlicer and PrusaSlicer, served
-#   read-only at /slicer-profiles/ and packaged at /usr/share/k1c-ng/slicer-profiles.
-IMAGE_INSTALL += "k1os-powerloss k1os-chamber k1os-diagnostics k1os-safety k1c-ng-slicer-profiles"
+#   buzzer/log/console alerts and opt-in critical actions (FAN_STATUS/
+#   FAN_HEALTH telemetry; no tach RPM path yet).
+IMAGE_INSTALL += "k1os-powerloss k1os-chamber k1os-diagnostics k1os-safety"
 
 IMAGE_ROOTFS_EXTRA_SPACE = "0"
 

@@ -8,7 +8,7 @@ Start here if you are installing K1C-NG, updating a printer, or looking for a sp
 |---|---|
 | [INSTALL.md](INSTALL.md) | Hardware requirements, stock eMMC backup, flashing the inactive slot on K1C/K1 SE, first boot, trial/keep, updates, going back to stock and recovery |
 | [LIMITATIONS.md](LIMITATIONS.md) | Supported panels, bootloader fallback limits, CPU clock, Klipper/zklippy behaviour and other important caveats |
-| [FEATURES.md](FEATURES.md) | Every K1C-NG feature with commands and macros: power-loss recovery, load-cell zero, opt-in chamber profiles, diagnostics, safety supervisor, fan status, slicer profiles |
+| [FEATURES.md](FEATURES.md) | Every K1C-NG feature with commands and macros: power-loss recovery, load-cell calibration, opt-in chamber profiles, diagnostics, safety supervisor, fan status, slicer profiles |
 | [K1C-RELEASE.md](K1C-RELEASE.md) | Release asset names, local rootfs build with `rebrand-rootfs.py` + `rootfs-overlay.py`, trial/keep procedure and current release hashes |
 | [RELEASE.md](RELEASE.md) | How K1C-NG releases are versioned, built, published with `gh`, tested and rolled back |
 
@@ -16,15 +16,14 @@ Start here if you are installing K1C-NG, updating a printer, or looking for a sp
 
 | Document | Contents |
 |---|---|
-| [SLICER-PROFILES.md](SLICER-PROFILES.md) | Cura, OrcaSlicer and PrusaSlicer profiles, the field-tested PLA baseline, installation helpers and material settings |
-| [KALICO.md](KALICO.md) | Klipper host (`zklippy`), open MCU firmware, configuration conversion, calibration (`LOAD_CELL_ZERO`, `SHAPER_CALIBRATE`, phase correction), fans |
+| [SLICER-PROFILES.md](SLICER-PROFILES.md) | The Creality K1C Cura profile in `profiles/`: what was tested and the profile values |
+| [KALICO.md](KALICO.md) | Klipper host (`zklippy`), open MCU firmware, configuration conversion, calibration (`LOAD_CELL_CALIBRATE`, `SHAPER_CALIBRATE`, phase correction), fans |
 | [DIAGNOSTICS.md](DIAGNOSTICS.md) | Watchdog, journal recovery, health line, flight recorder, CPU clock and floating-point notes, memory behaviour |
-| [FPU-CLOCK-RESEARCH.md](FPU-CLOCK-RESEARCH.md) | Why the X2000 runs at 912 MHz and why 1200 MHz floating-point errors are a hardware limit |
 | [CAMERA.md](CAMERA.md) | Camera snapshots/MJPEG/WebRTC, OrcaSlicer device tab and timelapse |
 | [TWITCH.md](TWITCH.md) | Twitch live stream setup, overlay and automatic titles |
 | [BUZZER.md](BUZZER.md) | Buzzer notifications, `M300`/`BEEP`, `k1os-beep` |
 | [FAN-FEEDBACK.md](FAN-FEEDBACK.md) | Fan telemetry truth: what is available, commanded outputs, missing tachometer support and future options |
-| [CFS-SUPPORT.md](CFS-SUPPORT.md) | CFS (Creality Filament System) support scope: hardware/protocol, why Moonraker/Fluidd starts fail on stock CFS firmware, architecture options and phased plan |
+| [CFS-SUPPORT.md](CFS-SUPPORT.md) | CFS (Creality Filament System) on the K1: known hardware and RS485 protocol, references, missing pieces in K1C-NG |
 
 ## Hardware and porting notes
 
@@ -53,7 +52,7 @@ Start here if you are installing K1C-NG, updating a printer, or looking for a sp
 | Path | Contents |
 |---|---|
 | `meta-creality-k1/` | Yocto layer: machine/distro config, kernel recipe, K1C/K1 SE patches, Klipper/Moonraker/Mainsail/touch UI packages and `k1os-*` feature recipes |
-| `profiles/` | Cura/OrcaSlicer/PrusaSlicer profiles plus validation and installation helpers |
+| `profiles/` | The Creality K1C Cura 5.14 profile and its installation helper |
 | `tools/` | Flashing, rootfs build/rebrand/overlay, USB recovery, diagnostics/fptest helpers, release and website publishing scripts |
 | `hardware/` | Stock device tree, module parameters, GPIO state and display reference |
 | `docs/` | Documentation |

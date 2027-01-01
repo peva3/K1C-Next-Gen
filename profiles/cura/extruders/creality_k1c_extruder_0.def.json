@@ -3,7 +3,7 @@
     "name": "Extruder 1",
     "inherits": "fdmextruder",
     "metadata": {
-        "machine": "creality_k1c_k1cng",
+        "machine": "creality_k1c",
         "position": "0"
     },
     "overrides": {
