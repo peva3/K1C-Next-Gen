@@ -1,23 +1,22 @@
 # K1C-NG TODO
 
 Project: **[K1C-NG](https://github.com/peva3/K1C-Next-Gen)** for the Creality K1C and K1 SE.
-Current milestone: **K1C-NG 1.7.7 released (Linux 7.3.10): upstream PR review
-reliability and safety fixes (Tornado error responses, upload-and-start
-metadata wait, safety emergency-stop fallback, automatic first-boot load-cell
-zero, warm-reboot MCU recovery, pre-mount e2fsck, IPv6/DNS/diagnostics/update
-fixes backported; static/rootfs verification passed, hardware trial pending
-(both printers offline). K1C and K1 SE remain on 1.7.6 kept slots 1/2.**
+Current milestone: **K1C-NG 1.8.0-beta1 beta released (Linux 7.4.0 beta)** -
+K1C validated on 7.4.0 and kept in slot 2 with v1.7.6 / Linux 7.3.10 in
+slot 1 as fallback; upstream kernel PR datel-os/datel-linux#48 open; K1 SE
+not yet tested on 7.4. Stable v1.7.7 remains available for Linux 7.3.10.
 
-Last updated: 2026-12-28
+Last updated: 2027-01-02
 
 ## Status snapshot
 
 - Repository: `peva3/K1C-Next-Gen` (independent K1C-NG project; see `README.md`).
-- K1C (2023, board `CR4CU220812S12`, X2000): **K1C-NG 1.7.6 (helix), Linux
-  7.3.10, kept slot 1** (`p5`/`p7`, marker `ota:kernel`, root
-  `/dev/mmcblk0p7`, `keep: yes`); ST7701 `lcm_id=3` display (`21522` kHz),
-  `/dev/video0/1` camera live, systemd running 0 failed. Slot 2 holds v1.7.5
-  as the A/B fallback. Original stock backups p1..p8 are kept off-printer.
+- K1C (2023, board `CR4CU220812S12`, X2000): **K1C-NG 1.8.0-beta1 (helix),
+  Linux 7.4.0 beta, kept slot 2** (`p6`/`p8`, marker `ota:kernel2`, root
+  `/dev/mmcblk0p8`, `keep: yes`); ST7701 `lcm_id=3` display (`21522` kHz),
+  `/dev/video0/1` camera live, systemd running 0 failed, 39/39 checks passed;
+  slot 1 holds v1.7.6 (Linux 7.3.10) as A/B fallback. Original stock backups
+  and the 2027-01-02 working backup p1..p8 are kept off-printer.
 - K1 SE (open frame, no chamber; board `CR4CU220812S12`, GC9503CV `lcm_id=1`):
   **K1C-NG 1.7.6 (helix), Linux 7.3.10, kept slot 2** (`p6`/`p8`, marker
   `ota:kernel2`, root `/dev/mmcblk0p8`), display and GT911 touch verified,
@@ -30,13 +29,15 @@ Last updated: 2026-12-28
   and SoC peripherals match the K1. K1C differences are model config and
   userspace (Klipper config, MCU firmware versions, board data, slot 2
   booting).
-- Kernel: recipe `linux-x2000_7.3.bb` pins Linux 7.3.11 (commit
-  `2e1c37fb4c78e48bca26937a3c99505066d2051b` from `datel-os/datel-linux`),
-  which includes the K1 SE GC9503 panel support and lcm_id logging, plus
-  `k1c-extra.cfg` (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`);
-  the former local panel patch was removed. Machine prefers `7.3%`.
-  `docs/K1C-RELEASE.md` and `docs/CFS-SUPPORT.md`. No GitHub Actions workflows
-  (releases are manual).
+- Kernel: beta recipe `linux-x2000_7.4.bb` pins Linux 7.4.0 beta (fork commit
+  `95538ea176a8a68d3da8393433638deba92ad6ab`, upstream PR #48); machine prefers
+  `7.4%`; stable `linux-x2000_7.3.bb` keeps 7.3.11 (commit
+  `2e1c37fb4c78e48bca26937a3c99505066d2051b` from `datel-os/datel-linux`).
+  The 7.4 tree includes the K1 SE GC9503 panel support and lcm_id logging;
+  `k1c-extra.cfg` adds `CONFIG_USB_NET_CDC_NCM=m` / `CONFIG_USB_NET_CDCETHER=m`.
+- Releases: v1.8.0-beta1 pre-release (Linux 7.4.0 beta) and v1.7.7 stable;
+  see `docs/RELEASE-NOTES-v1.8.0-beta1.md`, `docs/K1C-RELEASE.md` and
+  `docs/CFS-SUPPORT.md`. No GitHub Actions workflows (releases are manual).
 
 ## Phase 0 - Fork and repo setup
 
@@ -327,6 +328,27 @@ integrated centrally:
   `_KCHAMBER_START`/`_KCHAMBER_BEFORE_PRINT` no longer parse as `_K1`,
   `LOAD_CELL_ZERO` present, existing per-printer tare preserved, Klipper
   ready. Slot 1 holds v1.7.0 as A/B fallback.
+
+### v1.8.0-beta1 (2027-01-02)
+- [x] Merged `datel-os/datel-linux` main (`e822c759`, 7.3.11) with upstream
+      Linux v7.4 into tree `9292c44...`; compiled `Linux-7.4.0` in the local
+      VM with zero warnings; xImage 5,385,808 B SHA-256
+      `ca512536...b275eb5`; modules 7.4.0 (261,554 B tar).
+- [x] Live K1C validation on 7.4.0: trial/kept boots, 39/39 boot/network/UI/
+      camera/Klipper checks on repeated boots, G28/moves/mesh, fans, 200 C/60 C
+      heating/PID, extrusion, full START_PRINT/END_PRINT test print, chamber
+      enable/disable, Klipper restart, warm 300 s two-thread FPU test
+      (263,348 rounds, 0 errors), eMMC/hwrng/watchdog/camera/USB Ethernet.
+- [x] A/B comparison with 7.3.10 in slot 1: no new kernel warnings; comparable
+      boot time, camera stream, USB Ethernet throughput, eMMC speed and IRQ
+      rate. Existing `dwc2 XactErr` on camera start occurs on both kernels.
+- [x] Opened upstream kernel PR datel-os/datel-linux#48 (fork branch
+      `peva3/datel-linux:feat/linux-7.4`, commit `95538ea1...`).
+- [x] Built v1.8.0-beta1 rootfs (`52,342,784 B`, SHA-256 `4d929b24...2150d`,
+      `K1C-NG 1.8.0-beta1 (helix)`), release zip and assets; added
+      `linux-x2000_7.4.bb`; published pre-release `v1.8.0-beta1` (manual, no
+      Actions). K1 SE not tested on 7.4; 7.4 is non-LTS; recipe pin remains
+      on fork until kernel PR #48 merges.
 
 ### v1.7.7 (2027-01-01)
 

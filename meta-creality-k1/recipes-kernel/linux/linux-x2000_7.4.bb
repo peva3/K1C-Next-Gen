@@ -1,0 +1,90 @@
+SUMMARY = "Linux 7.4 for the Creality K1/K1C (Ingenic X2000)"
+DESCRIPTION = "Linux 7.4 with what the K1/K1C board needs, based on \
+datel-os/datel-linux: the X2000 as a SoC of upstream's Ingenic platform, drivers for its \
+clocks, interrupt controller, timer and second CPU, upstream's drivers with the X2000 \
+added for its other devices, the board's device tree, and the driver for the Helix \
+codec (/dev/helix). K1C Next Gen tracks the K1/K1C port on top of K1C-NG."
+LICENSE = "GPL-2.0-only"
+LIC_FILES_CHKSUM = "file://COPYING;md5=6bc538ed5bd9a7fc9398086aedcd7e46"
+
+inherit kernel
+
+# Beta Linux 7.4.0 tree: the clean merge of datel-os/datel-linux main
+# (e822c759, 7.3.11 + K1 support, including the K1 SE panel from PRs #42/#43)
+# with upstream v7.4, plus the fork's k1c-extra.cfg. The branch is on the
+# fork until the upstream kernel pull request is merged; see
+# https://github.com/datel-os/datel-linux/pull/48 and docs/DEVELOPMENT.md.
+SRC_URI = "git://github.com/peva3/datel-linux.git;protocol=https;branch=feat/linux-7.4 \
+           file://k1c-extra.cfg"
+SRCREV = "95538ea176a8a68d3da8393433638deba92ad6ab"
+S = "${WORKDIR}/git"
+
+LINUX_VERSION = "7.4.0"
+PV = "${LINUX_VERSION}+git${SRCPV}"
+
+COMPATIBLE_MACHINE = "creality-k1"
+
+# The configuration is the tree's own k1_defconfig. It builds the board's
+# device tree into the kernel, and that device tree sets the CPU to 912 MHz
+# (the boot loader's 1200 MHz gives wrong floating point results on the K1).
+# It has the Helix driver, runtime power management and what systemd and the
+# image's services need; the check below names what the image depends on.
+#
+# Two things are added here. cfg80211 is built in and loads regulatory.db one
+# second into the boot, long before the root filesystem is mounted; the copy
+# in /lib/firmware comes too late. Built into the kernel, the database is
+# there in time. It comes from wireless-regdb, the same files the image
+# installs, which is why the defconfig cannot name them. And k1c-extra.cfg
+# adds USB CDC-NCM for the K1C's RTL8156 USB Ethernet adapter.
+DEPENDS += "wireless-regdb"
+REGDB_DIR = "${STAGING_DIR_HOST}${nonarch_base_libdir}/firmware"
+
+do_configure:prepend() {
+    [ -f ${REGDB_DIR}/regulatory.db ] && [ -f ${REGDB_DIR}/regulatory.db.p7s ] || bbfatal "regulatory.db is missing in ${REGDB_DIR}"
+    install -d ${S}/k1os-firmware
+    install -m 0644 ${REGDB_DIR}/regulatory.db ${REGDB_DIR}/regulatory.db.p7s ${S}/k1os-firmware/
+    cp ${S}/arch/mips/configs/k1_defconfig ${WORKDIR}/defconfig
+    printf '%s\n' 'CONFIG_EXTRA_FIRMWARE="regulatory.db regulatory.db.p7s"' \
+        'CONFIG_EXTRA_FIRMWARE_DIR="k1os-firmware"' >> ${WORKDIR}/defconfig
+    # K1C Next Gen: USB CDC-NCM for the K1C's RTL8156 USB Ethernet adapter.
+    cat ${WORKDIR}/k1c-extra.cfg >> ${WORKDIR}/defconfig
+    rm -f ${B}/.config
+}
+
+# Fail the build if something the image depends on is not in the configuration:
+# the board and its built-in device tree, the root filesystem's
+# format, Wi-Fi as a module (its firmware is in the root filesystem), the
+# built-in regulatory database, the camera, /dev/helix, zram swap and the
+# multi-gen LRU (k1os-base), per-thread scheduling statistics (k1os-trace),
+# the GPIO and I2C character devices (OpenOCD, Klipper's host MCU), the kernel
+# log kept over a restart, runtime power management (without it the USB
+# controller interrupts 8000 times a second at idle), and the hardware
+# watchdog with a pre-timeout that panics (systemd sets the pre-timeout, and
+# reads the governor from sysfs before it does: k1os-base).
+do_configure:append() {
+    for opt in CONFIG_MACH_INGENIC_SOC=y CONFIG_X2000_CREALITY_K1=y CONFIG_BUILTIN_DTB=y \
+               CONFIG_SQUASHFS_XZ=y CONFIG_BRCMFMAC=m \
+               CONFIG_USB_NET_CDC_NCM=m CONFIG_USB_NET_CDCETHER=m \
+               'CONFIG_EXTRA_FIRMWARE="regulatory.db regulatory.db.p7s"' 'CONFIG_EXTRA_FIRMWARE_DIR="k1os-firmware"' \
+               CONFIG_USB_VIDEO_CLASS=y CONFIG_K1OS_HELIX=y CONFIG_DRM_FBDEV_OVERALLOC=200 \
+               CONFIG_ZRAM=y CONFIG_LRU_GEN=y CONFIG_LRU_GEN_ENABLED=y CONFIG_SCHEDSTATS=y \
+               CONFIG_GPIO_CDEV=y CONFIG_I2C_CHARDEV=y CONFIG_LEDS_GPIO=y CONFIG_PSTORE_RAM=y CONFIG_PM=y \
+               CONFIG_JZ4740_WDT=y CONFIG_WATCHDOG_SYSFS=y CONFIG_WATCHDOG_PRETIMEOUT_DEFAULT_GOV_PANIC=y; do
+        grep -qx "$opt" ${B}/.config || bbfatal "kernel config is missing $opt"
+    done
+    # The CPU's clock was an option of the SDK's clock driver. With upstream's
+    # framework the board's device tree assigns it, so that is what is checked.
+    grep -q 'assigned-clock-rates = <912000000>;' ${S}/arch/mips/boot/dts/ingenic/creality-k1.dts || \
+        bbfatal "the board's device tree does not set the CPU to 912 MHz"
+}
+
+# The stock boot loader takes a legacy U-Boot image of a kernel that unpacks
+# itself. This tree's make target for it is uzImage.bin; the machine, the OTA
+# image type and the tools call the file xImage, as the SDK kernel did.
+# kernel.bbclass makes KERNEL_IMAGETYPE_FOR_MAKE and installs and deploys
+# arch/mips/boot/${KERNEL_IMAGETYPE}.
+KERNEL_IMAGETYPE_FOR_MAKE = "uzImage.bin"
+DEPENDS += "u-boot-tools-native"
+do_compile:append() {
+    cp ${B}/arch/mips/boot/uzImage.bin ${B}/arch/mips/boot/xImage
+}

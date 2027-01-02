@@ -2,7 +2,19 @@
 
 K1C-NG is released from **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**. There are no GitHub Actions workflows in this repository; releases are built locally and published manually with `gh`. For the general release policy and asset naming, see [RELEASE.md](RELEASE.md).
 
-## Current release
+## Beta release v1.8.0-beta1 (Linux 7.4.0)
+
+As of **v1.8.0-beta1** (Linux 7.4.0, pre-release), the assets are listed in
+[RELEASE-NOTES-v1.8.0-beta1.md](RELEASE-NOTES-v1.8.0-beta1.md). The kernel is
+the Linux 7.4.0 merge of `datel-os/datel-linux` main (7.3.11 + K1 support) and
+v7.4, pinned in `linux-x2000_7.4.bb` at `peva3/datel-linux` branch
+`feat/linux-7.4` commit `95538ea176a8a68d3da8393433638deba92ad6ab` (upstream
+pull request #48). Validated on a K1C; K1 SE was not tested on 7.4 yet.
+The previous stable release v1.7.7 remains available in the other slot and on
+GitHub. The kernel recipe change adds no layer patches; `linux-x2000_7.3.bb`
+stays as the stable 7.3.11 recipe.
+
+## Current stable release
 
 As of **v1.7.7** (Linux 7.3.10):
 
@@ -29,7 +41,7 @@ because both printers were offline.
 
 ## What goes into a release
 
-- `k1c-ng-vX.Y.Z-xImage` — kernel image for the inactive slot (`p5`/`p6`). Built from the recipe pin (Linux 7.3.11 from `datel-os/datel-linux`, which includes the K1 SE GC9503 panel support) plus `k1c-extra.cfg`; module ABI matches the modules in the rootfs.
+- `k1c-ng-vX.Y.Z-xImage` — kernel image for the inactive slot (`p5`/`p6`). Built from the recipe pin (v1.8.0-beta1 uses the beta Linux 7.4.0 kernel from `peva3/datel-linux` `feat/linux-7.4`; stable v1.7.7 uses Linux 7.3.10/7.3.11) plus `k1c-extra.cfg`; module ABI matches the modules in the rootfs.
 - `k1c-ng-vX.Y.Z-rootfs.squashfs` — K1C-NG root filesystem with Klipper/Kalico (`zklippy`), open MCU firmware payload, Mainsail/Moonraker, `k1cng-ui`, camera/stream/Helix, profiles and the `k1os-*` features. Read-only SquashFS for `p7`/`p8`; the shared writable data lives on `p10`.
 - `SHA256SUMS` — checksums for the updater (`k1os_update` downloads these names).
 - `k1c-ng-vX.Y.Z-release.zip` — xImage, rootfs, `SHA256SUMS`, `README-INSTALL.md`, `tools/flash-slot2.sh`, `tools/usbboot/README.md`, `tools/usbboot/usbboot.py`.
@@ -39,7 +51,7 @@ Never include the stock bootloader (SPL/U-Boot), RTOS `zero.bin`, or anything fo
 
 ## Local rootfs build (no Yocto environment required)
 
-The base for the current image series is a verified K1C-NG 1.6.3 rootfs SquashFS (`ab3381734c35398fc33ded854df75d9e8a255c1af97a8764537e04b4061d5eee` for `base-1.6.3-rootfs.squashfs`) plus the kernel and modules built from the recipe pin. The v1.7.7 images use Linux 7.3.10 (`259bd3bf...` plus the former local GC9503 patch); the recipe now pins Linux 7.3.11 from `datel-os/datel-linux` (`2e1c37fb4c78e48bca26937a3c99505066d2051b`, K1 SE panel included upstream) for the next build.
+The base for the current image series is a verified K1C-NG 1.6.3 rootfs SquashFS (`ab3381734c35398fc33ded854df75d9e8a255c1af97a8764537e04b4061d5eee` for `base-1.6.3-rootfs.squashfs`) plus the kernel and modules built from the recipe pin. The v1.8.0-beta1 images use Linux 7.4.0 beta (`95538ea176a8a68d3da8393433638deba92ad6ab` on `feat/linux-7.4`, upstream PR #48); the stable v1.7.7 images use Linux 7.3.10, and `linux-x2000_7.3.bb` keeps Linux 7.3.11 from `datel-os/datel-linux` (`2e1c37fb4c78e48bca26937a3c99505066d2051b`, K1 SE panel included upstream).
 
 ```sh
 # 1. Replace the base 6.18.66 kernel/modules with the recipe-pin kernel and modules
@@ -94,6 +106,7 @@ Create `k1c-ng-vX.Y.Z-release.zip` containing those two images, `SHA256SUMS`, `R
 - **v1.7.0 / v1.7.1** — Linux 7.3.10 kernel and K1C-NG feature image; v1.7.1 fixed chamber macro names (`_KCHAMBER`, because Klipper splits command names at digits) and added `LOAD_CELL_ZERO`/per-printer load-cell tare.
 - **v1.7.2** — added K1 SE GC9503CV panel support and the Moonraker fresh-install `mainsail/general` seeding fix; K1C and K1 SE both verified on kept slot.
 - **v1.7.3** — nginx 600 s API/upload timeouts and non-blocking Moonraker upload metadata; large Cura uploads now return 201 quickly while object processing completes in the background.
+- **v1.8.0-beta1** — Linux 7.4.0 beta kernel (K1/K1C/K1 SE support merged from datel-linux main onto v7.4): K1C boot, display, touch, camera, USB Ethernet, eMMC, watchdog, 912 MHz FPU stress (263,348 rounds, 0 errors), G28/mesh/heat/extrude/full START_PRINT test print, chamber profiles, Klipper restart and repeated trial/kept reboots verified; 7.3.10 A/B comparison showed no new kernel warnings and comparable boot time, network, camera and eMMC results. K1 SE not yet hardware-tested on 7.4; 7.4 is non-LTS and the kernel tree is based on the v7.4 tag rather than 7.4.y.
 - **v1.7.7** ? review-fix backport: safety warnings-only default and target-lowering cool-down fix; opt-in power-loss recovery with X/Y-only home and saved Z; chamber `MATERIAL=` selection/soak timer/exact-stock hooks; diagnostics worker-thread analysis and fixture/docs cleanup; Moonraker upload metadata atomic rewrite (rootfs patch split for `metadata.py`); fsck bitmask/mount ordering; `usbboot.py` re-enumeration; repository-only Cura K1C PLA 0.20 profile; trimmed CFS/FPU/fan docs; merged MCU recovery refinements. Static/rootfs verification passed; hardware trial pending (printers offline).
 - **v1.7.6** ? deep-sweep reliability release: Tornado `_ABNF` error-response compatibility, upload-and-start waits for Cura metadata, safety `heaters_off` escalates to direct emergency stop when queued, first-boot load-cell zero and warm-reboot MCU recovery via `k1os-boot-fix`, `/usr/data` pre-mount `e2fsck -p`, Tornado IPv6 family filtering and Moonlight announcements off, DNS stub resolver, diagnostics saved shaper/mesh/load-cell fallbacks, updater waits while calibration/macros hold the G-code queue. K1C and K1 SE both trial+kept verified (K1 SE updated after its print finished).
 - **v1.7.5** — safety overshoot detection now ignores heater-off cool-down (power ≤ `overshoot_min_power` and not rising by `overshoot_min_rise`) while still catching a stuck-on heater; fixed the false `TURN_OFF_HEATERS` during `START_PRINT` probing cool-down.
