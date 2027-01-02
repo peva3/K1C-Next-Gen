@@ -29,7 +29,7 @@ because both printers were offline.
 
 ## What goes into a release
 
-- `k1c-ng-vX.Y.Z-xImage` — kernel image for the inactive slot (`p5`/`p6`). Built from Linux 7.3.10 plus `k1c-extra.cfg` and the K1 SE GC9503 panel patch; module ABI matches the modules in the rootfs.
+- `k1c-ng-vX.Y.Z-xImage` — kernel image for the inactive slot (`p5`/`p6`). Built from the recipe pin (Linux 7.3.11 from `datel-os/datel-linux`, which includes the K1 SE GC9503 panel support) plus `k1c-extra.cfg`; module ABI matches the modules in the rootfs.
 - `k1c-ng-vX.Y.Z-rootfs.squashfs` — K1C-NG root filesystem with Klipper/Kalico (`zklippy`), open MCU firmware payload, Mainsail/Moonraker, `k1cng-ui`, camera/stream/Helix, profiles and the `k1os-*` features. Read-only SquashFS for `p7`/`p8`; the shared writable data lives on `p10`.
 - `SHA256SUMS` — checksums for the updater (`k1os_update` downloads these names).
 - `k1c-ng-vX.Y.Z-release.zip` — xImage, rootfs, `SHA256SUMS`, `README-INSTALL.md`, `tools/flash-slot2.sh`, `tools/usbboot/README.md`, `tools/usbboot/usbboot.py`.
@@ -39,10 +39,10 @@ Never include the stock bootloader (SPL/U-Boot), RTOS `zero.bin`, or anything fo
 
 ## Local rootfs build (no Yocto environment required)
 
-The base for the current image series is a verified K1C-NG 1.6.3 rootfs SquashFS (`ab3381734c35398fc33ded854df75d9e8a255c1af97a8764537e04b4061d5eee` for `base-1.6.3-rootfs.squashfs`) plus the Linux 7.3.10 kernel and modules built from the recipe pin (`259bd3bf660f5e5d85326658b4ecf74f28131b31`).
+The base for the current image series is a verified K1C-NG 1.6.3 rootfs SquashFS (`ab3381734c35398fc33ded854df75d9e8a255c1af97a8764537e04b4061d5eee` for `base-1.6.3-rootfs.squashfs`) plus the kernel and modules built from the recipe pin. The v1.7.7 images use Linux 7.3.10 (`259bd3bf...` plus the former local GC9503 patch); the recipe now pins Linux 7.3.11 from `datel-os/datel-linux` (`2e1c37fb4c78e48bca26937a3c99505066d2051b`, K1 SE panel included upstream) for the next build.
 
 ```sh
-# 1. Replace the base 6.18.66 kernel/modules with Linux 7.3.10 (reused for 7.3.x)
+# 1. Replace the base 6.18.66 kernel/modules with the recipe-pin kernel and modules
 python tools/assemble-rootfs.py \
   --rootfs-in base-1.6.3-rootfs.squashfs \
   --modules k1-linux-7.3.10-modules.tar.gz \

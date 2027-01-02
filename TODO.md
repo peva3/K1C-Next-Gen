@@ -30,11 +30,11 @@ Last updated: 2026-12-28
   and SoC peripherals match the K1. K1C differences are model config and
   userspace (Klipper config, MCU firmware versions, board data, slot 2
   booting).
-- Kernel: recipe `linux-x2000_7.3.bb` pins Linux 7.3.10 (commit
-  `259bd3bf660f5e5d85326658b4ecf74f28131b31`) plus `k1c-extra.cfg`
-  (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`) and the K1 SE
-  GC9503 panel patch; machine prefers `7.3%`.
-- Releases: v1.7.7 is current; see `docs/RELEASE-NOTES-v1.7.7.md`,
+- Kernel: recipe `linux-x2000_7.3.bb` pins Linux 7.3.11 (commit
+  `2e1c37fb4c78e48bca26937a3c99505066d2051b` from `datel-os/datel-linux`),
+  which includes the K1 SE GC9503 panel support and lcm_id logging, plus
+  `k1c-extra.cfg` (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`);
+  the former local panel patch was removed. Machine prefers `7.3%`.
   `docs/K1C-RELEASE.md` and `docs/CFS-SUPPORT.md`. No GitHub Actions workflows
   (releases are manual).
 

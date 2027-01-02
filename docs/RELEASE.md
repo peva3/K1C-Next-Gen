@@ -8,7 +8,7 @@ Every release tag `vX.Y.Z` publishes these assets:
 
 | Asset | Contents |
 |---|---|
-| `k1c-ng-vX.Y.Z-xImage` | Linux 7.3.10 kernel image for `mmcblk0p5`/`p6`. Same kernel for K1C (`lcm_id=3` ST7701) and K1 SE (`lcm_id=1` GC9503CV). |
+| `k1c-ng-vX.Y.Z-xImage` | Linux 7.3 kernel image for `mmcblk0p5`/`p6` (recipe pin: Linux 7.3.11 from `datel-os/datel-linux`). Same kernel for K1C (`lcm_id=3` ST7701) and K1 SE (`lcm_id=1` GC9503CV). |
 | `k1c-ng-vX.Y.Z-rootfs.squashfs` | Root filesystem for `mmcblk0p7`/`p8`: Klipper/Kalico (`zklippy`), wait-free Mainsail/Moonraker, K1C-NG touch UI, camera/Helix, power-loss recovery, chamber profiles, diagnostics, safety supervisor, slicer profiles and K1C-NG branding. |
 | `SHA256SUMS` | SHA-256 sums for the xImage and rootfs; used by the in-UI updater. |
 | `k1c-ng-vX.Y.Z-release.zip` | The xImage, rootfs, `SHA256SUMS`, `README-INSTALL.md`, `tools/flash-slot2.sh` and `tools/usbboot/` in one download for stock installs. |
@@ -25,7 +25,7 @@ The rootfs is read-only SquashFS with a shared writable `/usr/data` (p10). Never
 
 ## Build locally
 
-1. Start from a verified base K1C-NG 1.6.3 rootfs archive (the base image is kept in the release build workspace; its checksum is recorded in K1C-RELEASE.md) and the pinned Linux 7.3.10 kernel/kernel modules.
+1. Start from a verified base K1C-NG 1.6.3 rootfs archive (the base image is kept in the release build workspace; its checksum is recorded in K1C-RELEASE.md) and the kernel and kernel modules built from the recipe pin (Linux 7.3.11 from `datel-os/datel-linux`).
 2. Stamp the release version and K1C-NG branding:
 
    ```sh
@@ -48,7 +48,7 @@ The rootfs is read-only SquashFS with a shared writable `/usr/data` (p10). Never
 
    `sqfstar` (squashfs-tools with xz) and GNU `patch` must be on `PATH`. `rootfs-overlay.py` patches existing files (for example Moonraker `file_manager.py`) without losing metadata.
 
-4. Build or reuse the kernel: the K1C/K1 SE image uses the Linux 7.3.10 kernel built with the recipe configuration and the GC9503 panel patch (`meta-creality-k1/recipes-kernel/linux/files/0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch`). Rootfs-only patch releases reuse the previous kernel image and its SHA-256.
+4. Build or reuse the kernel: the K1C/K1 SE image uses Linux 7.3.11 from `datel-os/datel-linux` built with the recipe configuration plus `k1c-extra.cfg` (the K1 SE GC9503 panel support is included upstream). Rootfs-only patch releases reuse the previous kernel image and its SHA-256.
 5. Verify the rootfs before shipping: mount/read it with PySquashfsImage and check `/usr/lib/os-release` (`K1C-NG X.Y.Z (helix)`, `VERSION_ID`), `/etc/issue`, the patched Moonraker `file_manager.py`, nginx timeouts, safety/CLI files and permissions. Run the feature host tests under `meta-creality-k1/recipes-core/*/files/*_test.py`.
 
 ## Package and publish

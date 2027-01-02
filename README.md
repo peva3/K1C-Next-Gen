@@ -4,13 +4,13 @@
 
 **Independent open firmware for the Creality K1C and K1 SE.** K1C-NG replaces the stock system with a current Linux kernel, Klipper on open MCU firmware, the touch screen, Mainsail/Moonraker and a hardware-encoded camera — while keeping an A/B slot to fall back to the previous system.
 
-**Latest release: [v1.7.7](https://github.com/peva3/K1C-Next-Gen/releases/latest)** · Linux 7.3.10 · K1C + K1 SE · MIT and GPL
+**Latest release: [v1.7.7](https://github.com/peva3/K1C-Next-Gen/releases/latest)** · Linux 7.3.10 (recipe tracks 7.3.11) · K1C + K1 SE · MIT and GPL
 
 K1C-NG is developed and released at **[peva3/K1C-Next-Gen](https://github.com/peva3/K1C-Next-Gen)**. The project notes the base codebase it started from in [docs/LICENSES.md](docs/LICENSES.md) and in the source files of the image; day-to-day development, downloads, issues and documentation live here.
 
 ## Highlights
 
-- **Linux 7.3.10** for the Ingenic X2000 (MIPS32r2, FP64/NaN-2008), with the K1C/K1 SE board support and a two-panel display driver.
+- **Linux 7.3** for the Ingenic X2000 (MIPS32r2, FP64/NaN-2008), with the K1C/K1 SE board support and a two-panel display driver; the kernel recipe pins Linux 7.3.11 from `datel-os/datel-linux`.
 - **Klipper with open firmware on all three MCUs** (mainboard, nozzle/toolhead, bed leveling) through Kalico and the native `zklippy` host, including load-cell probing, input shaping (`SHAPER_CALIBRATE`), phase correction and PID calibration.
 - **K1C and K1 SE touchscreen support**: ST7701 (`lcm_id=3`) on K1/K1C and GC9503CV (`lcm_id=1`) on K1 SE, with GT911 touch. The K1C-NG touch UI (`k1cng-ui`) replaces the stock interface with print controls, temperature graphs, file thumbnails, guided filament loading, calibration, settings and first-start self-check.
 - **Mainsail + Moonraker** in the browser, preconfigured with the printer name, camera and K1C-NG theme.
@@ -101,7 +101,7 @@ Already running K1C-NG Keep the running slot first (`k1os-slot keep`), then upda
 
 ## Building and releases
 
-K1C-NG releases are built manually and published with `gh` — there are no GitHub Actions workflows. The kernel is built from the pinned Linux 7.3.10 source plus K1C-NG's GC9503 panel patch; the rootfs is assembled from a verified base K1C-NG 1.6.3 rootfs, rebranded, and overlaid with this repository's feature files. The exact local build, test and release steps are in [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) and [docs/RELEASE.md](docs/RELEASE.md). GPL source archives for the binary components from the base image are attached to the releases alongside the images where required.
+K1C-NG releases are built manually and published with `gh` — there are no GitHub Actions workflows. The kernel is built from the pinned Linux 7.3.11 source (`datel-os/datel-linux`, which includes the K1 SE GC9503 panel support) plus `k1c-extra.cfg`; the rootfs is assembled from a verified base K1C-NG 1.6.3 rootfs, rebranded, and overlaid with this repository's feature files. The exact local build, test and release steps are in [docs/K1C-RELEASE.md](docs/K1C-RELEASE.md) and [docs/RELEASE.md](docs/RELEASE.md). GPL source archives for the binary components from the base image are attached to the releases alongside the images where required.
 
 ## License
 

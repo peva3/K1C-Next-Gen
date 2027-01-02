@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assemble a K1C Next Gen / K1C-NG rootfs locally:
-K1C-NG 1.6.3 release rootfs + Linux 7.3.10 kernel/modules (no root/Linux required).
+K1C-NG 1.6.3 release rootfs + Linux 7.3 kernel/modules (no root/Linux required).
 This is the local build workaround until a full Yocto image build is available.
 
 Reads the upstream rootfs squashfs with PySquashfsImage, writes an exact tar
@@ -114,7 +114,7 @@ def main():
             for m in mt.getmembers():
                 if not m.name.startswith(f"lib/modules/{kver}/"):
                     continue
-                # lib/modules/7.3.10/... lives at usr/lib/modules/7.3.10/... in
+                # lib/modules/<release>/... lives at usr/lib/modules/<release>/... in
                 # the rootfs (/lib is a symlink to usr/lib).
                 name = "usr/" + m.name
                 if name == mod_dir:

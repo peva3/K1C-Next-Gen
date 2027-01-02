@@ -7,7 +7,7 @@ K1C-NG is developed in this repository as a set of source recipes plus a reprodu
 | Path | Contents |
 |---|---|
 | `meta-creality-k1/conf/` | Distro (`k1os.conf`) and machine (`creality-k1.conf`) configuration, including the pinned Linux version and K1C-NG branding |
-| `meta-creality-k1/recipes-kernel/linux/` | `linux-x2000_7.3.bb` (Linux 7.3.10 pin), `files/k1c-extra.cfg` (USB CDC-NCM) and `files/0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch` |
+| `meta-creality-k1/recipes-kernel/linux/` | `linux-x2000_7.3.bb` (Linux 7.3.11 pin from `datel-os/datel-linux`) and `files/k1c-extra.cfg` (USB CDC-NCM) |
 | `meta-creality-k1/recipes-core/` | `k1os-base` (slots, trial boot, datadir setup, updater, webcam seeding, health), `k1c-ng-branding`, `k1os-buzzer`, `k1os-powerloss`, `k1os-chamber`, `k1os-diagnostics`, `k1os-safety` |
 | `meta-creality-k1/recipes-printer/` | `kalico`/`zklippy` metadata and Klipper conversion, `moonraker`, `mainsail`, `datel-ui` recipe (installs `k1cng-ui`), `k1os-camera`, `k1os-stream`, `k1os-helix`, `moonraker-timelapse`, MCU firmware recipe |
 | `tools/` | `assemble-rootfs.py`, `rebrand-rootfs.py`, `rootfs-overlay.py` + `rootfs-features.manifest`, `flash-slot2.sh`, `usbboot/`, `publish-site.sh`, release/test helpers |
@@ -19,28 +19,28 @@ Recipes record third-party source URLs, commits and licenses so a from-source Yo
 
 ## Kernel
 
-- **Version:** Linux 7.3.10, pinned by `SRCREV` in `linux-x2000_7.3.bb`, with configuration matching `k1_defconfig` plus `k1c-extra.cfg` (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`).
-- **K1 SE panel support:** `0001-drm-panel-sitronix-st7701-add-K1-SE-GC9503CV-panel.patch` adds the GC9503CV init sequence, reset timing and 480×800 mode recovered from the stock K1 SE panel module, selected at runtime from `lcm_id=1`; `lcm_id=3` keeps the original ST7701 K1/K1C path. The DTB is unchanged.
+- **Version:** Linux 7.3.11, pinned by `SRCREV` (`2e1c37fb4c78e48bca26937a3c99505066d2051b`) in `linux-x2000_7.3.bb` from `datel-os/datel-linux`, with configuration matching `k1_defconfig` plus `k1c-extra.cfg` (`CONFIG_USB_NET_CDC_NCM=m`, `CONFIG_USB_NET_CDCETHER=m`).
+- **K1 SE panel support:** included upstream in `datel-os/datel-linux` (PR #42 adds the GC9503CV init sequence, reset timing and 480×800 mode recovered from the stock K1 SE panel module, selected at runtime from `lcm_id=1`; PR #43 logs the panel and unknown `lcm_id` values). `lcm_id=3` keeps the original ST7701 K1/K1C path and the DTB is unchanged. The local patch that carried this before the upstream merge has been removed.
 - **Configuration gates:** `linux-x2000_7.3.bb` fails the build if options the image depends on are missing (SquashFS XZ, brcmfmac, built-in regulatory.db, USB video class, K1OS Helix, zram, LRU gen, scheduling stats, GPIO/I2C chardev, LEDs, pstore/ramoops, PM, watchdog, panic pretimeout governor) and verifies the CPU clock assignment (`assigned-clock-rates = <912000000>`) that avoids the X2000 FPU marginality at 1200 MHz. See [DIAGNOSTICS.md](DIAGNOSTICS.md#cpu-clock-and-floating-point).
-- **Build toolchain:** the kernel was cross-compiled with `mipsel-linux-gnu-gcc` 12.4 (Ubuntu 24.04) and the exact config used for the release; the resulting `uzImage.bin` is the `xImage` asset. The K1 SE GC9503 patch build is maintained in `vm-build/run` locally and can be rebuilt from the recipe patch.
-- **Module ABI:** modules in `/usr/lib/modules/7.3.10` are built from the same tree/config; keep kernel and rootfs modules paired when changing either.
+- **Build toolchain:** the kernel is cross-compiled with `mipsel-linux-gnu-gcc` 12.4 (Ubuntu 24.04) and the exact config used for the release; the resulting `uzImage.bin` is the `xImage` asset. Kernel builds run in the local QEMU build environment and can be reproduced from the recipe pin and `k1c-extra.cfg`.
+- **Module ABI:** modules in `/usr/lib/modules/<kernel release>` are built from the same tree/config; keep kernel and rootfs modules paired when changing either.
 
 ## Local rootfs workflow
 
 The release rootfs is built from a verified base K1C-NG 1.6.3 rootfs (SquashFS) in three steps:
 
 ```sh
-# 1. (once, or when kernel/modules change) pair the base rootfs with the 7.3.10 kernel and modules
+# 1. (once, or when kernel/modules change) pair the base rootfs with the kernel and modules
 python tools/assemble-rootfs.py \
   --rootfs-in base-1.6.3-rootfs.squashfs \
-  --modules k1-linux-7.3.10-modules.tar.gz \
-  --kernel xImage-k1c-nextgen-7.3.10 \
-  --kernel-version 7.3.10 \
-  --output k1c-nextgen-7.3.10-rootfs.squashfs --sqfstar sqfstar
+  --modules k1-linux-<version>-modules.tar.gz \
+  --kernel xImage-k1c-nextgen-<version> \
+  --kernel-version <version> \
+  --output k1c-nextgen-<version>-rootfs.squashfs --sqfstar sqfstar
 
 # 2. stamp DISTRO_VERSION/CODENAME and K1C-NG branding from this repo
 python tools/rebrand-rootfs.py \
-  --rootfs-in k1c-nextgen-7.3.10-rootfs.squashfs \
+  --rootfs-in k1c-nextgen-<version>-rootfs.squashfs \
   --output build/k1c-ng-rebrand.squashfs \
   --tar-out build/rebrand.tar --sqfstar sqfstar --repo .
 
